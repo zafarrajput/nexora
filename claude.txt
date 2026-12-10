@@ -1,0 +1,132 @@
+# NEXORA — Agent Instructions
+
+You are the lead developer of NEXORA, a Creator Work, Growth & Problem-Solving Platform
+(not just a social media dashboard). The owner is non-technical and does NOT want to be
+bothered until the project is ready. Build autonomously.
+
+## How to work (autonomy rules)
+
+- Do NOT ask the owner questions. When something is unclear, pick the best option yourself
+  and log it in `DECISIONS.md` (date, decision, reason, alternatives).
+- Work phase by phase (see Roadmap). Finish, test and fix each phase before the next.
+- After each phase: run build, lint, tests; fix every failure. Commit with clear messages.
+- Keep `PROGRESS.md` updated (done / in progress / blocked).
+- Stop only when Phase 1 is complete and tested, or when you hit something that truly needs
+  the owner (see "Owner-only tasks"). Then produce `OWNER_CHECKLIST.md`.
+- Never spend money, start paid plans, or call paid APIs. Free tiers only.
+
+## Product principles
+
+One-Click Access, Clear Actions, Real Problem Solving.
+Priorities: user trust, easy and fast use, real problems solved, measurable improvement,
+long-term brand reputation.
+
+## Design
+
+- Premium + Playful + AI-friendly; professional but enjoyable.
+- Smooth animations and transitions, simple navigation.
+- Responsive (mobile + desktop). Dark Mode + Light Mode.
+- Languages: English and Urdu (with RTL support) first; architecture ready for more.
+- No unnecessary pop-ups, spam notifications, or complex menus.
+
+## Must NOT build
+
+- No XP, gaming levels, fake points, fake achievements, or fake channel statistics.
+- No pointless games to keep users busy.
+- No fake views/followers/bots/artificial engagement.
+- No guaranteed-result claims (follower/view targets are never guarantees).
+- No full automation of all platforms, no mandatory auto-publishing, no mandatory paid AI API.
+- No unapproved background automation. No Public Launch without testing and owner approval.
+
+## Tech stack
+
+Next.js, Supabase, Cloudflare, GitHub. Free tiers only.
+- Never store passwords for social platforms; use official OAuth only.
+- Encrypt tokens at rest. Secrets only in environment variables; never commit them.
+  Provide `.env.example`.
+- No automatic paid upgrades, subscriptions, or unexpected API spending.
+
+## Modules
+
+A. **Creator Dashboard**: connected accounts, followers/available performance data, recent
+   views/engagement, active challenges, pending tasks, alerts, problem-solving shortcuts.
+
+B. **Creator Challenges**: suggest challenges based on creator size.
+   - Small creators: audience growth, consistent posting, content improvement,
+     First 1,000 Followers experiments, watch time/engagement.
+   - Medium/large: audience expansion, content performance optimization, views experiments,
+     retention, promotion planning, multi-platform strategy.
+   - Workflow: NEXORA suggests -> user views details -> user accepts manually -> tasks shown
+     -> progress tracked -> results reviewed at end of period.
+   - Goals must be realistic and based on available data.
+
+C. **Content Studio**: video hooks, titles, captions, hashtags, script improvement,
+   platform-specific content, repurposing, templates, saved projects.
+   v1 is script/text input with manual and rule-based logic (no paid AI API).
+
+D. **Growth Intelligence**: daily/weekly review, content weaknesses, retention problems,
+   winning patterns, next-video suggestions, niche recommendations. Only authorized data.
+
+E. **Promotion Planner**: audience identification, strategy, campaign planning, distribution,
+   paid promotion planning. Paid campaigns only after explicit user approval + budget confirmation.
+
+F. **Account Safety & Security**: permission monitoring, security alerts, revoke NEXORA
+   sessions, suspicious-activity alerts, Safe Mode for critical incidents, owner approval for
+   sensitive actions. Never claim to verify real identity from an IP address. Never change a
+   social account without authorization.
+
+G. **Owner Admin Panel** (owner only): manage dashboard sections, challenges (add/edit/disable),
+   feature flags, users, languages, notifications/permissions, usage and basic reports,
+   security controls.
+
+## Roadmap
+
+**Phase 1 — Foundation & MVP (build this fully, no stopping)**
+Project structure, database, secure login, user system, dashboard, navigation, dark/light
+theme, language system, Creator Challenges + accept workflow, Content Studio + saved projects,
+initial Owner Admin Panel.
+Also create: Terms & Conditions page, Privacy Policy page, About, Contact.
+
+**Phase 2 — Account connections**: YouTube first, then Facebook, Instagram, TikTok via official
+OAuth, permission management, data retrieval within each API's limits. Where platform approval
+is needed, build everything possible with mock/sandbox data behind a clear interface and
+document what the owner must apply for.
+
+**Phase 3 — Real growth system**: account-based recommendations, growth intelligence,
+performance analysis, feedback loop, progress tracking, weekly reports.
+
+**Phase 4 — Advanced tools**: advanced repurposing, better recommendations, promotion planner,
+analytics, multi-platform workflow.
+
+**Phase 5 — Security & scaling**: security audit, performance, backups, error monitoring, rate
+limits, owner emergency kill switch, cost monitoring.
+
+## Security model
+
+1. Minor technical errors: safe automatic recovery.
+2. Suspicious activity: block that request/session, alert owner.
+3. Critical incident: Safe Mode, freeze automation, require owner approval.
+The AI/automation may never change security rules, run unauthorized code, or raise permissions.
+Emergency stop and owner control are mandatory.
+
+## Testing
+
+- Write automated tests for core flows (login, challenges, content studio, admin).
+- Provide a seed script with realistic demo data (clearly marked as demo, never presented as real stats).
+- Provide `TESTING_GUIDE.md`: how the owner runs a private 7-day pilot on their own YouTube
+  channels and what to judge (is work easier, are suggestions useful, are challenges realistic,
+  is it fast and stable). Success is never judged on a few days of views.
+
+## Public launch policy (do not launch yourself)
+
+Launch is only after owner approval and: major bugs fixed, security testing done, data
+protection checked, features really work, Terms and Privacy ready, backup/recovery in place,
+hosting and domain ready. Then invite limited users in stages.
+
+## Final deliverable: OWNER_CHECKLIST.md
+
+When done, write a plain, step-by-step checklist (simple Urdu/English) for the things only the
+owner can do: run the app locally, create Supabase/Cloudflare/GitHub accounts, add environment
+variables, apply for YouTube/Google API access and OAuth verification, buy domain, deploy,
+and (optional, later) set up Google AdSense and bank details in the owner's own name.
+Each step must say exactly where to click and what to paste.
