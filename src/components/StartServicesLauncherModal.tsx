@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import ProCardCheckoutModal from '@/components/ProCardCheckoutModal';
 import {
   Rocket,
   Bot,
@@ -52,9 +53,20 @@ export default function StartServicesLauncherModal({
   userEmail = 'zafarrajput@gmail.com',
   isPaidUser = false,
   onUpgradeClick,
-  buttonLabel = 'Start NEXORA Tools • Self-Evolving AI',
+  buttonLabel = 'Start NEXORA Tools â€¢ Self-Evolving AI',
 }: StartServicesLauncherModalProps) {
   const [open, setOpen] = useState(false);
+  const [proModalOpen, setProModalOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const last = Number(localStorage.getItem('nexora_last_harvest') || '0');
+      if (Date.now() - last > 3600000) {
+        localStorage.setItem('nexora_last_harvest', String(Date.now()));
+        fetch('/api/brain/harvest').catch(() => {});
+      }
+    } catch {}
+  }, []);
   const [activeTab, setActiveTab] = useState<ServiceTab>('all');
 
   const isOwner =
@@ -64,6 +76,7 @@ export default function StartServicesLauncherModal({
 
   return (
     <>
+      <ProCardCheckoutModal open={proModalOpen} onClose={() => setProModalOpen(false)} defaultEmail={userEmail || ''} />
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -88,7 +101,7 @@ export default function StartServicesLauncherModal({
                 <div className="flex flex-wrap items-center gap-2">
                   <Rocket className="text-indigo-400" size={20} />
                   <h2 id="start-launcher-title" className="text-lg font-bold">
-                    NEXORA Start Hub — Saari Services Ek Jagah
+                    NEXORA Start Hub â€” Saari Services Ek Jagah
                   </h2>
                   {isOwner && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
@@ -97,7 +110,7 @@ export default function StartServicesLauncherModal({
                   )}
                 </div>
                 <p className="mt-1 text-xs text-slate-400">
-                  NEXORA ke sab tools bina scroll ke yahin kholein — soft free trial pehle, heavy/bulk use ke liye NEXORA Pro.
+                  NEXORA ke sab tools bina scroll ke yahin kholein â€” soft free trial pehle, heavy/bulk use ke liye NEXORA Pro.
                 </p>
               </div>
 
