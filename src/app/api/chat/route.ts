@@ -1,6 +1,8 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
-import { createSign } from 'crypto';
 import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
+
+export const runtime = 'nodejs';
 
 type ServiceAccountJson = {
   client_email: string;
@@ -9,7 +11,9 @@ type ServiceAccountJson = {
   token_uri?: string;
 };
 
-function base64UrlEncode(input: string | Buffer): string {
+type ChatMsg = { role: string; content: string };
+
+function toBase64Url(input: Buffer | string): string {
   return Buffer.from(input)
     .toString('base64')
     .replace(/=/g, '')
@@ -19,23 +23,25 @@ function base64UrlEncode(input: string | Buffer): string {
 
 async function getVertexAccessToken(sa: ServiceAccountJson): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = base64UrlEncode(
+  const tokenUri = sa.token_uri || 'https://oauth2.googleapis.com/token';
+  const header = toBase64Url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const claim = toBase64Url(
     JSON.stringify({
       iss: sa.client_email,
       scope: 'https://www.googleapis.com/auth/cloud-platform',
-      aud: sa.token_uri || 'https://oauth2.googleapis.com/token',
+      aud: tokenUri,
       iat: now,
       exp: now + 3600,
     })
   );
   const unsigned = `${header}.${claim}`;
-  const signer = createSign('RSA-SHA256');
+  const signer = crypto.createSign('RSA-SHA256');
   signer.update(unsigned);
-  const signature = base64UrlEncode(signer.sign(sa.private_key));
+  signer.end();
+  const signature = toBase64Url(signer.sign(sa.private_key));
   const assertion = `${unsigned}.${signature}`;
 
-  const res = await fetch(sa.token_uri || 'https://oauth2.googleapis.com/token', {
+  const res = await fetch(tokenUri, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
@@ -43,37 +49,122 @@ async function getVertexAccessToken(sa: ServiceAccountJson): Promise<string> {
       assertion,
     }),
   });
-
   const data = await res.json();
   if (!res.ok || !data?.access_token) {
-    throw new Error(data?.error_description || data?.error || 'Failed to get Vertex token');
+    throw new Error(data?.error_description || data?.error || 'Vertex token failed');
   }
-  return String(data.access_token);
+  return data.access_token as string;
 }
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const message = String(body.message || '').trim();
-    const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+    const message = String(body?.message || '').trim();
+    const history: ChatMsg[] = Array.isArray(body?.history) ? body.history.slice(-12) : [];
 
     if (!message) {
-      return NextResponse.json({ ok: false, error: 'Message is required.' }, { status: 400 });
+      return NextResponse.json({ ok: false, error: 'Message is required' }, { status: 400 });
     }
 
     const systemPrompt =
-      'You are NEXORA AI, a helpful personal assistant. Detect the exact language and dialect the user writes in (English, Roman Urdu, Roman Punjabi, Urdu script, Hindi, Arabic, etc.) and reply naturally in that exact same language and tone. Never mention language detection.';
-
+      'You are NEXORA AI. Reply directly, accurately, and in the same language as the user.';
     const transcript = [
-      ...history.map((m: { role: string; content: string }) => `${m.role}: ${m.content}`),
-      `user: ${message}`,
+      ...history.map((m) => `${m.role === 'assistant' ? 'Assistant' : 'User'}: ${m.content}`),
+      `User: ${message}`,
     ].join('\n');
 
     let reply = '';
-    let lastError = '';
+    let provider = '';
+    const errors: string[] = [];
 
-    const rawSa = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
-    if (rawSa) {
+    const groqKey = process.env.GROQ_API_KEY?.trim();
+    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+    const openaiKey = process.env.OPENAI_API_KEY?.trim();
+    const rawSa = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
+
+    if (!reply && groqKey) {
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'llama-3.3-70b-versatile',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...history.map((m) => ({
+                role: m.role === 'assistant' ? 'assistant' : 'user',
+                content: m.content,
+              })),
+              { role: 'user', content: message },
+            ],
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errors.push(`Groq: ${data?.error?.message || `HTTP ${res.status}`}`);
+        } else {
+          reply = data?.choices?.[0]?.message?.content?.trim() || '';
+          if (reply) provider = 'groq';
+        }
+      } catch (e: unknown) {
+        errors.push(`Groq: ${e instanceof Error ? e.message : 'failed'}`);
+      }
+    }
+
+    if (!reply && geminiKey) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemPrompt}\n\n${transcript}` }] }],
+            }),
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          errors.push(`Gemini: ${data?.error?.message || `HTTP ${res.status}`}`);
+        } else {
+          reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          if (reply) provider = 'gemini';
+        }
+      } catch (e: unknown) {
+        errors.push(`Gemini: ${e instanceof Error ? e.message : 'failed'}`);
+      }
+    }
+
+    if (!reply && openaiKey) {
+      try {
+        const res = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...history.map((m) => ({
+                role: m.role === 'assistant' ? 'assistant' : 'user',
+                content: m.content,
+              })),
+              { role: 'user', content: message },
+            ],
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errors.push(`OpenAI: ${data?.error?.message || `HTTP ${res.status}`}`);
+        } else {
+          reply = data?.choices?.[0]?.message?.content?.trim() || '';
+          if (reply) provider = 'openai';
+        }
+      } catch (e: unknown) {
+        errors.push(`OpenAI: ${e instanceof Error ? e.message : 'failed'}`);
+      }
+    }
+
+    if (!reply && rawSa) {
       try {
         const sa = JSON.parse(rawSa) as ServiceAccountJson;
         const projectId =
@@ -83,7 +174,6 @@ export async function POST(req: NextRequest) {
           'summer-ranger-517421-n0';
         const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
         const accessToken = await getVertexAccessToken(sa);
-
         const endpoint = `https://${location}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/gemini-2.0-flash:generateContent`;
         const res = await fetch(endpoint, {
           method: 'POST',
@@ -98,88 +188,42 @@ export async function POST(req: NextRequest) {
         });
         const data = await res.json();
         if (!res.ok) {
-          lastError = data?.error?.message || `Vertex HTTP ${res.status}`;
+          errors.push(`Vertex: ${data?.error?.message || `HTTP ${res.status}`}`);
         } else {
           reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          if (reply) provider = 'vertex';
         }
       } catch (e: unknown) {
-        lastError = e instanceof Error ? e.message : 'Vertex auth failed';
+        errors.push(`Vertex: ${e instanceof Error ? e.message : 'failed'}`);
       }
     }
 
-    const groqKey = process.env.GROQ_API_KEY;
-    const geminiKey = process.env.GEMINI_API_KEY;
-    const openaiKey = process.env.OPENAI_API_KEY;
-
-    if (!reply && groqKey) {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history.map((m: { role: string; content: string }) => ({ role: m.role, content: m.content })),
-            { role: 'user', content: message },
-          ],
-        }),
-      });
-      const data = await res.json();
-      reply = data?.choices?.[0]?.message?.content?.trim() || '';
-    }
-
-    if (!reply && geminiKey) {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${systemPrompt}\n\n${transcript}` }] }],
-          }),
-        }
-      );
-      const data = await res.json();
-      reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-    }
-
-    if (!reply && openaiKey) {
-      const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history.map((m: { role: string; content: string }) => ({ role: m.role, content: m.content })),
-            { role: 'user', content: message },
-          ],
-        }),
-      });
-      const data = await res.json();
-      reply = data?.choices?.[0]?.message?.content?.trim() || '';
-    }
-
     if (!reply) {
-      return NextResponse.json({
-        ok: true,
-        reply: lastError
-          ? `NEXORA AI Vertex check: ${lastError}`
-          : 'NEXORA AI Engine is ready — add GOOGLE_SERVICE_ACCOUNT_JSON (or GEMINI_API_KEY / GROQ_API_KEY) in Vercel Environment Variables.',
-      });
+      return NextResponse.json(
+        {
+          ok: false,
+          error: errors.length ? errors.join(' | ') : 'No AI provider configured',
+        },
+        { status: 502 }
+      );
     }
 
-    const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-    const srvKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+    const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const srvKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (supaUrl && srvKey) {
       const db = createClient(supaUrl, srvKey, { auth: { persistSession: false } });
-      void db.from('nexora_self_memory').delete().eq('service_key', 'nexora_chat');
+      void db.from('nexora_self_memory').insert({
+        service_key: 'nexora_chat',
+        provider,
+        user_message: message,
+        assistant_reply: reply,
+      });
     }
 
-    return NextResponse.json({ ok: true, reply });
-  } catch (err: unknown) {
+    return NextResponse.json({ ok: true, provider, reply });
+  } catch (e: unknown) {
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Chat error' },
+      { ok: false, error: e instanceof Error ? e.message : 'Server error' },
       { status: 500 }
     );
   }
