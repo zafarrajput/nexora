@@ -1,5 +1,6 @@
 ﻿import Link from 'next/link';
 import { ArrowRight, CheckCircle2, Film, Layers, LineChart, Megaphone, ShieldCheck, Sparkles } from 'lucide-react';
+import InstallAppButton from '@/components/InstallAppButton';
 
 const FEATURES = [
   {
@@ -45,12 +46,15 @@ export default function HomePage() {
               Creator &amp; MCN Growth System
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-muted">
-              Pehle andar ka kaam dekhein — workflow, MCN channels, post-suite aur growth tools — us ke baad account banayein.
+              Pehle andar ka kaam dekhein — workflow, MCN channels, post-suite aur growth tools — us ke baad account banayein ya app install karein.
             </p>
           </div>
-          <Link href="/dashboard" className="btn-secondary">
-            Open Command Center <ArrowRight size={16} />
-          </Link>
+          <div className="flex flex-wrap items-start gap-3">
+            <InstallAppButton />
+            <Link href="/dashboard" className="btn-secondary">
+              Open Command Center <ArrowRight size={16} />
+            </Link>
+          </div>
         </header>
 
         <section className="mt-10" aria-label="Platform features">
@@ -80,7 +84,8 @@ export default function HomePage() {
               <li className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-success" /> Owner-locked Admin &amp; Audit trail</li>
             </ul>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
+          <div className="flex shrink-0 flex-wrap items-start gap-3">
+            <InstallAppButton />
             <Link href="/signup" className="btn-primary">
               Sign up <ArrowRight size={16} />
             </Link>
