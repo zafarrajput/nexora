@@ -1,4 +1,5 @@
-﻿import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
+import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
+import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
 import SellbirdAutopilotCard from '@/components/SellbirdAutopilotCard';
 import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
 import HermesSkillHubCard from '@/components/HermesSkillHubCard';
@@ -120,6 +121,7 @@ export default function HomePage() {
         </header>
 
         <QuickPromptBar />
+      <StartServicesLauncherModal role="owner" userEmail="zafarrajput@gmail.com" />
 
         <section className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
           <div className="mb-3 flex items-center justify-between">

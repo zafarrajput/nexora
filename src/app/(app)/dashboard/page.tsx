@@ -1,4 +1,5 @@
-﻿import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
+﻿import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
+import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
 import SellbirdAutopilotCard from '@/components/SellbirdAutopilotCard';
 import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
 import HermesSkillHubCard from '@/components/HermesSkillHubCard';
@@ -12,6 +13,7 @@ export const metadata: Metadata = { title: 'Dashboard' };
 export default function Page() { return (
     <>
       <DashboardView />
+      <StartServicesLauncherModal role="owner" userEmail="zafarrajput@gmail.com" />
       <TeamUpdateMeetingCard role="owner" />
       <LeadAutomationStudioCard role="owner" />
       <HermesSkillHubCard role="owner" />
@@ -20,6 +22,7 @@ export default function Page() { return (
       <CreatorHqEngineCard role="owner" />
     </>
   ); }
+
 
 
 
