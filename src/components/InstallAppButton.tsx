@@ -112,6 +112,7 @@ export default function InstallAppButton({
             </div>
             <ul className="mt-3 space-y-2 text-xs text-slate-300">
               <li>• Chrome / Edge (PC): Address bar ke install icon ya menu (⋮) → Install NEXORA.</li>
+              <li>• Note: Agar native popup na aaye to DevTools → Application → Manifest/Service Workers check karein.</li>
               <li>• Android Chrome: Menu (⋮) → Add to Home screen / Install app.</li>
               <li>• iPhone Safari: Share → Add to Home Screen.</li>
             </ul>
@@ -121,3 +122,4 @@ export default function InstallAppButton({
     </div>
   );
 }
+
