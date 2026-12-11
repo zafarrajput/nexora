@@ -91,7 +91,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
         <button
           type="button"
-          onClick={() => window.dispatchEvent(new Event('nexora:open-ask'))}
+          onClick={() => { window.location.href = '/chat'; }}
           className="mt-2 flex w-full items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-left text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20"
         >
           <span>Ask NEXORA AI</span>
