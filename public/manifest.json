@@ -1,14 +1,20 @@
 ﻿{
+  "id": "/",
   "name": "NEXORA",
   "short_name": "NEXORA",
   "description": "Creator Work, Growth & Problem-Solving Platform for Dastaan-e-Fatah and V Toon Cartoons.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0b0d14",
   "theme_color": "#6d5dfc",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "screenshots": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "form_factor": "wide", "label": "NEXORA Desktop Command Center" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "label": "NEXORA Mobile Workspace" }
   ]
 }
