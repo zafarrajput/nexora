@@ -8,6 +8,12 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+declare global {
+  interface Window {
+    __nexoraDeferredPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
+
 interface InstallAppButtonProps {
   className?: string;
   label?: string;
@@ -19,7 +25,6 @@ export default function InstallAppButton({
 }: InstallAppButtonProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const standalone =
@@ -30,15 +35,25 @@ export default function InstallAppButton({
       return;
     }
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    if (window.__nexoraDeferredPrompt) {
+      setDeferredPrompt(window.__nexoraDeferredPrompt);
+    }
+
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
+      const promptEvent = e as BeforeInstallPromptEvent;
+      window.__nexoraDeferredPrompt = promptEvent;
+      setDeferredPrompt(promptEvent);
     };
 
     const onAppInstalled = () => {
       setIsInstalled(true);
+      window.__nexoraDeferredPrompt = null;
       setDeferredPrompt(null);
-      setBusy(false);
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
@@ -53,44 +68,30 @@ export default function InstallAppButton({
     e.preventDefault();
     e.stopPropagation();
 
-    if (isInstalled || busy) return;
+    const promptEvent = deferredPrompt || window.__nexoraDeferredPrompt;
+    if (!promptEvent) return;
 
-    if (deferredPrompt) {
-      setBusy(true);
-      try {
-        await deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          setIsInstalled(true);
-        }
-      } finally {
-        setDeferredPrompt(null);
-        setBusy(false);
-      }
-      return;
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice.outcome === 'accepted') {
+      setIsInstalled(true);
     }
-
-    // Direct fallback: trigger browser install/download if present, no modal
-    const link = document.createElement('a');
-    link.href = '/manifest.webmanifest';
-    link.download = 'nexora-manifest.webmanifest';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    window.__nexoraDeferredPrompt = null;
+    setDeferredPrompt(null);
   };
 
   return (
     <button
       type="button"
       onClick={handleInstallClick}
-      disabled={isInstalled || busy}
+      disabled={isInstalled}
       className={
         className ||
-        'inline-flex items-center gap-2 rounded-xl bg-[#6d5dfc] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5c4cf0] disabled:opacity-70'
+        'inline-flex items-center gap-2 rounded-xl bg-[#6d5dfc] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5c4cf0] disabled:opacity-75'
       }
     >
       {isInstalled ? <CheckCircle2 size={16} /> : <Download size={16} />}
-      {isInstalled ? 'Installed' : busy ? 'Installing...' : label}
+      {isInstalled ? 'Installed' : label}
     </button>
   );
 }
