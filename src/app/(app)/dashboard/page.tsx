@@ -1,4 +1,5 @@
-﻿import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
+﻿import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
+import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
 import OwnerAuthenticatorCard from '@/components/OwnerAuthenticatorCard';
 import type { Metadata } from 'next';
 import { DashboardView } from '@/features/dashboard/dashboard-view';
@@ -8,8 +9,10 @@ export default function Page() { return (
     <>
       <DashboardView />
       <TeamUpdateMeetingCard role="owner" />
+      <LeadAutomationStudioCard role="owner" />
     </>
   ); }
+
 
 
 
