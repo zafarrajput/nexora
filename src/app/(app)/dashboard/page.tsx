@@ -1,3 +1,4 @@
+import NexoraChatWorkspace from '@/components/NexoraChatWorkspace';
 import ViralGrowthBar from '@/components/ViralGrowthBar';
 import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
 import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
@@ -16,6 +17,7 @@ export default function Page() { return (
       <DashboardView />
       <StartServicesLauncherModal role="owner" userEmail="zafarrajput@gmail.com" />
       <ViralGrowthBar />
+      <NexoraChatWorkspace />
       <TeamUpdateMeetingCard role="owner" />
       <LeadAutomationStudioCard role="owner" />
       <HermesSkillHubCard role="owner" />
