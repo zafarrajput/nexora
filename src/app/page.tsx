@@ -118,7 +118,33 @@ export default function HomePage() {
           </span>
         </section>
 
-        <section className="mt-10">
+                <section className="mt-8 rounded-2xl border border-white/10 bg-[#121624] p-5">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#9c8eff]">
+              Start Here — 3-Step Workflow
+            </h2>
+            <span className="text-xs text-slate-400">Under 2 minutes</span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Link href="/mcn" className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#6d5dfc]/60">
+              <p className="text-xs font-semibold text-[#a99eff]">Step 1</p>
+              <p className="mt-1 text-sm font-semibold text-white">Select MCN Channel</p>
+              <p className="mt-0.5 text-xs text-slate-300">Open Dastaan-e-Fatah or V Toon Cartoons and verify guardrails.</p>
+            </Link>
+            <Link href="/content-studio" className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#6d5dfc]/60">
+              <p className="text-xs font-semibold text-[#a99eff]">Step 2</p>
+              <p className="mt-1 text-sm font-semibold text-white">Draft Bilingual Script</p>
+              <p className="mt-0.5 text-xs text-slate-300">Lock English + Urdu hooks for the 19:00 and 20:30 PKT slots.</p>
+            </Link>
+            <Link href="/studio" className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#6d5dfc]/60">
+              <p className="text-xs font-semibold text-[#a99eff]">Step 3</p>
+              <p className="mt-1 text-sm font-semibold text-white">Run Post-Suite &amp; Track</p>
+              <p className="mt-0.5 text-xs text-slate-300">Apply edit presets, then monitor CTR in Growth Intelligence.</p>
+            </Link>
+          </div>
+        </section>
+
+<section className="mt-10">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-2xl font-semibold">Core Features</h2>
             <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
@@ -181,3 +207,4 @@ export default function HomePage() {
     </main>
   );
 }
+
