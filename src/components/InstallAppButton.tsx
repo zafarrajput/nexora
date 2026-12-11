@@ -25,6 +25,7 @@ export default function InstallAppButton({
 }: InstallAppButtonProps) {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
+  const [hint, setHint] = useState('');
 
   useEffect(() => {
     const standalone =
@@ -48,12 +49,14 @@ export default function InstallAppButton({
       const ev = e as BeforeInstallPromptEvent;
       window.__nexoraDeferredPrompt = ev;
       setDeferredPrompt(ev);
+      setHint('');
     };
 
     const onAppInstalled = () => {
       setIsInstalled(true);
       window.__nexoraDeferredPrompt = null;
       setDeferredPrompt(null);
+      setHint('');
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
@@ -69,29 +72,36 @@ export default function InstallAppButton({
     e.stopPropagation();
 
     const promptEvent = deferredPrompt || window.__nexoraDeferredPrompt;
-    if (!promptEvent) return;
+    if (!promptEvent) {
+      setHint('Chrome/Edge mein address bar ke install icon se install karein (ya F12 > Application > Manifest check).');
+      return;
+    }
 
     await promptEvent.prompt();
     const choice = await promptEvent.userChoice;
     if (choice.outcome === 'accepted') {
       setIsInstalled(true);
+      setHint('');
     }
     window.__nexoraDeferredPrompt = null;
     setDeferredPrompt(null);
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleInstallClick}
-      disabled={isInstalled}
-      className={
-        className ||
-        'inline-flex items-center gap-2 rounded-xl bg-[#6d5dfc] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5c4cf0] disabled:opacity-75'
-      }
-    >
-      {isInstalled ? <CheckCircle2 size={16} /> : <Download size={16} />}
-      {isInstalled ? 'Installed' : label}
-    </button>
+    <div className="inline-flex flex-col items-start">
+      <button
+        type="button"
+        onClick={handleInstallClick}
+        disabled={isInstalled}
+        className={
+          className ||
+          'inline-flex items-center gap-2 rounded-xl bg-[#6d5dfc] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5c4cf0] disabled:opacity-75'
+        }
+      >
+        {isInstalled ? <CheckCircle2 size={16} /> : <Download size={16} />}
+        {isInstalled ? 'Installed' : label}
+      </button>
+      {hint && <span className="mt-1 text-[11px] text-amber-300">{hint}</span>}
+    </div>
   );
 }
