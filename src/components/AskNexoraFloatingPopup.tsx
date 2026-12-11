@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Sparkles, Bot, User, Loader2 } from 'lucide-react';
@@ -15,7 +15,7 @@ export default function AskNexoraFloatingPopup() {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: 'assistant',
-      content: 'Assalam-o-Alaikum! Main NEXORA AI hoon — kisi bhi tab mein apni pareshani ya sawal yahan likhein.',
+      content: 'Hi! What would you like to work on or solve today?',
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);

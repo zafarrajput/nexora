@@ -17,7 +17,7 @@ interface Thread {
 
 const INITIAL_MSG: ChatMsg = {
   role: 'assistant',
-  content: 'Assalam-o-Alaikum! Bataiye aaj kya kaam karna hai ya kis maslay ka hal chahiye?',
+  content: 'Hi! What would you like to work on or solve today?',
 };
 
 export default function FullChatPage() {
