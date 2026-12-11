@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
@@ -17,7 +17,7 @@ interface Thread {
 
 const INITIAL_MSG: ChatMsg = {
   role: 'assistant',
-  content: 'Ji bilkul, main hazir hoon — jis language mein aap bolein ge, usi mein jawab mile ga.',
+  content: 'Assalam-o-Alaikum! Bataiye aaj kya kaam karna hai ya kis maslay ka hal chahiye?',
 };
 
 export default function FullChatPage() {
@@ -126,7 +126,7 @@ export default function FullChatPage() {
               &larr; Dashboard
             </Link>
             <h1 className="text-sm font-semibold text-white">NEXORA AI</h1>
-            <span className="text-xs text-zinc-500">Matches your language automatically</span>
+            <span className="text-xs text-zinc-500">Personal AI Workspace</span>
           </div>
           <button
             type="button"
