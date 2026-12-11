@@ -1,3 +1,5 @@
+﻿'use client';
+
 import NexoraChatWorkspace from '@/components/NexoraChatWorkspace';
 import ViralGrowthBar from '@/components/ViralGrowthBar';
 import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
@@ -107,8 +109,8 @@ export default function HomePage() {
               Creator &amp; MCN Growth System
             </h1>
             <p className="text-base text-slate-300">
-              Explore the full workspace first ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â command center, MCN channels, post-suite, growth
-              intelligence, WhatsApp bridge, and security ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â before signing up or installing the app.
+              Explore the full workspace first ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â command center, MCN channels, post-suite, growth
+              intelligence, WhatsApp bridge, and security ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â before signing up or installing the app.
             </p>
           </div>
         <button
@@ -138,7 +140,7 @@ export default function HomePage() {
         <section className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-300">
-              Super Easy Mode ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 1-Tap Mein Kaam Shuru Karein
+              Super Easy Mode ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 1-Tap Mein Kaam Shuru Karein
             </h2>
             <span className="text-xs text-emerald-200/80">No training needed</span>
           </div>
@@ -171,11 +173,11 @@ export default function HomePage() {
         <section className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-xs text-slate-300">
           <span className="font-semibold text-white">Active Roster:</span>
           <span>Dastaan-e-Fatah (@DastaanEFatah)</span>
-          <span className="text-white/25">ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢</span>
+          <span className="text-white/25">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</span>
           <span>V Toon Cartoons (@VToonCartoons)</span>
-          <span className="text-white/25">ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢</span>
+          <span className="text-white/25">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</span>
           <span>2x/day Cadence</span>
-          <span className="text-white/25">ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢</span>
+          <span className="text-white/25">ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢</span>
           <span className="rounded-full bg-[#6d5dfc]/20 px-2.5 py-0.5 font-medium text-[#a99eff]">
             11 Core Modules
           </span>
@@ -184,7 +186,7 @@ export default function HomePage() {
         <section className="mt-8 rounded-2xl border border-white/10 bg-[#121624] p-5">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[#9c8eff]">
-              Start Here ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â 3-Step Workflow
+              Start Here ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â 3-Step Workflow
             </h2>
             <span className="text-xs text-slate-400">Under 2 minutes</span>
           </div>
@@ -270,6 +272,7 @@ export default function HomePage() {
     </main>
   );
 }
+
 
 
 
