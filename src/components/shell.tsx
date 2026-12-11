@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -89,6 +89,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/dashboard" className="inline-flex items-center">
               <NexoraLogo size="md" />
             </Link>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('nexora:open-ask'))}
+          className="mt-2 flex w-full items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-left text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20"
+        >
+          <span>Ask NEXORA AI</span>
+          <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold">LIVE</span>
+        </button>
             <p className="mt-1 text-[11px] text-muted">Creator OS</p>
           </div>
           <nav className="space-y-1">

@@ -1,0 +1,796 @@
+﻿{
+    "exported_at":  "2026-12-12T01:29:15.0262551+05:00",
+    "memory_count":  54,
+    "memory":  {
+                   "value":  [
+                                 {
+                                     "id":  "839e640b-e79c-4d29-90dd-e844247eb7d6",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "kentucky volleyball",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"kentucky volleyball\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:17:26.429Z"
+                                                     },
+                                     "hit_count":  6,
+                                     "quality_score":  81.75,
+                                     "last_evolved_at":  "2026-12-11T20:17:27.246+00:00",
+                                     "created_at":  "2026-12-11T19:52:33.24125+00:00"
+                                 },
+                                 {
+                                     "id":  "7f3dc209-d3ea-4e6b-8021-0f5a043749b6",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "elche c. f. - sevilla",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"elche c. f. - sevilla\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:17:27.941Z"
+                                                     },
+                                     "hit_count":  6,
+                                     "quality_score":  81.75,
+                                     "last_evolved_at":  "2026-12-11T20:17:28.225+00:00",
+                                     "created_at":  "2026-12-11T19:52:35.33071+00:00"
+                                 },
+                                 {
+                                     "id":  "75efe496-65ac-458a-b87c-682b4c126473",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "historical drama shorts",
+                                     "learned_summary":  "Peak CTR 8.4-11.2% using 3-sec visual conflict hook + Urdu/English dual title + 19:00 PKT upload slot.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  420,
+                                     "quality_score":  96.50,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.122+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "fb854038-e025-4401-9f1b-5aeea2efbdeb",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "urdu storytelling \u0026 shorts",
+                                     "learned_summary":  "High retention (\u003e82%) when opening with an unanswered historical question and cliffhanger at 0:48.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  390,
+                                     "quality_score":  95.80,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "e5c87725-5a9f-4369-9887-a358b2a30e00",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "3d animated kids cartoons",
+                                     "learned_summary":  "Vibrant primary colors, expressive character reactions in first 1.5s, and loopable ending boost replay rate by ~35%.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  350,
+                                     "quality_score":  94.90,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "3dded591-79fe-45b9-aad1-2b67904f3244",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "ai tools \u0026 automation",
+                                     "learned_summary":  "Before/After workflow demos outperform talking-head explainers by ~2.4x in shares and saves.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  310,
+                                     "quality_score":  94.20,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "6c468623-b8df-4e54-960c-c4f72d4c5475",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "faceless youtube cashcow",
+                                     "learned_summary":  "Fast cuts every 2.2s, dynamic captions, and curiosity-gap thumbnails drive sustained browse traffic.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  295,
+                                     "quality_score":  93.50,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "b3535570-9b13-4fdf-95ba-984497275f54",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "podcast viral clips",
+                                     "learned_summary":  "Contrarian statement in first 2 seconds + bold 2-line captions yields highest non-subscriber reach.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  280,
+                                     "quality_score":  93.10,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "ab9e0117-4124-4842-8715-31e6bda73b8b",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "personal finance \u0026 investing",
+                                     "learned_summary":  "Concrete rupee/dollar breakdowns (\"How 10,000 turns into...\") outperform generic advice.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  260,
+                                     "quality_score":  92.40,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "88337c3b-26e6-43cd-bc5c-65af4455b0ea",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "fitness \u0026 health transformation",
+                                     "learned_summary":  "Day 1 vs Day 30 visual proof + actionable 3-step routine maximizes completion rate.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  245,
+                                     "quality_score":  91.80,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "3e5f3fde-494e-48c6-ac64-879a41e4fc85",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "tech gadgets \u0026 smartphone reviews",
+                                     "learned_summary":  "15-second real-world camera/battery stress test hook outperforms spec-sheet readings.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  230,
+                                     "quality_score":  91.20,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "ba9594c9-949d-4713-95bf-c9755a73eeb5",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "freelancing \u0026 remote work pakistan",
+                                     "learned_summary":  "Client acquisition proof + step-by-step portfolio breakdown drives high comment engagement.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  340,
+                                     "quality_score":  94.00,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "9c6d8839-84f5-4cb3-8ed3-9ba2c1fb4d00",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "udinese - frosinone",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"udinese - frosinone\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:51.176Z"
+                                                     },
+                                     "hit_count":  3,
+                                     "quality_score":  79.80,
+                                     "last_evolved_at":  "2026-12-11T20:27:51.84+00:00",
+                                     "created_at":  "2026-12-11T20:17:18.836178+00:00"
+                                 },
+                                 {
+                                     "id":  "f641503c-bad3-4630-b5e5-652684d461f6",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "punch monkeys",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"punch monkeys\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:55.957Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:27:56.199+00:00",
+                                     "created_at":  "2026-12-11T19:52:40.895545+00:00"
+                                 },
+                                 {
+                                     "id":  "b29fbd44-78da-4973-ba5c-81d846a47690",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "zoya nasir",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"zoya nasir\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:57.440Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:27:58.162+00:00",
+                                     "created_at":  "2026-12-11T19:52:43.276203+00:00"
+                                 },
+                                 {
+                                     "id":  "7f7c99c2-672a-47d0-b5a8-953f970fdab7",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "priscilla zuckerberg",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"priscilla zuckerberg\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:58.410Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:27:58.649+00:00",
+                                     "created_at":  "2026-12-11T19:52:44.261205+00:00"
+                                 },
+                                 {
+                                     "id":  "9dbf0435-d619-410b-a386-b5c11e230637",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "brandon mcmullen",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"brandon mcmullen\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:58.889Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:27:59.755+00:00",
+                                     "created_at":  "2026-12-11T19:52:45.177879+00:00"
+                                 },
+                                 {
+                                     "id":  "8669193b-7a8c-41d6-b254-3437164e7ac3",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "anant ambani",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"anant ambani\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:28:00.020Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:28:00.648+00:00",
+                                     "created_at":  "2026-12-11T19:52:45.734991+00:00"
+                                 },
+                                 {
+                                     "id":  "2b8c9b68-3878-41b4-a022-b7ce72321d17",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "al-ittihad vs al-ahli",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"al-ittihad vs al-ahli\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:28:00.918Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:28:01.175+00:00",
+                                     "created_at":  "2026-12-11T19:52:46.245753+00:00"
+                                 },
+                                 {
+                                     "id":  "b0588e42-fd4a-45da-b4f2-cf71b0a0f823",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "astra 6.3",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"astra 6.3\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:01:38.055Z"
+                                                     },
+                                     "hit_count":  4,
+                                     "quality_score":  80.45,
+                                     "last_evolved_at":  "2026-12-11T20:01:38.693+00:00",
+                                     "created_at":  "2026-12-11T19:52:37.833478+00:00"
+                                 },
+                                 {
+                                     "id":  "cdd70d0d-5a7f-498f-8be6-d01c4bfaaad0",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "hamburg vs schalke",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"hamburg vs schalke\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:01:39.401Z"
+                                                     },
+                                     "hit_count":  4,
+                                     "quality_score":  80.45,
+                                     "last_evolved_at":  "2026-12-11T20:01:40.16+00:00",
+                                     "created_at":  "2026-12-11T19:52:39.101074+00:00"
+                                 },
+                                 {
+                                     "id":  "cc539cf7-81fe-45b6-b842-01c78b2c2042",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "tim seifert",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"tim seifert\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:00:53.212Z"
+                                                     },
+                                     "hit_count":  3,
+                                     "quality_score":  79.80,
+                                     "last_evolved_at":  "2026-12-11T20:00:53.213+00:00",
+                                     "created_at":  "2026-12-11T19:52:46.7379+00:00"
+                                 },
+                                 {
+                                     "id":  "c1822601-e3bc-400d-852b-10805c2e3537",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "bolton vs wrexham",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"bolton vs wrexham\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:09:41.130Z"
+                                                     },
+                                     "hit_count":  5,
+                                     "quality_score":  81.10,
+                                     "last_evolved_at":  "2026-12-11T20:09:41.787+00:00",
+                                     "created_at":  "2026-12-11T19:52:36.418215+00:00"
+                                 },
+                                 {
+                                     "id":  "b33fe725-2ec4-43a1-a43b-bda2a07750d7",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "elche vs sevilla",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"elche vs sevilla\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:09:42.537Z"
+                                                     },
+                                     "hit_count":  5,
+                                     "quality_score":  81.10,
+                                     "last_evolved_at":  "2026-12-11T20:09:43.288+00:00",
+                                     "created_at":  "2026-12-11T19:52:36.918838+00:00"
+                                 },
+                                 {
+                                     "id":  "288f802a-6fd8-4786-88cd-23beec65a329",
+                                     "service_key":  "leads",
+                                     "topic_key":  "youtube creators pakistan",
+                                     "learned_summary":  "High demand for thumbnail designers, Shorts editors, and retention strategists across 50K-500K channels.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  370,
+                                     "quality_score":  95.20,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "386bfaec-3050-494b-97da-f48454774411",
+                                     "service_key":  "leads",
+                                     "topic_key":  "podcast hosts usa \u0026 uk",
+                                     "learned_summary":  "Active podcast founders need short-form repurposing (4-8 vertical clips/episode) + YouTube packaging.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  410,
+                                     "quality_score":  96.10,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "f4f1d88a-0311-40d7-9f13-e16492db69c4",
+                                     "service_key":  "leads",
+                                     "topic_key":  "real estate agencies dubai \u0026 lahore",
+                                     "learned_summary":  "High-ticket developers seek vertical property tour reels and lead-gen ad creatives.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  330,
+                                     "quality_score":  94.50,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "2edd1386-80cc-4569-a174-a478aba75841",
+                                     "service_key":  "leads",
+                                     "topic_key":  "saas \u0026 ai startup founders",
+                                     "learned_summary":  "Seed/Series-A founders convert fast on product launch sizzle reels and LinkedIn video content.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  360,
+                                     "quality_score":  95.00,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "7b4b358d-f389-433c-8456-74d5ad6a5a37",
+                                     "service_key":  "leads",
+                                     "topic_key":  "e-commerce \u0026 d2c brands",
+                                     "learned_summary":  "UGC-style hook variations (3 hooks per product video) lower CPA by ~25-40%.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  305,
+                                     "quality_score":  93.80,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "754d6702-3f52-4634-b1eb-0e10d1cc984f",
+                                     "service_key":  "leads",
+                                     "topic_key":  "business coaches \u0026 authors",
+                                     "learned_summary":  "Authors launching books need 30-day content calendars, carousel quotes, and podcast tour clips.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  315,
+                                     "quality_score":  94.10,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "e30b6850-5760-4eef-8af0-4f4a1a6bd1a2",
+                                     "service_key":  "leads",
+                                     "topic_key":  "dental \u0026 aesthetic clinics",
+                                     "learned_summary":  "Local clinics respond best to patient-education reels + WhatsApp booking funnels.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  270,
+                                     "quality_score":  92.60,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "f23c9be9-a5f2-4693-9193-47ff9edf4a7f",
+                                     "service_key":  "leads",
+                                     "topic_key":  "boutique hotels \u0026 hospitality",
+                                     "learned_summary":  "Event sizzle reels and 4K visual storytelling drive corporate \u0026 luxury bookings.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  255,
+                                     "quality_score":  92.90,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "0e632055-c60f-48ac-98c4-fbbbbb84383e",
+                                     "service_key":  "hermes",
+                                     "topic_key":  "viral-shorts-hook",
+                                     "learned_summary":  "Formula: [Unexpected Visual/Stat] + [Stakes in 5 words] + [Open Loop before 3.0s].",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  450,
+                                     "quality_score":  96.80,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "23d5d8ed-fe81-4d52-a052-11bcdb89643c",
+                                     "service_key":  "hermes",
+                                     "topic_key":  "high-ctr-thumbnail",
+                                     "learned_summary":  "Max 3 visual elements, high contrast foreground/background, 3-word curiosity text, clear emotion.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  430,
+                                     "quality_score":  96.00,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "7c000ddb-9f0e-4212-9d82-de8e653cd2cc",
+                                     "service_key":  "hermes",
+                                     "topic_key":  "cold-email-b2b",
+                                     "learned_summary":  "Under 75 words: Specific observation + 1 custom sample asset + zero-friction CTA.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  395,
+                                     "quality_score":  95.40,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "afe36e87-8a77-440e-bcbc-f13fbcbfe77a",
+                                     "service_key":  "hermes",
+                                     "topic_key":  "retention-script-doctor",
+                                     "learned_summary":  "Pattern interrupt every 7-10 seconds via B-roll shift, SFX sting, or visual zoom.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  380,
+                                     "quality_score":  95.10,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "93a4ab91-3f74-4a1f-b7ac-2dbee15d27ab",
+                                     "service_key":  "hermes",
+                                     "topic_key":  "seo-title-description",
+                                     "learned_summary":  "Front-load primary search keyword in first 45 chars + emotional power trigger.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  320,
+                                     "quality_score":  93.70,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "1f4b0b13-e84b-49a4-8f7b-457e9a7d811a",
+                                     "service_key":  "playbook",
+                                     "topic_key":  "video-editing-pipeline",
+                                     "learned_summary":  "Structured 3-folder ingest (raw/, reference/, export/), A-roll radio cut first, then B-roll/SFX pass.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  405,
+                                     "quality_score":  96.20,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "9b1489a4-f4c1-4b9c-81a0-2a85d34b624c",
+                                     "service_key":  "playbook",
+                                     "topic_key":  "daily-2x-shorts-engine",
+                                     "learned_summary":  "Batch script 6 episodes -\u003e voiceover/AI visual pass -\u003e dual EN/UR metadata -\u003e 19:00 \u0026 20:30 PKT schedule.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  415,
+                                     "quality_score":  96.40,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "10f2139a-f6cb-4655-be13-40bba11e526a",
+                                     "service_key":  "playbook",
+                                     "topic_key":  "client-onboarding-sop",
+                                     "learned_summary":  "Brand kit intake -\u003e sample benchmark approval -\u003e milestone delivery tracker -\u003e retainer upsell.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  310,
+                                     "quality_score":  94.30,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "e88254fc-626c-4c35-8208-c4be52f10dea",
+                                     "service_key":  "sellbird",
+                                     "topic_key":  "video editing \u0026 thumbnails",
+                                     "learned_summary":  "4-touch sequence: Day 1 custom thumbnail audit -\u003e Day 3 retention breakdown -\u003e Day 6 mini-edit sample -\u003e Day 10 breakup.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  385,
+                                     "quality_score":  95.70,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "8b28d2d9-ab15-4507-9582-a0597b1fcbf3",
+                                     "service_key":  "sellbird",
+                                     "topic_key":  "ai automation agency",
+                                     "learned_summary":  "Lead with time/cost saved per week + 2-minute Loom walkthrough for 12-18% reply rate.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  345,
+                                     "quality_score":  94.80,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "49c7442d-2204-41cb-abd7-a84f302357e7",
+                                     "service_key":  "sellbird",
+                                     "topic_key":  "social media growth retainer",
+                                     "learned_summary":  "Offer 3 free hook rewrites upfront to establish immediate authority before pitching monthly package.",
+                                     "best_output":  {
+                                                         "verified":  true,
+                                                         "seededFrom":  "NEXORA Global Intelligence Baseline"
+                                                     },
+                                     "hit_count":  325,
+                                     "quality_score":  94.40,
+                                     "last_evolved_at":  "2026-12-11T19:54:20.123+00:00",
+                                     "created_at":  "2026-12-11T19:54:22.749102+00:00"
+                                 },
+                                 {
+                                     "id":  "8093af7f-04bc-43ab-91cb-b9b3076df337",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "udinese vs frosinone",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"udinese vs frosinone\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:17:23.501Z"
+                                                     },
+                                     "hit_count":  6,
+                                     "quality_score":  81.75,
+                                     "last_evolved_at":  "2026-12-11T20:17:24.248+00:00",
+                                     "created_at":  "2026-12-11T19:52:34.775773+00:00"
+                                 },
+                                 {
+                                     "id":  "b05cc9c9-1610-439b-a810-63029f292d32",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "auxerre vs toulouse",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"auxerre vs toulouse\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:17:24.941Z"
+                                                     },
+                                     "hit_count":  6,
+                                     "quality_score":  81.75,
+                                     "last_evolved_at":  "2026-12-11T20:17:25.721+00:00",
+                                     "created_at":  "2026-12-11T19:52:31.771744+00:00"
+                                 },
+                                 {
+                                     "id":  "f528e74f-fb79-43b4-ac12-96a5839c5a64",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "milwaukee",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"milwaukee\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:46.485Z"
+                                                     },
+                                     "hit_count":  2,
+                                     "quality_score":  79.15,
+                                     "last_evolved_at":  "2026-12-11T20:27:47.601+00:00",
+                                     "created_at":  "2026-12-11T20:25:32.749331+00:00"
+                                 },
+                                 {
+                                     "id":  "c3363dec-4003-4a06-9e48-749559b6ee87",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "inheritance",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"inheritance\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:53.361Z"
+                                                     },
+                                     "hit_count":  4,
+                                     "quality_score":  80.45,
+                                     "last_evolved_at":  "2026-12-11T20:27:54.068+00:00",
+                                     "created_at":  "2026-12-11T20:09:34.457289+00:00"
+                                 },
+                                 {
+                                     "id":  "5ed48dad-8494-4982-be53-d8020691dd38",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "mi emirates vs sharjah warriors standings",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"mi emirates vs sharjah warriors standings\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:56.952Z"
+                                                     },
+                                     "hit_count":  8,
+                                     "quality_score":  83.05,
+                                     "last_evolved_at":  "2026-12-11T20:27:57.202+00:00",
+                                     "created_at":  "2026-12-11T19:52:42.341208+00:00"
+                                 },
+                                 {
+                                     "id":  "ef8b4fc6-2710-41c4-bdfb-8cd2b1c83b16",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "al kholood vs al hilal sfc standings",
+                                     "learned_summary":  "Live Legal Trend (Pakistan): \"al kholood vs al hilal sfc standings\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Pakistan",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:28:01.464Z"
+                                                     },
+                                     "hit_count":  5,
+                                     "quality_score":  81.10,
+                                     "last_evolved_at":  "2026-12-11T20:28:01.696+00:00",
+                                     "created_at":  "2026-12-11T20:01:50.331836+00:00"
+                                 },
+                                 {
+                                     "id":  "0d5c2cee-8651-489f-8854-c60b2533f453",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "measles",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"measles\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:48.226Z"
+                                                     },
+                                     "hit_count":  2,
+                                     "quality_score":  79.15,
+                                     "last_evolved_at":  "2026-12-11T20:27:48.958+00:00",
+                                     "created_at":  "2026-12-11T20:25:34.218771+00:00"
+                                 },
+                                 {
+                                     "id":  "cc714dfa-6cb5-42b4-b374-b7e95164593f",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "john david baker",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"john david baker\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:49.622Z"
+                                                     },
+                                     "hit_count":  2,
+                                     "quality_score":  79.15,
+                                     "last_evolved_at":  "2026-12-11T20:27:50.451+00:00",
+                                     "created_at":  "2026-12-11T20:25:35.662346+00:00"
+                                 },
+                                 {
+                                     "id":  "52d317b7-8651-4efc-b8c2-8d5189ceb860",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "gotye",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"gotye\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:52.488Z"
+                                                     },
+                                     "hit_count":  3,
+                                     "quality_score":  79.80,
+                                     "last_evolved_at":  "2026-12-11T20:27:52.761+00:00",
+                                     "created_at":  "2026-12-11T20:17:20.320622+00:00"
+                                 },
+                                 {
+                                     "id":  "547b27b7-72e0-45ad-bab3-82add113829b",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "fifa world cup draw",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"fifa world cup draw\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:54.311Z"
+                                                     },
+                                     "hit_count":  2,
+                                     "quality_score":  79.15,
+                                     "last_evolved_at":  "2026-12-11T20:27:54.57+00:00",
+                                     "created_at":  "2026-12-11T20:25:40.995675+00:00"
+                                 },
+                                 {
+                                     "id":  "e3e285c3-01c6-46ed-9f01-b57d3e29a24f",
+                                     "service_key":  "creator-hq",
+                                     "topic_key":  "how did travis kelce react to taylor swift\u0026apos;s star-studded suite crew at the chiefs game",
+                                     "learned_summary":  "Live Legal Trend (Global/US): \"how did travis kelce react to taylor swift\u0026apos;s star-studded suite crew at the chiefs game\" — trending public search interest harvested automatically.",
+                                     "best_output":  {
+                                                         "region":  "Global/US",
+                                                         "source":  "Google Trends Public RSS",
+                                                         "harvestedAt":  "2026-12-11T20:27:55.289Z"
+                                                     },
+                                     "hit_count":  4,
+                                     "quality_score":  80.45,
+                                     "last_evolved_at":  "2026-12-11T20:27:55.545+00:00",
+                                     "created_at":  "2026-12-11T20:09:35.993155+00:00"
+                                 }
+                             ],
+                   "Count":  54
+               },
+    "subscriptions":  {
+                          "value":  [
+
+                                    ],
+                          "Count":  0
+                      }
+}
