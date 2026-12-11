@@ -1,13 +1,26 @@
-'use client';
+﻿'use client';
 import { useI18n } from '@/i18n/provider';
 import { LiveSystemsPanel } from '@/components/system/LiveSystemsPanel';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Circle, Flame, Plus, Target, Trash2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Flame, Layers, Plus, Target, Trash2 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { Badge, PageHeader, ProgressBar, StatCard } from '@/components/ui';
 import { formatDate, todayISO } from '@/lib/utils';
 import type { TaskPriority } from '@/types/domain';
+
+interface McnSummary {
+  id: string;
+  name: string;
+  handle: string;
+  ctr: number;
+  retention: number;
+}
+
+const FALLBACK_ROSTER: McnSummary[] = [
+  { id: 'dastaan', name: 'Dastaan-e-Fatah', handle: '@DastaanEFatah', ctr: 8.4, retention: 64.2 },
+  { id: 'vtoon', name: 'V Toon Cartoons', handle: '@VToonCartoons', ctr: 7.9, retention: 61.5 },
+];
 
 export function DashboardView() {
   const { t } = useI18n();
@@ -22,6 +35,16 @@ export function DashboardView() {
   const [title, setTitle] = useState('');
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [dueDate, setDueDate] = useState(todayISO());
+  const [roster, setRoster] = useState<McnSummary[]>(FALLBACK_ROSTER);
+
+  useEffect(() => {
+    fetch(`/api/mcn?_t=${Date.now()}`, { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } })
+      .then((r) => r.json())
+      .then((d) => {
+        if (Array.isArray(d?.channels) && d.channels.length) setRoster(d.channels);
+      })
+      .catch(() => {});
+  }, []);
 
   const doneCount = tasks.filter((t) => t.status === 'done').length;
   const activeGoals = goals.filter((g) => g.status === 'active');
@@ -31,7 +54,7 @@ export function DashboardView() {
   const dailyWorkflow = [
     { label: "Review yesterday's numbers", done: true },
     { label: 'Work the top-priority task', done: tasks.some((t) => t.status === 'in-progress') },
-    { label: 'Publish or draft one piece of content', done: contentPosts.length > 0 },
+    { label: 'Publish 2 daily Shorts per channel (19:00 & 20:30 PKT)', done: contentPosts.length > 0 },
     { label: 'Log one lesson from today', done: doneCount > 0 },
   ];
 
@@ -41,14 +64,31 @@ export function DashboardView() {
     addTask({ title: title.trim(), description: '', status: 'todo', priority, dueDate });
     setTitle('');
   };
+
   return (
     <div>
       <LiveSystemsPanel />
       <PageHeader
         title="Creator Command Center"
-        subtitle="Your daily workflow, active goals and quick metrics — everything that needs attention today, in one place."
+        subtitle="Your daily workflow, active goals and live MCN channel pulse - everything that needs attention today."
         action={<Link href="/content-studio" className="btn-primary"><Plus size={16} /> New content plan</Link>}
       />
+
+      <div className="mb-6 grid gap-3 sm:grid-cols-2">
+        {roster.map((ch) => (
+          <Link key={ch.id} href="/mcn" className="card flex items-center justify-between gap-3 !py-3.5 transition hover:border-accent/50">
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 font-semibold text-foreground">
+                <Layers size={15} className="text-accent" /> {ch.name}
+                <span className="text-xs font-normal text-muted">{ch.handle}</span>
+              </p>
+              <p className="mt-1 text-xs text-muted">CTR <strong className="text-success">{ch.ctr}%</strong> · Retention <strong className="text-accent">{ch.retention}%</strong></p>
+            </div>
+            <span className="badge bg-success/15 text-success">Active</span>
+          </Link>
+        ))}
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Tasks completed" value={`${doneCount}/${tasks.length}`} hint={`${completion}% of today's workflow done`} accent />
         <StatCard label="Active goals" value={String(activeGoals.length)} hint={activeGoals[0] ? `Focus: ${activeGoals[0].title}` : 'Set a goal to focus growth'} />
@@ -64,7 +104,7 @@ export function DashboardView() {
           </div>
           <div className="mt-3"><ProgressBar value={completion} /></div>
           <form onSubmit={onAddTask} className="mt-4 grid gap-2 sm:grid-cols-[1fr_130px_150px_auto]">
-            <input value={title} onChange={(e) => setTitle(e.target.value)} className="input-field" placeholder="Add today's most important task…" aria-label="Task title" />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} className="input-field" placeholder="Add today's most important task..." aria-label="Task title" />
             <select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} className="input-field" aria-label="Priority">
               <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option>
             </select>
