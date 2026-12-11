@@ -1,0 +1,41 @@
+﻿import { NextResponse } from 'next/server';
+import { isPcOnline, normalizePhone, waBindings, waLogs } from '@/lib/whatsapp-bridge';
+
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const email = (searchParams.get('email') || '').toLowerCase().trim();
+  const list = Array.from(waBindings.values())
+    .filter((b) => !email || b.email === email)
+    .map((b) => ({ ...b, pcOnline: isPcOnline(b) }));
+  const logs = waLogs.filter((l) => !email || l.email === email).slice(0, 20);
+  return NextResponse.json({ bindings: list, logs });
+}
+
+export async function POST(req: Request) {
+  const body = await req.json().catch(() => ({}));
+  const email = String(body.email || '').toLowerCase().trim();
+  const phone = normalizePhone(String(body.phone || ''));
+  const pcLabel = String(body.pcLabel || 'Primary Windows PC').trim();
+
+  if (!email) {
+    return NextResponse.json({ ok: false, error: 'Email required' }, { status: 400 });
+  }
+
+  if (phone) {
+    waBindings.set(phone, {
+      phone,
+      email,
+      pcLabel,
+      lastHeartbeat: Date.now(),
+    });
+  } else {
+    for (const [k, v] of waBindings.entries()) {
+      if (v.email === email) {
+        waBindings.set(k, { ...v, lastHeartbeat: Date.now() });
+      }
+    }
+  }
+
+  const active = Array.from(waBindings.values()).filter((b) => b.email === email);
+  return NextResponse.json({ ok: true, activeCount: active.length, bindings: active });
+}

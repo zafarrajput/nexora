@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -12,6 +12,7 @@ import {
   Megaphone,
   ShieldCheck,
   Network,
+  MessageSquare,
   LogOut,
   Menu,
   X,
@@ -32,6 +33,7 @@ const NAV = [
   { href: '/promotion-planner', labelKey: 'nav_promo', fallback: 'Promotion Planner', icon: Megaphone },
   { href: '/security', labelKey: 'nav_security', fallback: 'Security Center', icon: ShieldCheck },
   { href: '/mcn', labelKey: 'nav_mcn', fallback: 'MCN Hub', icon: Network },
+  { href: '/whatsapp-bridge', labelKey: 'nav_whatsapp', fallback: 'WhatsApp Bridge', icon: MessageSquare },
 ] as const;
 
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -41,6 +43,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const user = useAppStore((s) => s.user);
   const signOut = useAppStore((s: any) => s.logout || s.signOut || (() => s.setUser?.(null)));
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+    React.useEffect(() => {
+    if (!user?.email) return;
+    const ping = () =>
+      fetch('/api/whatsapp/heartbeat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: user.email }),
+      }).catch(() => {});
+    ping();
+    const id = setInterval(ping, 25000);
+    return () => clearInterval(id);
+  }, [user?.email]);
 
   const adminVisible =
     user?.role === 'owner' ||
@@ -217,3 +232,4 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 export const AppShell = Shell;
+
