@@ -36,7 +36,7 @@ export default function InstallAppButton({
     }
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
 
     if (window.__nexoraDeferredPrompt) {
@@ -45,9 +45,9 @@ export default function InstallAppButton({
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
-      const promptEvent = e as BeforeInstallPromptEvent;
-      window.__nexoraDeferredPrompt = promptEvent;
-      setDeferredPrompt(promptEvent);
+      const ev = e as BeforeInstallPromptEvent;
+      window.__nexoraDeferredPrompt = ev;
+      setDeferredPrompt(ev);
     };
 
     const onAppInstalled = () => {
