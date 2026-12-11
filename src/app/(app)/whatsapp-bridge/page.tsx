@@ -210,7 +210,7 @@ export default function WhatsAppBridgePage() {
             <Globe size={17} className="text-accent" /> Regional &amp; Cultural Ad Restriction Guardrail
           </div>
           <p className="text-xs text-muted">
-            Adult or sensitive ads are strictly blocked in countries where religious or local laws prohibit them (PK, SA, AE, ID, MY, etc.), and permitted only in regions where legally allowed.
+            Google AdSense & AdMob strictly prohibit adult/explicit ads and illegal activity worldwide; geo-locks also enforce local/religious bans (PK, SA, AE, ID, MY, etc.).
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -234,7 +234,7 @@ export default function WhatsAppBridgePage() {
                 : 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
             }`}
           >
-            {adultAdsAllowed ? 'Region Permits Standard Ads' : 'Adult Ads Strictly Blocked'}
+            {'AdSense/AdMob Shield: Adult & Illegal Blocked'}
           </span>
         </div>
       </div>
@@ -351,3 +351,4 @@ export default function WhatsAppBridgePage() {
     </div>
   );
 }
+

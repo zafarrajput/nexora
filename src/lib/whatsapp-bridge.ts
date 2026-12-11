@@ -22,7 +22,7 @@ export interface ApprovalItem {
   channel: string;
   topic: string;
   summary: string;
-  safeCheck: 'PASSED' | 'BLOCKED_ADULT_CONTENT';
+  safeCheck: 'PASSED' | 'BLOCKED_POLICY';
   status: 'PENDING' | 'APPROVED' | 'REJECTED';
   createdAt: string;
 }
@@ -41,11 +41,21 @@ export const waBindings = g.__nexoraWaBindings;
 export const waLogs = g.__nexoraWaLogs;
 export const waApprovals = g.__nexoraApprovals;
 
-const BLOCKED_WORDS = ['adult', 'nsfw', 'porn', 'nude', 'xxx', '18+', 'explicit', 'erotic'];
+const STRICT_BLOCKED_TERMS = [
+  'adult', 'nsfw', 'porn', 'nude', 'xxx', '18+', 'explicit', 'erotic',
+  'piracy', 'torrent', 'crack', 'warez', 'illegal', 'fraud', 'scam',
+  'fake views', 'bot traffic', 'clickbait fraud', 'malware', 'phishing',
+  'csam', 'self-harm', 'terrorism', 'drugs', 'weapons',
+];
+
+export function detectPolicyViolation(text: string): string | null {
+  const lower = text.toLowerCase();
+  const hit = STRICT_BLOCKED_TERMS.find((w) => lower.includes(w));
+  return hit ? `Matched restricted policy/legal term: "${hit}"` : null;
+}
 
 export function containsAdultContent(text: string): boolean {
-  const lower = text.toLowerCase();
-  return BLOCKED_WORDS.some((w) => lower.includes(w));
+  return detectPolicyViolation(text) !== null;
 }
 
 export const RESTRICTED_AD_REGIONS = [
@@ -54,7 +64,9 @@ export const RESTRICTED_AD_REGIONS = [
 
 export function isAdultAdAllowedInCountry(countryCode: string): boolean {
   const code = (countryCode || 'PK').toUpperCase().trim();
-  return !RESTRICTED_AD_REGIONS.includes(code);
+  // AdSense/AdMob strictly prohibits adult/explicit ads globally; geo-check also enforces local/religious bans.
+  if (RESTRICTED_AD_REGIONS.includes(code)) return false;
+  return false;
 }
 
 export function normalizePhone(raw: string): string {
@@ -70,10 +82,12 @@ export function executeNexoraWhatsAppCommand(rawText: string, email: string, pho
   const clean = rawText.trim();
   const lower = clean.toLowerCase();
 
-  if (containsAdultContent(clean)) {
+  const violation = detectPolicyViolation(clean);
+  if (violation) {
     return [
-      `NEXORA Safety Shield — BLOCKED`,
-      `Adult or 18+ topics/media are blocked from generation and upload to protect your channel.`,
+      `NEXORA Auto-Guard — STRICTLY BLOCKED`,
+      `Reason: ${violation}`,
+      `Policy: Google AdSense / AdMob guidelines & international law enforced. No bypass allowed.`,
     ].join('\n');
   }
 
@@ -84,15 +98,14 @@ export function executeNexoraWhatsAppCommand(rawText: string, email: string, pho
       : waApprovals.find((a) => a.email === email && a.status === 'PENDING');
 
     if (!item) {
-      return `No pending upload found to approve. Send "script <topic>" or "queue <topic>" first.`;
+      return `No pending upload found to approve. Send "script <topic>" first.`;
     }
     item.status = 'APPROVED';
     return [
       `APPROVED & UNLOCKED (${item.id})`,
       `Channel: ${item.channel}`,
       `Topic: ${item.topic}`,
-      `Summary: ${item.summary}`,
-      `Status: Ready for safe upload (visible on both PC & WhatsApp).`,
+      `AdSense/AdMob Compliance: ${item.safeCheck}`,
     ].join('\n');
   }
 
@@ -109,7 +122,7 @@ export function executeNexoraWhatsAppCommand(rawText: string, email: string, pho
     const channel = topic.toLowerCase().includes('toon') || topic.toLowerCase().includes('dragon')
       ? 'V Toon Cartoons (@VToonCartoons)'
       : 'Dastaan-e-Fatah (@DastaanEFatah)';
-    const summary = `9:16 Bilingual Short (EN + UR hooks) • Safe-Zone Checked • Slot 19:00/20:30 PKT`;
+    const summary = `9:16 Bilingual Short (EN + UR hooks) • AdSense/AdMob Safe • Slot 19:00/20:30 PKT`;
 
     waApprovals.unshift({
       id,
@@ -128,8 +141,8 @@ export function executeNexoraWhatsAppCommand(rawText: string, email: string, pho
       `Channel: ${channel}`,
       `Topic: ${topic}`,
       `Details: ${summary}`,
-      `Safety Check: PASSED (Zero adult/strike risk)`,
-      `Reply "approve ${id}" on WhatsApp OR click Approve on your PC screen to allow upload.`,
+      `AdSense/AdMob Check: PASSED`,
+      `Reply "approve ${id}" on WhatsApp OR click Approve on your PC screen.`,
     ].join('\n');
   }
 
@@ -137,27 +150,27 @@ export function executeNexoraWhatsAppCommand(rawText: string, email: string, pho
     const niche = clean.replace(/^(competitor|compiteter)[:\s-]*/i, '').trim() || 'YouTube Shorts';
     return [
       `NEXORA Competitor Scan — ${niche}`,
-      `• Gap: Competitors miss dual English+Urdu hooks at 19:00 & 20:30 PKT.`,
-      `• Tip: Send "script <topic>" to queue a safe draft for approval.`,
+      `• Policy-safe gaps only (zero fake traffic/bot tactics).`,
+      `• Send "script <topic>" to queue an AdSense-safe draft.`,
     ].join('\n');
   }
 
   if (lower.startsWith('status') || lower.startsWith('mcn')) {
     const pendingCount = waApprovals.filter((a) => a.email === email && a.status === 'PENDING').length;
     return [
-      `NEXORA MCN & Approval Status (${email})`,
-      `• Dastaan-e-Fatah & V Toon Cartoons: Active (2x/day)`,
+      `NEXORA MCN & Compliance Status (${email})`,
+      `• Channels: Dastaan-e-Fatah & V Toon Cartoons (Active, 2x/day)`,
       `• Pending Upload Approvals: ${pendingCount}`,
-      `• Geo Ad Filter: Restricted in banned regions, allowed only where legally permitted.`,
+      `• Guard: Google AdSense/AdMob + International Law Auto-Block ACTIVE`,
     ].join('\n');
   }
 
   return [
     `NEXORA WhatsApp Command Center (${email})`,
-    `• script <topic> — Create draft & request upload approval`,
-    `• approve — Approve pending video upload`,
-    `• reject — Cancel pending upload`,
-    `• competitor <niche> — Scan competitor gaps`,
-    `• status — Check channels & pending approvals`,
+    `• script <topic> — Safe draft + PC/WhatsApp approval`,
+    `• approve — Approve pending upload`,
+    `• reject — Reject pending upload`,
+    `• competitor <niche> — Policy-safe competitor scan`,
+    `• status — Check MCN & compliance shield`,
   ].join('\n');
 }
