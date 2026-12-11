@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+﻿import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 export function middleware(req: NextRequest) {
   const res = NextResponse.next();
@@ -12,4 +12,5 @@ export function middleware(req: NextRequest) {
   }
   return res;
 }
-export const config = { matcher: ['/api/:path*', '/dashboard', '/security', '/admin', '/mcn'] };
+export const config = { matcher: ['/api/:path*', '/dashboard', '/security', '/admin', '/mcn', "/manifest.webmanifest", "/sw.js"] };
+
