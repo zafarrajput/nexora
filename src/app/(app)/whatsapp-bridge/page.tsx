@@ -296,25 +296,35 @@ export default function WhatsAppBridgePage() {
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <Sparkles size={17} className="text-accent" /> 2. Test WhatsApp Commands &amp; Approval
           </div>
-          <div className="flex flex-wrap gap-2">
-            {[
-              'script Ertugrul battle strategy',
-              'approve',
-              'reject',
-              'status',
-            ].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => {
-                  setTestCmd(preset);
-                  handleSendTest(preset);
-                }}
-                className="rounded-lg border border-line bg-background px-2.5 py-1.5 text-xs text-slate-200 hover:border-accent"
-              >
-                {preset}
-              </button>
-            ))}
+                    <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleSendTest('script Ertugrul battle strategy')}
+              className="rounded-xl bg-[#6d5dfc] px-3 py-3 text-xs font-bold text-white shadow transition hover:bg-[#5c4cf0]"
+            >
+              1. Nayi Video Script Banao
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendTest('approve')}
+              className="rounded-xl bg-emerald-600 px-3 py-3 text-xs font-bold text-white shadow transition hover:bg-emerald-500"
+            >
+              2. Haan, Upload Kar Do (Approve)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendTest('reject')}
+              className="rounded-xl bg-rose-600 px-3 py-3 text-xs font-bold text-white shadow transition hover:bg-rose-500"
+            >
+              3. Roko / Cancel Karo
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendTest('status')}
+              className="rounded-xl bg-sky-600 px-3 py-3 text-xs font-bold text-white shadow transition hover:bg-sky-500"
+            >
+              4. Channels Check Karo
+            </button>
           </div>
 
           <div className="flex gap-2">
@@ -351,4 +361,5 @@ export default function WhatsAppBridgePage() {
     </div>
   );
 }
+
 
