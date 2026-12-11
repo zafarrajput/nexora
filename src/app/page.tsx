@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import NexoraChatWorkspace from '@/components/NexoraChatWorkspace';
 import ViralGrowthBar from '@/components/ViralGrowthBar';
@@ -109,8 +109,8 @@ export default function HomePage() {
               Creator &amp; MCN Growth System
             </h1>
             <p className="text-base text-slate-300">
-              Explore the full workspace first ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â command center, MCN channels, post-suite, growth
-              intelligence, WhatsApp bridge, and security ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â before signing up or installing the app.
+              Explore the full workspace first — command center, MCN channels, post-suite, growth
+              intelligence, WhatsApp bridge, and security — before signing up or installing the app.
             </p>
           </div>
         <button
