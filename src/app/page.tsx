@@ -1,4 +1,5 @@
-﻿import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
+﻿import HermesSkillHubCard from '@/components/HermesSkillHubCard';
+import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
 import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
 import Link from 'next/link';
 import {
@@ -144,7 +145,8 @@ export default function HomePage() {
           </div>
         </section>
       <div className="mt-4"><TeamUpdateMeetingCard role="owner" />
-      <div className="mt-3"><LeadAutomationStudioCard role="owner" /></div></div>
+      <div className="mt-3"><LeadAutomationStudioCard role="owner" /></div>
+      <div className="mt-3"><HermesSkillHubCard role="owner" /></div></div>
 
         <section className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-xs text-slate-300">
           <span className="font-semibold text-white">Active Roster:</span>
@@ -248,5 +250,6 @@ export default function HomePage() {
     </main>
   );
 }
+
 
 
