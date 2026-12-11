@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Copy, Network, Plus, ShieldAlert, ShieldCheck, Sliders, TrendingUp } from 'lucide-react';
+import { ArrowLeft, Copy, Network, Plus, ShieldAlert, Sliders, Trash2 } from 'lucide-react';
 import { NexoraLogo } from '@/components/brand/NexoraLogo';
 import { LanguageSwitcher } from '@/i18n/provider';
 import { evolveBrain } from '@/lib/self-learning';
@@ -28,7 +28,12 @@ interface Guardrails {
 
 export default function McnHubPage() {
   const [channels, setChannels] = useState<ChannelItem[]>([]);
-  const [guardrails, setGuardrails] = useState<Guardrails>({ bilingualMetadata: true, dailyTwoVideoRule: true, prePublishStrikeCheck: true, autoSafeZoneLock: true });
+  const [guardrails, setGuardrails] = useState<Guardrails>({
+    bilingualMetadata: true,
+    dailyTwoVideoRule: true,
+    prePublishStrikeCheck: true,
+    autoSafeZoneLock: true,
+  });
   const [name, setName] = useState('');
   const [handle, setHandle] = useState('');
   const [platform, setPlatform] = useState('YouTube Shorts');
@@ -40,28 +45,68 @@ export default function McnHubPage() {
   const [dossier, setDossier] = useState('');
   const [copied, setCopied] = useState(false);
 
+  const loadRoster = async () => {
+    try {
+      const res = await fetch(`/api/mcn?_t=${Date.now()}`, {
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' },
+      });
+      const data = await res.json();
+      if (Array.isArray(data?.channels)) {
+        setChannels(data.channels);
+        if (data.channels[0]) setSelectedCh(data.channels[0].id);
+      }
+      if (data?.guardrails) setGuardrails(data.guardrails);
+    } catch {}
+  };
+
   useEffect(() => {
-    fetch('/api/mcn').then((r) => r.json()).then((d) => {
-      if (Array.isArray(d?.channels)) { setChannels(d.channels); if (d.channels[0]) setSelectedCh(d.channels[0].id); }
-      if (d?.guardrails) setGuardrails(d.guardrails);
-    }).catch(() => {});
+    loadRoster();
   }, []);
 
-  const persist = (nextChannels: ChannelItem[], nextRules: Guardrails) => {
-    fetch('/api/mcn', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channels: nextChannels, guardrails: nextRules }) }).catch(() => {});
+  const persist = async (nextChannels: ChannelItem[], nextRules: Guardrails) => {
+    try {
+      await fetch('/api/mcn', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' },
+        body: JSON.stringify({ channels: nextChannels, guardrails: nextRules }),
+      });
+    } catch {}
   };
 
   const addChannel = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    const clean = sanitizeUserPayload({ name: name.trim(), handle: handle.trim() || '@' + name.trim().replace(/\s+/g, ''), platform, niche: niche.trim() || 'Creator Media', schedule: schedule.trim() || '2 videos/day' });
-    const item: ChannelItem = { id: 'ch_' + Date.now().toString(36), ...clean, ctr: 7.5, retention: 60.0, status: 'Active' };
+    const clean = sanitizeUserPayload({
+      name: name.trim(),
+      handle: handle.trim() || '@' + name.trim().replace(/\s+/g, ''),
+      platform,
+      niche: niche.trim() || 'Creator Media',
+      schedule: schedule.trim() || '2 videos/day',
+    });
+    const item: ChannelItem = {
+      id: 'ch_' + Date.now().toString(36),
+      ...clean,
+      ctr: 7.5,
+      retention: 60.0,
+      status: 'Active',
+    };
     const next = [item, ...channels];
     setChannels(next);
     setSelectedCh(item.id);
     persist(next, guardrails);
     evolveBrain({ type: 'campaign_run', route: '/mcn', label: item.name, scoreDelta: 3, timestamp: Date.now() });
-    setName(''); setHandle(''); setNiche('');
+    setName('');
+    setHandle('');
+    setNiche('');
+  };
+
+  const removeChannel = (id: string) => {
+    const next = channels.filter((c) => c.id !== id);
+    setChannels(next);
+    if (selectedCh === id) setSelectedCh(next[0]?.id || '');
+    persist(next, guardrails);
   };
 
   const toggleRule = (key: keyof Guardrails) => {
@@ -81,7 +126,7 @@ export default function McnHubPage() {
       'Incident Type: ' + issueType,
       'Affected URL / ID: ' + (videoUrl.trim() || 'Channel-Level / Primary Upload'),
       'Compliance Check: Original AI/Production workflow verified; zero reused spam policy violation.',
-      'Requested Partner Manager Action: Expedited manual review, strike clearance, and monetization/channel restoration within 2-4 hours.'
+      'Requested Partner Manager Action: Expedited manual review, strike clearance, and monetization/channel restoration within 2-4 hours.',
     ].join('\n');
     setDossier(text);
     evolveBrain({ type: 'challenge_solved', route: '/mcn', label: 'Escalation Dossier', scoreDelta: 4, timestamp: Date.now() });
@@ -126,11 +171,19 @@ export default function McnHubPage() {
 
         <div className='grid gap-6 lg:grid-cols-3'>
           <div className='space-y-4 rounded-3xl border border-line bg-panel p-6 lg:col-span-2'>
-            <div className='flex items-center justify-between'><h2 className='flex items-center gap-2 text-lg font-bold'><Network size={18} className='text-accent' /> Creator & Channel Roster</h2><span className='text-xs text-muted'>Live Network Roll-Up</span></div>
+            <div className='flex items-center justify-between'>
+              <h2 className='flex items-center gap-2 text-lg font-bold'><Network size={18} className='text-accent' /> Creator & Channel Roster</h2>
+              <span className='text-xs text-muted'>Live Network Roll-Up</span>
+            </div>
             <form onSubmit={addChannel} className='grid gap-3 rounded-2xl border border-white/10 bg-background/50 p-4 sm:grid-cols-2'>
               <input value={name} onChange={(e) => setName(e.target.value)} placeholder='Channel Name (e.g. Dastaan-e-Fatah)' className='rounded-xl border border-white/10 bg-[#0A0D12] px-3 py-2 text-xs text-white' />
               <input value={handle} onChange={(e) => setHandle(e.target.value)} placeholder='Handle (@channel)' className='rounded-xl border border-white/10 bg-[#0A0D12] px-3 py-2 text-xs text-white' />
-              <select value={platform} onChange={(e) => setPlatform(e.target.value)} className='rounded-xl border border-white/10 bg-[#0A0D12] px-3 py-2 text-xs text-white'><option>YouTube Shorts</option><option>YouTube Long-Form</option><option>Facebook Reels</option><option>YouTube & Reels</option></select>
+              <select value={platform} onChange={(e) => setPlatform(e.target.value)} className='rounded-xl border border-white/10 bg-[#0A0D12] px-3 py-2 text-xs text-white'>
+                <option>YouTube Shorts</option>
+                <option>YouTube Long-Form</option>
+                <option>Facebook Reels</option>
+                <option>YouTube & Reels</option>
+              </select>
               <input value={niche} onChange={(e) => setNiche(e.target.value)} placeholder='Niche & Schedule (e.g. Historical - 2/day)' className='rounded-xl border border-white/10 bg-[#0A0D12] px-3 py-2 text-xs text-white' />
               <button type='submit' className='btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:col-span-2'><Plus size={14} /> Add Channel to MCN Roster</button>
             </form>
@@ -138,12 +191,24 @@ export default function McnHubPage() {
               {channels.map((c) => (
                 <div key={c.id} className='flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-background/60 p-4'>
                   <div>
-                    <div className='flex items-center gap-2'><span className='font-semibold text-white'>{c.name}</span><span className='text-xs text-muted'>{c.handle}</span><span className='rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300'>{c.status}</span></div>
+                    <div className='flex items-center gap-2'>
+                      <span className='font-semibold text-white'>{c.name}</span>
+                      <span className='text-xs text-muted'>{c.handle}</span>
+                      <span className='rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300'>{c.status}</span>
+                    </div>
                     <div className='mt-1 text-xs text-muted'>{c.platform} - {c.niche} - {c.schedule}</div>
                   </div>
                   <div className='flex items-center gap-4 text-xs'>
                     <div><span className='text-muted'>CTR:</span> <strong className='text-white'>{c.ctr}%</strong></div>
                     <div><span className='text-muted'>Ret:</span> <strong className='text-white'>{c.retention}%</strong></div>
+                    <button
+                      type='button'
+                      onClick={() => removeChannel(c.id)}
+                      className='inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-rose-300 transition hover:bg-rose-500/20'
+                      title='Remove channel'
+                    >
+                      <Trash2 size={13} /> Remove
+                    </button>
                   </div>
                 </div>
               ))}
@@ -158,7 +223,7 @@ export default function McnHubPage() {
                   ['bilingualMetadata', 'Multilingual Metadata Standard (EN + Native)'],
                   ['dailyTwoVideoRule', 'Daily 2-Videos Publishing Discipline'],
                   ['prePublishStrikeCheck', 'Pre-Publish Copyright & Reused Guard'],
-                  ['autoSafeZoneLock', 'Auto Safe-Zone Lockdown on Attack']
+                  ['autoSafeZoneLock', 'Auto Safe-Zone Lockdown on Attack'],
                 ] as const).map(([k, label]) => (
                   <button key={k} type='button' onClick={() => toggleRule(k)} className='flex w-full items-center justify-between rounded-xl border border-white/10 bg-background/60 px-3.5 py-3 text-left transition hover:border-accent/50'>
                     <span className='text-slate-200'>{label}</span>
