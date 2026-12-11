@@ -1,4 +1,5 @@
-﻿import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
+import ViralGrowthBar from '@/components/ViralGrowthBar';
+import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
 import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
 import SellbirdAutopilotCard from '@/components/SellbirdAutopilotCard';
 import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
@@ -14,6 +15,7 @@ export default function Page() { return (
     <>
       <DashboardView />
       <StartServicesLauncherModal role="owner" userEmail="zafarrajput@gmail.com" />
+      <ViralGrowthBar />
       <TeamUpdateMeetingCard role="owner" />
       <LeadAutomationStudioCard role="owner" />
       <HermesSkillHubCard role="owner" />
