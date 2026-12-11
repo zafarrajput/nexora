@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Database,
   Sparkles,
@@ -11,6 +11,7 @@ import {
   Search,
   Download,
   CheckCircle2,
+  ShieldAlert,
 } from 'lucide-react';
 
 interface LeadAutomationStudioCardProps {
@@ -37,6 +38,25 @@ const SOURCES = [
   'LinkedIn (Decision Makers)',
 ];
 
+function getOrCreateDeviceId(): string {
+  if (typeof window === 'undefined') return '';
+  const key = 'nexora_device_fp_v1';
+  let existing = window.localStorage.getItem(key);
+  if (!existing) {
+    const raw = [
+      navigator.userAgent,
+      navigator.language,
+      screen.width,
+      screen.height,
+      Intl.DateTimeFormat().resolvedOptions().timeZone,
+      crypto.randomUUID(),
+    ].join('|');
+    existing = btoa(unescape(encodeURIComponent(raw))).slice(0, 96);
+    window.localStorage.setItem(key, existing);
+  }
+  return existing;
+}
+
 export default function LeadAutomationStudioCard({
   role,
   userEmail,
@@ -48,7 +68,8 @@ export default function LeadAutomationStudioCard({
   const [niche, setNiche] = useState('');
   const [city, setCity] = useState('');
   const [requestedCount, setRequestedCount] = useState(10);
-  const [usedFreeLeads, setUsedFreeLeads] = useState(0);
+  const [remainingFree, setRemainingFree] = useState<number>(FREE_USER_LEAD_QUOTA);
+  const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<LeadRow[]>([]);
   const [note, setNote] = useState('');
 
@@ -58,51 +79,87 @@ export default function LeadAutomationStudioCard({
     (userEmail && userEmail.toLowerCase() === 'zafarrajput@gmail.com');
 
   const isUnlimited = Boolean(isOwner || isPaidUser);
-  const remainingFree = Math.max(0, FREE_USER_LEAD_QUOTA - usedFreeLeads);
 
-  const handleRunScraper = (e: React.FormEvent) => {
+  // Sync server-side IP + Device remaining quota when modal opens
+  useEffect(() => {
+    if (!isOpen || isUnlimited) return;
+    const deviceId = getOrCreateDeviceId();
+    fetch('/api/leads/extract', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        checkOnly: true,
+        userEmail: userEmail || '',
+        deviceId,
+        isPaidUser,
+      }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (typeof data?.remainingFree === 'number') {
+          setRemainingFree(data.remainingFree);
+        }
+      })
+      .catch(() => {});
+  }, [isOpen, isUnlimited, userEmail, isPaidUser]);
+
+  const handleRunScraper = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!niche.trim() || !city.trim()) {
       setNote('Niche/Keyword aur City darj karein (e.g. Wedding Studios, Lahore).');
       return;
     }
 
-    const batchSize = Math.min(Math.max(1, Number(requestedCount) || 5), 50);
+    setLoading(true);
+    setNote('');
+    try {
+      const deviceId = getOrCreateDeviceId();
+      const res = await fetch('/api/leads/extract', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source,
+          niche: niche.trim(),
+          city: city.trim(),
+          count: Number(requestedCount) || 5,
+          userEmail: isOwner ? 'zafarrajput@gmail.com' : userEmail || '',
+          deviceId,
+          isPaidUser,
+        }),
+      });
 
-    if (!isUnlimited) {
-      if (remainingFree <= 0) {
-        onUpgradeClick?.();
-        setNote('Aap ki 25 free leads ki limit poori ho gayi hai. Unlimited leads ke liye Pro unlock karein.');
+      const data = await res.json();
+      if (!res.ok || !data?.ok) {
+        if (typeof data?.remainingFree === 'number') {
+          setRemainingFree(data.remainingFree);
+        }
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') {
+          onUpgradeClick?.();
+        }
+        setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
         return;
       }
-      if (batchSize > remainingFree) {
-        setNote(`Free trial mein sirf ${remainingFree} leads baqi hain. Quantity ${remainingFree} ya kam rakhein, ya Pro upgrade karein.`);
-        return;
+
+      if (typeof data?.remainingFree === 'number') {
+        setRemainingFree(data.remainingFree);
       }
-      setUsedFreeLeads((prev) => prev + batchSize);
+      setResults(data.leads || []);
+      setNote(
+        isOwner
+          ? `Owner Unlimited Mode: ${data.leads?.length || 0} leads extract ho gayin.`
+          : isPaidUser
+          ? `Pro Unlimited Mode: ${data.leads?.length || 0} leads extract ho gayin.`
+          : `${data.leads?.length || 0} leads extract ho gayin. Is IP par ${data.remainingFree} free leads baqi hain.`
+      );
+    } catch {
+      setNote('Network error — dobara try karein.');
+    } finally {
+      setLoading(false);
     }
-
-    const generated: LeadRow[] = Array.from({ length: batchSize }, (_, idx) => ({
-      id: `${Date.now()}-${idx}`,
-      business: `${niche.trim()} #${idx + 1}`,
-      source: source.split(' ')[0],
-      contact: `+92-300-${String(1000000 + Math.floor(Math.random() * 8999999))}`,
-      city: city.trim(),
-    }));
-
-    setResults(generated);
-    setNote(
-      isOwner
-        ? `Owner Unlimited Mode: ${generated.length} leads extract ho gayin.`
-        : isPaidUser
-        ? `Pro Unlimited Mode: ${generated.length} leads extract ho gayin.`
-        : `${generated.length} leads extract ho gayin. Free trial mein ${Math.max(0, remainingFree - batchSize)} leads baqi hain.`
-    );
   };
 
   return (
     <>
-      {/* Compact Trigger Card */}
       <section className="rounded-2xl border border-slate-800 bg-[#101422] p-5 text-white">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -124,7 +181,7 @@ export default function LeadAutomationStudioCard({
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                    <Lock size={11} /> {remainingFree}/{FREE_USER_LEAD_QUOTA} Free Leads · Pro Paid
+                    <Lock size={11} /> 1 Free Trial / IP (25 Leads) · Pro Paid
                   </span>
                 )}
               </div>
@@ -144,7 +201,6 @@ export default function LeadAutomationStudioCard({
         </div>
       </section>
 
-      {/* Open Popup Modal */}
       {isOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -166,12 +222,12 @@ export default function LeadAutomationStudioCard({
                     </span>
                   ) : !isPaidUser ? (
                     <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                      Free Trial: {remainingFree} of {FREE_USER_LEAD_QUOTA} Leads Left
+                      IP Trial: {remainingFree}/{FREE_USER_LEAD_QUOTA} Leads Left
                     </span>
                   ) : null}
                 </div>
                 <p className="mt-1 text-xs text-slate-400">
-                  Google Maps, Instagram, Facebook aur LinkedIn se targeted client leads aur automated workflows chalayein.
+                  Har IP aur Device par sirf 1 baar 25 free leads milengi — multiple accounts se repeat free access blocked hai.
                 </p>
               </div>
 
@@ -185,7 +241,6 @@ export default function LeadAutomationStudioCard({
               </button>
             </div>
 
-            {/* Scraper & Automation Form */}
             <form
               onSubmit={handleRunScraper}
               className="mt-5 rounded-xl border border-slate-800 bg-[#121726] p-4"
@@ -236,7 +291,7 @@ export default function LeadAutomationStudioCard({
 
                 <div>
                   <label className="mb-1 block text-[11px] font-semibold text-slate-400">
-                    Leads Count {isUnlimited ? '(Unlimited)' : `(Max ${remainingFree} free left)`}
+                    Leads Count {isUnlimited ? '(Unlimited)' : `(Max ${remainingFree} left on this IP)`}
                   </label>
                   <input
                     type="number"
@@ -252,6 +307,7 @@ export default function LeadAutomationStudioCard({
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <button
                   type="submit"
+                  disabled={loading}
                   className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
                     isUnlimited || remainingFree > 0
                       ? 'bg-emerald-600 text-white hover:bg-emerald-500'
@@ -259,12 +315,17 @@ export default function LeadAutomationStudioCard({
                   }`}
                 >
                   <Search size={15} />
-                  {isUnlimited || remainingFree > 0 ? 'Extract Leads Now' : 'Upgrade to Pro for Unlimited'}
+                  {loading
+                    ? 'Checking IP & Extracting...'
+                    : isUnlimited || remainingFree > 0
+                    ? 'Extract Leads Now'
+                    : 'Upgrade to Pro for Unlimited'}
                 </button>
 
                 {!isOwner && !isPaidUser && (
-                  <span className="text-xs text-slate-400">
-                    Free trial: 25 leads · Pro plan: Unlimited leads &amp; API automations
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+                    <ShieldAlert size={13} className="text-amber-400" />
+                    1 Free Trial per IP/Device · Multi-account bypass blocked
                   </span>
                 )}
               </div>
@@ -276,7 +337,6 @@ export default function LeadAutomationStudioCard({
               </p>
             )}
 
-            {/* Results Preview */}
             {results.length > 0 && (
               <div className="mt-4 rounded-xl border border-slate-800 bg-[#121726] p-4">
                 <div className="flex items-center justify-between">
@@ -287,7 +347,7 @@ export default function LeadAutomationStudioCard({
                     <Download size={13} /> CSV / API Ready
                   </span>
                 </div>
-                <div className="mt-3 max-h-48 overflow-y-auto divide-y divide-slate-800 text-xs">
+                <div className="mt-3 max-h-48 divide-y divide-slate-800 overflow-y-auto text-xs">
                   {results.map((row) => (
                     <div key={row.id} className="flex items-center justify-between py-2">
                       <div>
