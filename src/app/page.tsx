@@ -1,4 +1,5 @@
-﻿import SellbirdAutopilotCard from '@/components/SellbirdAutopilotCard';
+﻿import CreatorHqEngineCard from '@/components/CreatorHqEngineCard';
+import SellbirdAutopilotCard from '@/components/SellbirdAutopilotCard';
 import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
 import HermesSkillHubCard from '@/components/HermesSkillHubCard';
 import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
@@ -150,7 +151,8 @@ export default function HomePage() {
       <div className="mt-3"><LeadAutomationStudioCard role="owner" /></div>
       <div className="mt-3"><HermesSkillHubCard role="owner" /></div>
       <div className="mt-3"><ClaudePlaybookHubCard role="owner" /></div>
-      <div className="mt-3"><SellbirdAutopilotCard role="owner" /></div></div>
+      <div className="mt-3"><SellbirdAutopilotCard role="owner" /></div>
+      <div className="mt-3"><CreatorHqEngineCard role="owner" /></div></div>
 
         <section className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-xs text-slate-300">
           <span className="font-semibold text-white">Active Roster:</span>
@@ -254,6 +256,7 @@ export default function HomePage() {
     </main>
   );
 }
+
 
 
 
