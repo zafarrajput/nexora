@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
+import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
@@ -36,6 +37,14 @@ function getServiceSupabase() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const __topic = String(body.niche || 'leads');
+    const __recalled = await recallLearnedKnowledge('leads', __topic);
+    void evolveFromInteraction({
+      serviceKeyName: 'leads',
+      queryTopic: __topic,
+      summary: `Auto-learned from user search: ${__topic} (hits: ${__recalled.totalLearnedCount})`,
+      outputPayload: { topic: __topic, timestamp: new Date().toISOString() },
+    });
     const source = String(body?.source || 'Google Maps').slice(0, 60);
     const niche = String(body?.niche || '').trim().slice(0, 80);
     const city = String(body?.city || '').trim().slice(0, 60);

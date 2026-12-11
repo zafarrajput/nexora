@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
+import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
@@ -94,6 +95,14 @@ const BLUEPRINTS: Record<string, { folders: string[]; checklist: string[] }> = {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const __topic = String(body.trackId || body.goal || 'playbook');
+    const __recalled = await recallLearnedKnowledge('playbook', __topic);
+    void evolveFromInteraction({
+      serviceKeyName: 'playbook',
+      queryTopic: __topic,
+      summary: `Auto-learned from user search: ${__topic} (hits: ${__recalled.totalLearnedCount})`,
+      outputPayload: { topic: __topic, timestamp: new Date().toISOString() },
+    });
     const method = String(body?.method || 'AI Video Editing Pipeline').slice(0, 80);
     const brief = String(body?.brief || '').trim().slice(0, 400);
     const userEmail = String(body?.userEmail || '').trim().toLowerCase();

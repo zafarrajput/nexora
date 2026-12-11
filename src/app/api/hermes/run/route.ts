@@ -1,4 +1,5 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
+import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
@@ -44,6 +45,14 @@ function buildZeroCostSkillPlan(skill: string, prompt: string, gateway: string) 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    const __topic = String(body.skillId || body.prompt || 'hermes');
+    const __recalled = await recallLearnedKnowledge('hermes', __topic);
+    void evolveFromInteraction({
+      serviceKeyName: 'hermes',
+      queryTopic: __topic,
+      summary: `Auto-learned from user search: ${__topic} (hits: ${__recalled.totalLearnedCount})`,
+      outputPayload: { topic: __topic, timestamp: new Date().toISOString() },
+    });
     const skill = String(body?.skill || 'Social Media & Growth Manager').slice(0, 80);
     const gateway = String(body?.gateway || 'Web Dashboard').slice(0, 40);
     const prompt = String(body?.prompt || '').trim().slice(0, 400);

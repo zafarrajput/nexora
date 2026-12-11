@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import {
@@ -52,7 +52,7 @@ export default function StartServicesLauncherModal({
   userEmail = 'zafarrajput@gmail.com',
   isPaidUser = false,
   onUpgradeClick,
-  buttonLabel = 'Start NEXORA Tools',
+  buttonLabel = 'Start NEXORA Tools • Self-Evolving AI',
 }: StartServicesLauncherModalProps) {
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ServiceTab>('all');
