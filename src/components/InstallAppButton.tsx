@@ -40,9 +40,14 @@ export default function InstallAppButton({
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
 
-    if (window.__nexoraDeferredPrompt) {
-      setDeferredPrompt(window.__nexoraDeferredPrompt);
-    }
+    const syncPrompt = () => {
+      if (window.__nexoraDeferredPrompt) {
+        setDeferredPrompt(window.__nexoraDeferredPrompt);
+        setHint('');
+      }
+    };
+
+    syncPrompt();
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
@@ -73,7 +78,8 @@ export default function InstallAppButton({
 
     const promptEvent = deferredPrompt || window.__nexoraDeferredPrompt;
     if (!promptEvent) {
-      setHint('Chrome/Edge mein address bar ke install icon se install karein (ya F12 > Application > Manifest check).');
+      const hasSw = 'serviceWorker' in navigator ? 'SW:ok' : 'SW:no';
+      setHint(`Browser prompt not fired (${hasSw}). Address bar ka Install icon ya Chrome Menu > Cast, save, and share > Install page as app use karein.`);
       return;
     }
 
@@ -101,7 +107,7 @@ export default function InstallAppButton({
         {isInstalled ? <CheckCircle2 size={16} /> : <Download size={16} />}
         {isInstalled ? 'Installed' : label}
       </button>
-      {hint && <span className="mt-1 text-[11px] text-amber-300">{hint}</span>}
+      {hint && <span className="mt-1 max-w-md text-[11px] text-amber-300">{hint}</span>}
     </div>
   );
 }
