@@ -1,4 +1,5 @@
-﻿import Link from 'next/link';
+﻿import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
+import Link from 'next/link';
 import {
   ArrowRight,
   Layers,
@@ -141,6 +142,7 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
+      <div className="mt-4"><TeamUpdateMeetingCard role="owner" /></div>
 
         <section className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-xs text-slate-300">
           <span className="font-semibold text-white">Active Roster:</span>
@@ -244,3 +246,4 @@ export default function HomePage() {
     </main>
   );
 }
+
