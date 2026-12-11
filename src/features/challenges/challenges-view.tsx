@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Circle, Plus, Trash2 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
@@ -29,7 +29,7 @@ export function ChallengesView() {
   };
   return (
     <div>
-      <PageHeader title="Challenge Solver" subtitle="Name the bottleneck, run the diagnosis steps, and close it with evidence — one measurable experiment at a time." />
+      <PageHeader title="Challenge Solver" subtitle="Name the bottleneck, run the diagnosis steps, and close it with evidence - one measurable experiment at a time." />
       <form onSubmit={onSubmit} className="card mb-6 grid gap-3 md:grid-cols-[1fr_160px_140px_auto]">
         <div>
           <label className="label" htmlFor="ch-title">Bottleneck</label>
@@ -50,7 +50,7 @@ export function ChallengesView() {
         <div className="flex items-end"><button type="submit" className="btn-primary w-full md:w-auto"><Plus size={16} /> Diagnose</button></div>
         <div className="md:col-span-4">
           <label className="label" htmlFor="ch-desc">What you observe</label>
-          <textarea id="ch-desc" value={description} onChange={(e) => setDescription(e.target.value)} className="input-field" rows={2} placeholder="Baseline numbers, when it started, what changed…" />
+          <textarea id="ch-desc" value={description} onChange={(e) => setDescription(e.target.value)} className="input-field" rows={2} placeholder="Baseline numbers, when it started, what changed..." />
         </div>
       </form>
 
