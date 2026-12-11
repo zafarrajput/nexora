@@ -1,11 +1,10 @@
 ﻿import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
-import DashboardView from '@/components/DashboardView';
+import OwnerAuthenticatorCard from '@/components/OwnerAuthenticatorCard';
+import type { Metadata } from 'next';
+import { DashboardView } from '@/features/dashboard/dashboard-view';
 
-export default function Page() {
-  return (
-    <>
-      <DashboardView />
-      <TeamUpdateMeetingCard role="owner" />
-    </>
-  );
-}
+export const metadata: Metadata = { title: 'Dashboard' };
+export default function Page() { return <DashboardView />
+      <TeamUpdateMeetingCard role="owner" />; }
+
+
