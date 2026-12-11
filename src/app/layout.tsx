@@ -29,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const htmlClass = [inter.variable, jakarta.variable, 'dark'].join(' ');
   return (
     <html lang="en" className={htmlClass}>
-      {process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID && (<script async src={https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID}} crossOrigin="anonymous" />)}
+      {process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID && (<script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID}`} crossOrigin="anonymous" />)}
       <body className="min-h-screen bg-background font-sans text-foreground antialiased selection:bg-accent/30 selection:text-white">
         <I18nProvider>
           {children}
