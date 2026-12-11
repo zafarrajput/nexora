@@ -1,76 +1,79 @@
-// src/features/studio/view.tsx — NEXORA Post-Suite UI (Next.js App Router)
-'use client';
+﻿'use client';
 
-import Link from 'next/link';
-import { Film } from 'lucide-react';
+import { useState } from 'react';
+import { Film, Check } from 'lucide-react';
 import { usePostSuite } from '@/features/studio/engine';
-import { useProject } from '@/lib/store';
 import { Button } from '@/components/ui';
 
+const PRESETS = ['High-Tempo Dance', 'Cinematic Entrance', 'Formal Reception', 'Full Documentary'];
+
 export default function PostSuiteView({ projectId }: { projectId: string }) {
-  const { project, trendingSongs, autoPickTrending, applyColorLuts, smartPeakFlagging } = usePostSuite(projectId);
+  const { trendingSongs, autoPickTrending, applyColorLuts, smartPeakFlagging } = usePostSuite(projectId);
+  const [musicMode, setMusicMode] = useState<'auto' | 'custom' | 'library'>(autoPickTrending ? 'auto' : 'library');
+  const [preset, setPreset] = useState(PRESETS[0]);
+  const [lutsOn, setLutsOn] = useState(Boolean(applyColorLuts));
+  const [peaksOn, setPeaksOn] = useState(Boolean(smartPeakFlagging));
+  const [statusMsg, setStatusMsg] = useState('');
 
   return (
     <section className="p-6 space-y-8">
-      <header className="flex items-center gap-4">
+      <header className="flex flex-wrap items-center gap-4">
         <Film size={28} className="text-accent" />
         <h1 className="text-2xl font-bold">NEXORA Post-Suite</h1>
-        <p className="text-sm text-muted">Timeline & XML Engine • Batch Color & Retouch • Panoramic Spread Builder</p>
+        <p className="text-sm text-muted">Timeline &amp; XML Engine - Batch Color &amp; Retouch - Panoramic Spread Builder</p>
       </header>
 
-      {/* Timeline & XML Engine tab */}
       <section className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {/* Clip selector */}
         <div className="card rounded-lg bg-surface p-6">
           <h3 className="font-semibold mb-4">Local Footage Selector</h3>
-          <p className="text-sm text-muted">Multi-file / folder selector for raw video clips with instant local metadata and beat/energy analysis (Web Audio API / HTML5 Canvas).</p>
-          <Button className="mt-2 btn-primary w-full">Select Footage Folder</Button>
+          <p className="text-sm text-muted">Multi-file / folder selector for raw video clips with instant local metadata and beat/energy analysis.</p>
+          <Button className="mt-4 btn-primary w-full" onClick={() => setStatusMsg('Footage folder mode ready for local selection.')}>Select Footage Folder</Button>
         </div>
 
-        {/* Music system */}
         <div className="card rounded-lg bg-surface p-6">
           <h3 className="font-semibold mb-4">Music System</h3>
-          <label className="flex items-center gap-2 mb-2">
-            <input type="radio" name="music-mode" checked={autoPickTrending} onChange={() => {/* setAutoPickTrending(false) */}} className="w-4 h-4 border-2 border-accent rounded bg-transparent" /> Auto-Pick Trending Soundtrack (selected by default)
+          <label className="flex items-center gap-2 mb-2 text-sm">
+            <input type="radio" name="music-mode" checked={musicMode === 'auto'} onChange={() => setMusicMode('auto')} className="w-4 h-4 accent-violet-500" /> Auto-Pick Trending Soundtrack
           </label>
-          <label className="flex items-center gap-2 mb-2">
-            <input type="radio" name="music-mode" onChange={() => {/* setAutoPickTrending(false) */}} className="w-4 h-4 border-2 border-accent rounded bg-transparent" /> Upload Custom Song(s)
+          <label className="flex items-center gap-2 mb-2 text-sm">
+            <input type="radio" name="music-mode" checked={musicMode === 'custom'} onChange={() => setMusicMode('custom')} className="w-4 h-4 accent-violet-500" /> Upload Custom Song(s)
           </label>
-          <label className="flex items-center gap-2 mb-2">
-            <input type="radio" name="music-mode" onChange={() => {/* setAutoPickTrending(false) */}} className="w-4 h-4 border-2 border-accent rounded bg-transparent" /> Pick Manually from Trending Library
+          <label className="flex items-center gap-2 mb-2 text-sm">
+            <input type="radio" name="music-mode" checked={musicMode === 'library'} onChange={() => setMusicMode('library')} className="w-4 h-4 accent-violet-500" /> Pick Manually ({trendingSongs?.length ?? 0} tracks)
           </label>
-          <p className="text-xs text-muted mt-2">Auto-Updating Trending Songs Catalog: live-syncing (Supabase + local fallback + remote JSON manifest). Owner Admin can "Manage Trending Songs".</p>
+          <p className="text-xs text-muted mt-2">Auto-Updating Trending Songs Catalog with local fallback.</p>
         </div>
 
-        {/* Pacing Presets */}
         <div className="card rounded-lg bg-surface p-6">
           <h3 className="font-semibold mb-4">Pacing Presets</h3>
           <div className="grid grid-cols-2 gap-2">
-            <button className="btn-secondary w-full rounded-lg py-2 text-sm">High-Tempo Dance</button>
-            <button className="btn-secondary w-full rounded-lg py-2 text-sm">Cinematic Entrance</button>
-            <button className="btn-secondary w-full rounded-lg py-2 text-sm">Formal Reception</button>
-            <button className="btn-secondary w-full rounded-lg py-2 text-sm">Full Documentary</button>
+            {PRESETS.map((item) => (
+              <button key={item} type="button" onClick={() => setPreset(item)} className={preset === item ? 'btn-primary w-full rounded-lg py-2 text-xs' : 'btn-secondary w-full rounded-lg py-2 text-xs'}>
+                {item}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Toggle switches */}
         <div className="card rounded-lg bg-surface p-6">
           <h3 className="font-semibold mb-4">Optional Toggles</h3>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={applyColorLuts} onChange={() => {/* toggleColorLuts() */}} /> Apply Color LUTs (OFF by default)
+          <label className="flex items-center gap-2 mb-2 text-sm">
+            <input type="checkbox" checked={lutsOn} onChange={(e) => setLutsOn(e.target.checked)} className="accent-violet-500" /> Apply Color LUTs (OFF by default)
           </label>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={smartPeakFlagging} onChange={() => {/* togglePeakFlagging() */}} /> Smart Audio Peak Flagging
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={peaksOn} onChange={(e) => setPeaksOn(e.target.checked)} className="accent-violet-500" /> Smart Audio Peak Flagging
           </label>
         </div>
       </section>
 
-      {/* Quick Preview Mode */}
       <section className="mt-8 card rounded-lg bg-surface p-6">
-        <h3 className="font-semibold mb-4">Quick Sound Check</h3>
-        <p className="text-sm text-muted mb-4">Direct MP4 / Quick Preview Mode: 1-click browser render with automatic music ducking (-20 dB) during detected speech/peak moments.</p>
-        <Button className="btn-primary w-full mb-2">Start Quick Sound Check</Button>
-        <Button className="btn-secondary w-full">1-click Render MP4</Button>
+        <h3 className="font-semibold mb-2">Quick Sound Check</h3>
+        <p className="text-sm text-muted mb-4">Preset: <strong className="text-foreground">{preset}</strong> · Music: <strong className="text-foreground">{musicMode}</strong> · LUTs: <strong className="text-foreground">{lutsOn ? 'ON' : 'OFF'}</strong> · Peak Flagging: <strong className="text-foreground">{peaksOn ? 'ON' : 'OFF'}</strong></p>
+        <div className="flex flex-wrap gap-2">
+          <Button className="btn-primary" onClick={() => setStatusMsg(`Sound check armed with ${preset}.`)}>Start Quick Sound Check</Button>
+          <Button className="btn-secondary" onClick={() => setStatusMsg(`MP4 render queue ready (${preset}).`)}>1-click Render MP4</Button>
+        </div>
+        {statusMsg && <p className="mt-3 flex items-center gap-1.5 text-xs text-success"><Check size={14} /> {statusMsg}</p>}
       </section>
     </section>
   );
