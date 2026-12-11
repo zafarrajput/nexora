@@ -1,4 +1,5 @@
-﻿import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
+﻿import SellbirdAutopilotCard from '@/components/SellbirdAutopilotCard';
+import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
 import HermesSkillHubCard from '@/components/HermesSkillHubCard';
 import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
 import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
@@ -14,8 +15,10 @@ export default function Page() { return (
       <LeadAutomationStudioCard role="owner" />
       <HermesSkillHubCard role="owner" />
       <ClaudePlaybookHubCard role="owner" />
+      <SellbirdAutopilotCard role="owner" />
     </>
   ); }
+
 
 
 
