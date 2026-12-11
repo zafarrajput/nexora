@@ -1,70 +1,95 @@
-'use client';
-import { McnSpotlightModal } from '@/components/mcn/McnSpotlightModal';
-import { NexoraLogo } from '@/components/brand/NexoraLogo';
-import { LanguageSwitcher, useI18n } from '@/i18n/provider';
-import Link from 'next/link';
-import { ArrowRight, BarChart3, Clapperboard, Megaphone, ShieldCheck, Swords, Target } from 'lucide-react';
+﻿import Link from 'next/link';
+import { ArrowRight, CheckCircle2, Film, Layers, LineChart, Megaphone, ShieldCheck, Sparkles } from 'lucide-react';
 
-const features = [
-  { title: 'Command Dashboard', body: 'Daily workflow tasks, active goals and quick metrics in one calm workspace.', icon: Target, href: '/dashboard' },
-  { title: 'Challenge Solver', body: 'Diagnose bottlenecks and work a step-by-step resolution plan until it is closed.', icon: Swords, href: '/challenges' },
-  { title: 'Content Studio', body: 'Rule-based titles, hooks, scripts, thumbnail concepts and SEO checklists. No paid AI tokens.', icon: Clapperboard, href: '/content-studio' },
-  { title: 'Growth Intelligence', body: 'Retention, CTR and SEO diagnostics with a prioritized fix list for every video.', icon: BarChart3, href: '/growth-intelligence' },
-  { title: 'Promotion Planner', body: 'Organic and paid campaigns, channels and budget pacing in one scheduler.', icon: Megaphone, href: '/promotion-planner' },
-  { title: 'Security Center', body: 'Audit logs, session rules and rate-limit signals - always visible, never hidden.', icon: ShieldCheck, href: '/security' }, { title: 'Creator Network & MCN Hub', body: 'Multi-channel roster, network CTR/retention roll-up, cross-channel guardrails & 2-4h strike escalation desk.', icon: ShieldCheck, href: '/mcn' },
+const FEATURES = [
+  {
+    icon: Layers,
+    title: 'MCN Command Hub',
+    desc: 'Dastaan-e-Fatah (@DastaanEFatah) aur V Toon Cartoons (@VToonCartoons) ka live CTR, retention aur 2x/day schedule aik jagah.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Bilingual Content Studio',
+    desc: 'English + Urdu hooks, 19:00 aur 20:30 PKT publishing slots, aur fast episode planning.',
+  },
+  {
+    icon: LineChart,
+    title: 'Growth Intelligence',
+    desc: 'Retention aur CTR bottlenecks diagnose karein aur measurable experiments track karein.',
+  },
+  {
+    icon: Film,
+    title: 'NEXORA Post-Suite',
+    desc: 'Pacing presets, trending music modes, LUT toggles, aur quick sound-check workflow.',
+  },
+  {
+    icon: Megaphone,
+    title: 'Promotion Planner',
+    desc: 'Organic aur paid campaigns ka budget pacing aur spend guardrails.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Defense Shield & Admin',
+    desc: 'Owner-locked controls, audit logs, aur serverless-safe security status.',
+  },
 ];
 
 export default function HomePage() {
-  const { t } = useI18n();
   return (
-    <div className="min-h-screen bg-background"><McnSpotlightModal />
-      <header className="sticky top-0 z-20 border-b border-line bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-6">
-          <Link href="/" className="inline-flex items-center"><NexoraLogo size="lg" /></Link>
-          <div className="flex items-center gap-3">
-            <Link href="/mcn" className="rounded-lg border border-accent/40 bg-accent/15 px-3 py-1.5 text-xs font-semibold text-violet-200 hover:bg-accent/25">MCN Hub</Link><LanguageSwitcher />
-            <Link href="/login" className="btn-secondary">{t('signIn')}</Link>
-            <Link href="/signup" className="btn-primary">{t('getStarted')}</Link>
+    <main className="min-h-screen bg-background text-foreground">
+      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">NEXORA Platform</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
+              Creator &amp; MCN Growth System
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-muted">
+              Pehle andar ka kaam dekhein — workflow, MCN channels, post-suite aur growth tools — us ke baad account banayein.
+            </p>
           </div>
-        </div>
-      </header>
+          <Link href="/dashboard" className="btn-secondary">
+            Open Command Center <ArrowRight size={16} />
+          </Link>
+        </header>
 
-      <main className="mx-auto max-w-6xl px-4 md:px-6">
-        <section className="py-16 text-center md:py-24">
-          <span className="badge bg-accent/15 text-violet-200">{t('heroBadge')}</span>
-          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-bold leading-tight md:text-6xl">{t('heroTitle')}</h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-muted md:text-lg">{t('heroBody')}</p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/signup" className="btn-primary inline-flex items-center gap-2">{t('createAccount')} <ArrowRight size={16} /></Link>
-            <Link href="/dashboard" className="btn-secondary">{t('openDemo')}</Link>
+        <section className="mt-10" aria-label="Platform features">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold">Core Features</h2>
+            <span className="badge bg-accent/15 text-violet-200">Live Preview</span>
           </div>
-        </section>
-
-        <section className="grid gap-4 pb-16 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((f) => {
-            const Icon = f.icon;
-            return (
-              <Link key={f.href} href={f.href} className="card group flex flex-col justify-between transition hover:border-accent/60">
-                <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent"><Icon size={20} /></div>
-                  <h2 className="mt-4 text-lg font-semibold">{f.title}</h2>
-                  <p className="mt-1.5 text-sm text-muted">{f.body}</p>
-                </div>
-                <span className="mt-5 inline-flex items-center gap-1 text-xs font-medium text-accent">{t('openModule')} <ArrowRight size={14} /></span>
-              </Link>
-            );
-          })}
-        </section>
-
-        <section className="pb-16">
-          <div className="rounded-2xl border border-line bg-panel p-6">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{t('suiteTitle')}</h2>
-            <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-accent">{t('suiteSub')}</p>
-            <p className="mt-3 text-sm text-muted">{t('suiteBody')}</p>
-            <div className="mt-4"><Link href="/studio" className="btn-primary inline-flex items-center gap-2">{t('launchSuite')} <ArrowRight size={16} /></Link></div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <article key={f.title} className="card">
+                  <Icon size={20} className="text-accent" />
+                  <h3 className="mt-3 font-semibold">{f.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.desc}</p>
+                </article>
+              );
+            })}
           </div>
         </section>
-      </main>
-    </div>
+
+        <section className="card mt-12 flex flex-col items-start justify-between gap-6 border-accent/40 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-xl font-bold">Ready to run your channels inside NEXORA?</h2>
+            <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+              <li className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-success" /> Browser-only PC &amp; Android PWA</li>
+              <li className="flex items-center gap-1.5"><CheckCircle2 size={14} className="text-success" /> Owner-locked Admin &amp; Audit trail</li>
+            </ul>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link href="/signup" className="btn-primary">
+              Sign up <ArrowRight size={16} />
+            </Link>
+            <Link href="/login" className="btn-secondary">
+              Sign in
+            </Link>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
