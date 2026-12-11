@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 
@@ -10,7 +10,10 @@ interface BeforeInstallPromptEvent extends Event {
 export function ServiceWorkerRegister() {
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update().catch(() => undefined))
+        .catch(() => undefined);
     }
   }, []);
   return null;
@@ -55,7 +58,7 @@ export function InstallPrompt() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-foreground">Install NEXORA on this device</p>
-          <p className="mt-0.5 text-sm text-muted">Native-app experience on Android &amp; desktop — works offline, no app-store download needed.</p>
+          <p className="mt-0.5 text-sm text-muted">Native-app experience on Android &amp; desktop - works offline, no app-store download needed.</p>
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={install} className="btn-primary">Install app</button>
             <button type="button" onClick={dismiss} className="btn-secondary">Not now</button>

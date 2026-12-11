@@ -1,5 +1,5 @@
-/* NEXORA service worker — offline fallback + runtime caching for a native-app feel on Android/desktop. */
-const CACHE = 'nexora-v2';
+﻿/* NEXORA service worker - offline fallback + runtime caching (API & Next data bypassed). */
+const CACHE = 'nexora-v3';
 const PRECACHE = ['/', '/offline', '/manifest.json', '/icons/icon-192x192.png'];
 
 self.addEventListener('install', (event) => {
@@ -22,9 +22,9 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // let Supabase etc. go straight to network
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/_next/data/')) return;
 
-  // Page navigations: network-first, fall back to cache, then /offline.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -38,7 +38,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache-first, then network (and cache the result).
   event.respondWith(
     caches.match(request).then(
       (cached) =>
