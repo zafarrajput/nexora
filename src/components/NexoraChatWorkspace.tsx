@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Sparkles, Bot, User, Loader2, Trash2 } from 'lucide-react';
@@ -64,7 +64,7 @@ export default function NexoraChatWorkspace() {
           </span>
           <div>
             <h2 className="text-sm font-bold text-white">Ask NEXORA AI • Live Problem Solver</h2>
-            <p className="text-[11px] text-zinc-400">Chat in English or Roman Urdu • Learns & evolves automatically</p>
+            <p className="text-[11px] text-zinc-400">Replies in ALL Languages (Urdu, Roman Urdu, English, Arabic, Hindi & more) • Learns & evolves automatically</p>
           </div>
         </div>
         {messages.length > 1 && (
