@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'nexora-v4';
+﻿const CACHE_NAME = 'nexora-v5';
 const OFFLINE_URL = '/offline';
 
 self.addEventListener('install', (event) => {
@@ -10,9 +10,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
   );
   self.clients.claim();
 });
