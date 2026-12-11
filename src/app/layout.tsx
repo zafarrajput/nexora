@@ -10,7 +10,7 @@ const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['600', '700', '
 export const metadata: Metadata = {
   title: { default: 'NEXORA - Creator Work, Growth & Problem-Solving', template: '%s - NEXORA' },
   description: 'NEXORA is the creator workspace for daily workflow, content planning, growth intelligence, promotions and problem-solving.',
-  manifest: '/manifest.webmanifest',
+  manifest: '/api/pwa-manifest',
   appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'NEXORA' },
   icons: {
     icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
@@ -39,4 +39,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+
 
