@@ -21,21 +21,75 @@ function isPlaceholderKey(val?: string) {
   return /^(your_|replace_|changeme|test|demo|todo|xxx)/i.test(v);
 }
 
-function smartLocalReply(message: string): string {
-  const t = message.toLowerCase();
+function detectLanguage(message: string): string {
+  // Priority order: more specific scripts/patterns checked first.
+  // Japanese (Hiragana: 0x3040-0x309F, Katakana: 0x30A0-0x30FF)
+  if (/[\u3040-\u30FF]/.test(message)) return "ja";
+  // CJK unified ideographs (Chinese) — checked after Japanese
+  if (/[\u4E00-\u9FFF]/.test(message)) return "zh";
+  // Arabic script (0x0600-0x06FF) — shared by Arabic and Urdu
   if (/[\u0600-\u06FF]/.test(message)) {
-    if (t.includes("مائیک") || t.includes("آواز") || t.includes("ٹیسٹ")) {
-      return "مائیک اور چیٹ ان پٹ بالکل کام کر رہا ہے۔ ابھی بیرونی AI کی ایکٹیو نہیں ہے، اس لیے میں مقامی موڈ میں جواب دے رہا ہوں۔";
-    }
-    return "میں NEXORA اسسٹنٹ ہوں۔ آپ کا پیغام موصول ہو گیا ہے؛ لائیو LLM کی جڑتے ہی مکمل تفصیلی جواب بھی شروع ہو جائے گا۔";
+    // Common Arabic words/letters (e.g. Arabic has the letter گ less frequently than Urdu)
+    // Simple heuristic: if it contains Urdu-specific characters (گ, پ, چ, ژ, ٹ, ڈ, ڑ, ں)
+    // or common Urdu words, classify as Urdu, otherwise Arabic.
+    if (/[گپچژٹڈڑںۃ]/.test(message)) return "ur";
+    return "ar";
   }
+  // Hebrew
+  if (/[\u0590-\u05FF]/.test(message)) return "he";
+  // Cyrillic (Russian, Ukrainian, etc.)
   if (/[\u0400-\u04FF]/.test(message)) {
-    return "Сообщение получено. NEXORA работает в локальном режиме до подключения внешнего ключа ИИ.";
+    // Detect Ukrainian-specific characters (ґ, є, і, ї)
+    if (/[ґєії]/.test(message)) return "uk";
+    return "ru";
   }
-  if (/[\u4E00-\u9FFF]/.test(message)) {
-    return "已收到消息。NEXORA 当前处于本地模式，接入外部 AI 密钥后将恢复完整在线回复。";
+  // Turkish-specific Latin characters (ş, ğ, ı, ö, ü, ç, İ, Ş, Ğ, Ö, Ü, Ç)
+  if (/[şğışğİŞĞÖÜÇöüç]/.test(message)) return "tr";
+  // Roman Urdu — Latin-script Urdu with common words (ASCII text that contains
+  // characteristic Urdu romanization patterns like "aap", "hai", "nahi", "hain",
+  // "kya", "kaise", "ho", "mera", "tum", "woh", "yeh", "acha", "theek", "kyun")
+  const t = message.toLowerCase();
+  if (
+    /^[a-z0-9\s.,!?'";:\-]+$/i.test(message) &&
+    /\b(aap|hai[n]?|nahi[n]?|kya|kaise|kahan|ho|mer[aei]|tum|woh?|yeh|acha|theek|kyu[n]?|hoga|karo|raha|rahe|thi|the|chahiye|sakta|sakte|sakti|bataye|batana|likh[ie]|samajh|milta|milte|cheez|kuch|bahut|thora|thodi|waqt|baat|kaam|aaram|karna|hona|jaana|dena|laina)\b/i.test(
+      t
+    )
+  )
+    return "ur-roman";
+  // Default: English / other
+  return "en";
+}
+
+function smartLocalReply(message: string): string {
+  const lang = detectLanguage(message);
+  const t = message.toLowerCase();
+
+  switch (lang) {
+    case "ur": {
+      if (t.includes("مائیک") || t.includes("آواز") || t.includes("ٹیسٹ")) {
+        return "مائیک اور چیٹ ان پٹ بالکل کام کر رہا ہے۔ ابھی بیرونی AI کی ایکٹیو نہیں ہے، اس لیے میں مقامی موڈ میں جواب دے رہا ہوں۔";
+      }
+      return "میں NEXORA اسسٹنٹ ہوں۔ آپ کا پیغام موصول ہو گیا ہے؛ لائیو LLM کی جڑتے ہی مکمل تفصیلی جواب بھی شروع ہو جائے گا۔";
+    }
+    case "ar":
+      return "تم استلام الرسالة. NEXORA تعمل حاليًا في الوضع المحلي إلى أن يتم توصيل مفتاح الذكاء الاصطناعي الخارجي.";
+    case "ja":
+      return "メッセージを受信しました。NEXORAは現在ローカルモードで動作しています。外部AIキーが接続されると、完全なオンラインレスポンスが再開されます。";
+    case "zh":
+      return "已收到消息。NEXORA 当前处于本地模式，接入外部 AI 密钥后将恢复完整在线回复。";
+    case "ru":
+      return "Сообщение получено. NEXORA работает в локальном режиме до подключения внешнего ключа ИИ.";
+    case "uk":
+      return "Повідомлення отримано. NEXORA працює в локальному режимі до підключення зовнішнього ключа ШІ.";
+    case "tr":
+      return "Mesaj alındı. NEXORA şu anda yerel modda çalışıyor. Harici bir AI anahtarı bağlandığında tam çevrimiçi yanıt devam edecek.";
+    case "he":
+      return "ההודעה התקבלה. NEXORA פועלת כעת במצב מקומי עד לחיבור מפתח בינה מלאכותית חיצוני.";
+    case "ur-roman":
+      return "Message mil gaya. NEXORA abhi local mode mein kaam kar raha hai, jab tak ek active upstream LLM key connect nahi hoti.";
+    default:
+      return "Message received. NEXORA is responding in local assistant mode until an active upstream LLM key is connected.";
   }
-  return "Message received. NEXORA is responding in local assistant mode until an active upstream LLM key is connected.";
 }
 
 async function getVertexAccessToken(saJson: string): Promise<{ token: string; projectId: string } | null> {
@@ -74,7 +128,7 @@ async function getVertexAccessToken(saJson: string): Promise<{ token: string; pr
 }
 
 const SYSTEM_PROMPT =
-  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language). Never force Content HQ routing. When replying in Urdu or Arabic, write natural right-to-left text.";
+  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language). Never force Content HQ routing. When replying in Urdu or Arabic, write natural right-to-left text. When replying in Roman Urdu (Urdu written with Latin letters), write using the same informal Roman Urdu script. Match the user's language precisely: English (en), Urdu (ur), Arabic (ar), Japanese (ja), Chinese (zh), Russian (ru), Turkish (tr), Ukrainian (uk), Hebrew (he), or Roman Urdu (ur-roman). If the user writes in Turkish, reply in Turkish. If the user writes in Japanese, reply in Japanese. If the user writes in Russian, reply in Russian. If the user writes in Roman Urdu, reply in Roman Urdu. If the user writes in Arabic, reply in Arabic. If the user writes in English, reply in English. For Roman Urdu, use common spellings like aap, hai, nahi, kya, kaise, ho, mera, tum, woh, yeh, acha, theek, kyun, hoga, karo, sakta, chahiye, baat, kaam.";
 
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 
