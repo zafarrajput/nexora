@@ -1,5 +1,7 @@
-'use client';
+﻿'use client';
 
+import { useState } from 'react';
+import Link from 'next/link';
 import NexoraChatWorkspace from '@/components/NexoraChatWorkspace';
 import ViralGrowthBar from '@/components/ViralGrowthBar';
 import StartServicesLauncherModal from '@/components/StartServicesLauncherModal';
@@ -9,9 +11,10 @@ import ClaudePlaybookHubCard from '@/components/ClaudePlaybookHubCard';
 import HermesSkillHubCard from '@/components/HermesSkillHubCard';
 import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
 import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
-import Link from 'next/link';
+import InstallAppButton from '@/components/InstallAppButton';
+import QuickPromptBar from '@/components/QuickPromptBar';
 import {
-  ArrowRight,
+  ArrowUpRight,
   Layers,
   Sparkles,
   LineChart,
@@ -23,257 +26,140 @@ import {
   Lock,
   WifiOff,
   MessageSquare,
+  SlidersHorizontal,
 } from 'lucide-react';
-import InstallAppButton from '@/components/InstallAppButton';
-import QuickPromptBar from '@/components/QuickPromptBar';
 
 const features = [
-  {
-    title: 'Creator Command Dashboard',
-    description: 'Daily workflow, tasks, channel progress, and quick workspace overview in one view.',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    title: 'MCN Command Hub',
-    description: 'Live CTR, retention, and 2x/day schedules for Dastaan-e-Fatah and V Toon Cartoons.',
-    href: '/mcn',
-    icon: Layers,
-  },
-  {
-    title: 'Bilingual Content Studio',
-    description: 'English and Urdu hooks, 19:00 and 20:30 PKT slots, and fast episode planning.',
-    href: '/content-studio',
-    icon: Sparkles,
-  },
-  {
-    title: 'Growth Intelligence',
-    description: 'Diagnose retention and CTR bottlenecks and track measurable growth experiments.',
-    href: '/growth-intelligence',
-    icon: LineChart,
-  },
-  {
-    title: 'NEXORA Post-Suite',
-    description: 'Pacing presets, trending music modes, LUT toggles, and quick sound-check workflow.',
-    href: '/studio',
-    icon: Film,
-  },
-  {
-    title: 'Promotion Planner',
-    description: 'Budget pacing, organic vs. paid campaign plans, and spend guardrails.',
-    href: '/promotion-planner',
-    icon: Megaphone,
-  },
-  {
-    title: 'Challenges & Milestones',
-    description: 'Daily publishing streaks and view milestones with clear accountability.',
-    href: '/challenges',
-    icon: Trophy,
-  },
-  {
-    title: 'Security Shield',
-    description: 'Account protection, session rules, and serverless-safe security controls.',
-    href: '/security',
-    icon: Lock,
-  },
-  {
-    title: 'Owner Admin Panel',
-    description: 'Owner-locked controls, roster management, audit logs, and system settings.',
-    href: '/admin',
-    icon: ShieldCheck,
-  },
-  {
-    title: 'Offline Workspace & PWA',
-    description: 'One-click PC and Android app install with instant offline fallback support.',
-    href: '/offline',
-    icon: WifiOff,
-  },
-  {
-    title: 'WhatsApp Remote Bridge',
-    description: 'Run scripts, competitor research, and MCN commands from mobile WhatsApp while your email-linked PC is online.',
-    href: '/whatsapp-bridge',
-    icon: MessageSquare,
-  },
+  { title: 'Creator Command Dashboard', description: 'Daily workflow, tasks, channel progress, and workspace overview.', href: '/dashboard', icon: LayoutDashboard },
+  { title: 'MCN Command Hub', description: 'CTR, retention, and 2x/day schedules for Dastaan-e-Fatah & V Toon Cartoons.', href: '/mcn', icon: Layers },
+  { title: 'Bilingual Content Studio', description: 'English & Urdu hooks, 19:00 and 20:30 PKT slots, episode planning.', href: '/content-studio', icon: Sparkles },
+  { title: 'Growth Intelligence', description: 'Retention & CTR diagnostics with measurable growth experiments.', href: '/growth-intelligence', icon: LineChart },
+  { title: 'NEXORA Post-Suite', description: 'Pacing presets, music modes, LUT toggles, and sound-check workflow.', href: '/studio', icon: Film },
+  { title: 'Promotion Planner', description: 'Budget pacing, organic vs. paid plans, and spend guardrails.', href: '/promotion-planner', icon: Megaphone },
+  { title: 'Challenges & Milestones', description: 'Daily publishing streaks and view milestones with accountability.', href: '/challenges', icon: Trophy },
+  { title: 'Security Shield', description: 'Account protection, session rules, and serverless security controls.', href: '/security', icon: Lock },
+  { title: 'Owner Admin Panel', description: 'Owner-locked controls, roster management, audit logs, and settings.', href: '/admin', icon: ShieldCheck },
+  { title: 'Offline Workspace & PWA', description: 'One-click PC & Android install with instant offline fallback.', href: '/offline', icon: WifiOff },
+  { title: 'WhatsApp Remote Bridge', description: 'Scripts, research, and MCN commands from mobile WhatsApp.', href: '/whatsapp-bridge', icon: MessageSquare },
+];
+
+const quickStudios = [
+  { step: '01', title: 'Script Studio', subtitle: 'English + Urdu hooks', href: '/content-studio', accent: 'from-violet-500/20 to-indigo-500/5 border-violet-400/25' },
+  { step: '02', title: 'Post-Suite Render', subtitle: 'LUTs, pacing & audio', href: '/studio', accent: 'from-emerald-500/20 to-teal-500/5 border-emerald-400/25' },
+  { step: '03', title: 'WhatsApp Bridge', subtitle: 'Mobile remote control', href: '/whatsapp-bridge', accent: 'from-sky-500/20 to-cyan-500/5 border-sky-400/25' },
+  { step: '04', title: 'Channels Hub', subtitle: 'Dastaan-e-Fatah & V Toon', href: '/mcn', accent: 'from-amber-500/20 to-orange-500/5 border-amber-400/25' },
 ];
 
 export default function HomePage() {
+  const [showEngines, setShowEngines] = useState(true);
+
   return (
-    <main className="min-h-screen bg-[#0b0d14] text-white">
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <header className="flex flex-col gap-6 border-b border-white/10 pb-10 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-2xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8b7dff]">
-              NEXORA PLATFORM
-            </p>
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Creator &amp; MCN Growth System
-            </h1>
-            <p className="text-base text-slate-300">
-              Explore the full workspace first — command center, MCN channels, post-suite, growth
-              intelligence, WhatsApp bridge, and security — before signing up or installing the app.
-            </p>
+    <main className="min-h-screen bg-[#07090f] text-slate-100 selection:bg-violet-500/30 selection:text-white">
+      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(124,92,255,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(16,185,129,0.08),transparent_50%)]" />
+      <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <header className="sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0c101b]/85 px-5 py-3.5 backdrop-blur-xl">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-sm font-bold text-white shadow-lg shadow-violet-600/25">NX</div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold tracking-wide text-white">NEXORA</span>
+                <span className="rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">LIVE OS</span>
+              </div>
+              <p className="text-xs text-slate-400">Creator &amp; MCN Growth System</p>
+            </div>
           </div>
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new Event('nexora:open-ask'))}
-          className="mt-2 flex w-full items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5 text-left text-sm font-medium text-emerald-300 transition hover:bg-emerald-500/20"
-        >
-          <span>Ask NEXORA AI</span>
-          <span className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold">LIVE</span>
-        </button>
-          <div className="flex flex-wrap items-center gap-3">
-            <InstallAppButton className="inline-flex items-center gap-2 rounded-xl bg-[#6d5dfc] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5c4cf0]" />
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-            >
-              Open Command Center <ArrowRight size={16} />
-            </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link href="/chat" className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/10">Full Chat</Link>
+            <button type="button" onClick={() => window.dispatchEvent(new Event('nexora:open-ask'))} className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/25">Ask NEXORA AI</button>
+            <InstallAppButton />
           </div>
         </header>
 
-        <QuickPromptBar />
-      <StartServicesLauncherModal role="owner" userEmail="zafarrajput@gmail.com" />
-      <ViralGrowthBar />
-      <NexoraChatWorkspace />
-
-        <section className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-300">
-              Super Easy Mode</h2>
-            <span className="text-xs text-emerald-200/80">No training needed</span>
+        <section className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="space-y-3 lg:col-span-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-violet-300/90">STUDIO COMMAND WORKSPACE</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-5xl">Build, edit, and scale channels from one calm cockpit.</h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">Command center, MCN schedules, bilingual scripts, post-suite workflows, and self-evolving AI — organized without clutter.</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link href="/content-studio" className="rounded-xl bg-[#6d5dfc] p-4 text-center font-bold text-white shadow-lg transition hover:bg-[#5c4cf0]">
-              1. Script Likho
-              <span className="mt-1 block text-xs font-normal text-white/85">English + Urdu 1 click mein</span>
-            </Link>
-            <Link href="/studio" className="rounded-xl bg-emerald-600 p-4 text-center font-bold text-white shadow-lg transition hover:bg-emerald-500">
-              2. Free Video Banao
-              <span className="mt-1 block text-xs font-normal text-white/85">Bina kisi extension ke render</span>
-            </Link>
-            <Link href="/whatsapp-bridge" className="rounded-xl bg-sky-600 p-4 text-center font-bold text-white shadow-lg transition hover:bg-sky-500">
-              3. WhatsApp Se Chalao
-              <span className="mt-1 block text-xs font-normal text-white/85">Mobile se 1 tap control</span>
-            </Link>
-            <Link href="/mcn" className="rounded-xl bg-amber-600 p-4 text-center font-bold text-white shadow-lg transition hover:bg-amber-500">
-              4. Channels Dekho
-              <span className="mt-1 block text-xs font-normal text-white/85">Dastaan-e-Fatah &amp; V Toon</span>
-            </Link>
-          </div>
-        </section>
-      <div className="mt-4"><TeamUpdateMeetingCard role="owner" />
-      <div className="mt-3"><LeadAutomationStudioCard role="owner" /></div>
-      <div className="mt-3"><HermesSkillHubCard role="owner" /></div>
-      <div className="mt-3"><ClaudePlaybookHubCard role="owner" /></div>
-      <div className="mt-3"><SellbirdAutopilotCard role="owner" /></div>
-      <div className="mt-3"><CreatorHqEngineCard role="owner" /></div></div>
-
-        <section className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 text-xs text-slate-300">
-          <span className="font-semibold text-white">Active Roster:</span>
-          <span>Dastaan-e-Fatah (@DastaanEFatah)</span>
-          <span className="text-white/25">-</span>
-          <span>V Toon Cartoons (@VToonCartoons)</span>
-          <span className="text-white/25">-</span>
-          <span>2x/day Cadence</span>
-          <span className="text-white/25">-</span>
-          <span className="rounded-full bg-[#6d5dfc]/20 px-2.5 py-0.5 font-medium text-[#a99eff]">
-            11 Core Modules
-          </span>
-        </section>
-
-        <section className="mt-8 rounded-2xl border border-white/10 bg-[#121624] p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#9c8eff]">
-              Start Here -</h2>
-            <span className="text-xs text-slate-400">Under 2 minutes</span>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Link href="/mcn" className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#6d5dfc]/60">
-              <p className="text-xs font-semibold text-[#a99eff]">Step 1</p>
-              <p className="mt-1 text-sm font-semibold text-white">Select MCN Channel</p>
-              <p className="mt-0.5 text-xs text-slate-300">Open Dastaan-e-Fatah or V Toon Cartoons and verify guardrails.</p>
-            </Link>
-            <Link href="/content-studio" className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#6d5dfc]/60">
-              <p className="text-xs font-semibold text-[#a99eff]">Step 2</p>
-              <p className="mt-1 text-sm font-semibold text-white">Draft Bilingual Script</p>
-              <p className="mt-0.5 text-xs text-slate-300">Lock English + Urdu hooks for the 19:00 and 20:30 PKT slots.</p>
-            </Link>
-            <Link href="/studio" className="rounded-xl border border-white/10 bg-white/[0.03] p-3.5 transition hover:border-[#6d5dfc]/60">
-              <p className="text-xs font-semibold text-[#a99eff]">Step 3</p>
-              <p className="mt-1 text-sm font-semibold text-white">Run Post-Suite &amp; Track</p>
-              <p className="mt-0.5 text-xs text-slate-300">Apply edit presets, then monitor CTR in Growth Intelligence.</p>
-            </Link>
+          <div className="grid grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:col-span-4">
+            <div className="rounded-xl bg-white/[0.03] p-3"><div className="text-lg font-semibold text-white">2x/day</div><div className="text-[11px] text-slate-400">MCN Cadence</div></div>
+            <div className="rounded-xl bg-white/[0.03] p-3"><div className="text-lg font-semibold text-emerald-300">RLS ON</div><div className="text-[11px] text-slate-400">Supabase</div></div>
+            <div className="rounded-xl bg-white/[0.03] p-3"><div className="text-lg font-semibold text-violet-300">PWA</div><div className="text-[11px] text-slate-400">Web &amp; Mobile</div></div>
           </div>
         </section>
 
-        <section className="mt-10">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-2xl font-semibold">Core Features</h2>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
-              Live Preview
-            </span>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#121624] p-5 transition hover:border-[#6d5dfc]/60 hover:bg-[#171c2e]"
-                >
-                  <div className="space-y-3">
-                    <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#6d5dfc]/15 text-[#9c8eff]">
-                      <Icon size={19} />
-                    </div>
-                    <h3 className="text-lg font-semibold text-white group-hover:text-[#b4aaff]">
-                      {item.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-slate-300">{item.description}</p>
-                  </div>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#9c8eff]">
-                    Open module <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+        <section className="mt-6 space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-[#0d1220]/90 p-3"><QuickPromptBar /></div>
+          <ViralGrowthBar />
         </section>
 
-        <section className="mt-12 flex flex-col justify-between gap-6 rounded-2xl border border-[#6d5dfc]/30 bg-[#141829] p-6 md:flex-row md:items-center">
-          <div className="space-y-1.5">
-            <h2 className="text-xl font-semibold">Ready to run your channels inside NEXORA?</h2>
-            <div className="flex flex-wrap gap-4 text-xs text-slate-300">
-              <span>Browser-only PC &amp; Android PWA</span>
-              <span>Owner-locked Admin &amp; Audit trail</span>
+        <section className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {quickStudios.map((item) => (
+            <Link key={item.title} href={item.href} className={`group flex items-center justify-between rounded-2xl border bg-gradient-to-br p-4 transition hover:-translate-y-0.5 hover:border-white/25 ${item.accent}`}>
+              <div>
+                <span className="font-mono text-[11px] text-slate-400">{item.step}</span>
+                <h2 className="mt-0.5 text-sm font-semibold text-white">{item.title}</h2>
+                <p className="text-xs text-slate-300/80">{item.subtitle}</p>
+              </div>
+              <ArrowUpRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          ))}
+        </section>
+
+        <section className="mt-8 grid gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1220]/90 p-1"><NexoraChatWorkspace /></div>
+            <div className="rounded-2xl border border-white/10 bg-[#0d1220]/70 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 text-violet-300" />
+                  <h2 className="text-sm font-semibold text-white">Autonomous Engines</h2>
+                </div>
+                <button type="button" onClick={() => setShowEngines((prev) => !prev)} className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/5">{showEngines ? 'Collapse' : 'Expand'}</button>
+              </div>
+              {showEngines && (
+                <div className="grid gap-4 md:grid-cols-2">
+                  <CreatorHqEngineCard />
+                  <LeadAutomationStudioCard />
+                  <HermesSkillHubCard />
+                  <SellbirdAutopilotCard />
+                  <ClaudePlaybookHubCard />
+                  <TeamUpdateMeetingCard />
+                </div>
+              )}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <InstallAppButton className="inline-flex items-center gap-2 rounded-xl bg-[#6d5dfc] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5c4cf0]" />
-            <Link
-              href="/signup"
-              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-[#0b0d14] transition hover:bg-slate-200"
-            >
-              Sign up <ArrowRight size={16} />
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-            >
-              Sign in
-            </Link>
-          </div>
+
+          <aside className="space-y-4 lg:col-span-5">
+            <div className="rounded-2xl border border-white/10 bg-[#0d1220]/80 p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-semibold text-white">Platform Modules</h2>
+                  <p className="text-xs text-slate-400">Direct routes across your workspace</p>
+                </div>
+                <StartServicesLauncherModal />
+              </div>
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                {features.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link key={item.href} href={item.href} className="group flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition hover:border-violet-400/35 hover:bg-white/[0.05]">
+                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-[#12182b] text-violet-300"><Icon className="h-4 w-4" /></div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-medium text-white group-hover:text-violet-200">{item.title}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-500 transition group-hover:text-white" />
+                        </div>
+                        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{item.description}</p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
         </section>
       </div>
     </main>
   );
 }
-
-
-
-
-
-
-
