@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     const data = await osmRes.json();
     const elements = Array.isArray(data?.elements) ? data.elements : [];
 
-    const leads = elements.slice(0, 20).map((el: any, idx: number) => {
+    const leads = elements.slice(0, 20).map((el: Record<string, unknown>, idx: number) => {
       const tags = el?.tags || {};
       const website = tags.website || tags['contact:website'] || '';
       const phone = tags.phone || tags['contact:phone'] || '';
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ source: 'openstreetmap', leads });
-  } catch (err: any) {
-    return NextResponse.json({ source: 'error', leads: [], error: err?.message || 'Lead discovery failed' }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ source: 'error', leads: [], error: (err instanceof Error ? err.message : 'Lead discovery failed') }, { status: 500 });
   }
 }

@@ -13,20 +13,7 @@ import LeadAutomationStudioCard from '@/components/LeadAutomationStudioCard';
 import TeamUpdateMeetingCard from '@/components/TeamUpdateMeetingCard';
 import InstallAppButton from '@/components/InstallAppButton';
 import QuickPromptBar from '@/components/QuickPromptBar';
-import {
-  ArrowUpRight,
-  Layers,
-  Sparkles,
-  LineChart,
-  Film,
-  Megaphone,
-  ShieldCheck,
-  LayoutDashboard,
-  Trophy,
-  Lock,
-  Smartphone,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { ArrowUpRight, Layers, Sparkles, LineChart, Film, Megaphone, ShieldCheck, LayoutDashboard, Trophy, Lock, Smartphone, SlidersHorizontal, Cpu } from 'lucide-react';
 
 function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
