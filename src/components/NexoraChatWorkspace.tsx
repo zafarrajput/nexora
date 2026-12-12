@@ -210,20 +210,9 @@ export default function NexoraChatWorkspace() {
               placeholder="Apni baat, pareshani, ya sawal yahan likhein ya mic dabayein..."
               className="flex-1 bg-transparent py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
-            <button
-              type="button"
-              onClick={toggleMic}
-              title={listening ? 'Stop Mic' : 'Speak'}
-              className={`p-2 rounded-lg transition ${
-                listening
-                  ? 'bg-rose-600 text-white animate-pulse'
-                  : 'text-zinc-400 hover:text-amber-400 hover:bg-zinc-900'
-              }`}
-            >
-              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </button>
           </div>
-          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onTranscript={(t) => { setInput(t); handleSend(t); }} />`n          <button
+          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onTranscript={(t) => { setInput(t); handleSend(t); }} />
+          <button
             type="button"
             onClick={() => handleSend()}
             disabled={loading || !input.trim()}

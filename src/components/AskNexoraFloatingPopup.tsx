@@ -128,7 +128,8 @@ export default function AskNexoraFloatingPopup() {
               placeholder="Apni baat ya pareshani likhein..."
               className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
-            <VoiceMicButton onInterim={(t) => setInput(t)} onTranscript={(t) => setInput(t)} />`n<button
+            <VoiceMicButton onInterim={(t) => setInput(t)} onTranscript={(t) => setInput(t)} />
+          <button
               type="submit"
               disabled={loading || !input.trim()}
               className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
