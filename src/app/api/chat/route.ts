@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
           method: 'POST',
           headers: { Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: 'openai/gpt-oss-120b',
+            model: process.env.GROQ_MODEL?.trim() || 'llama-3.1-8b-instant',
             messages: [
               { role: 'system', content: systemPrompt },
               ...history.map((m) => ({
@@ -97,6 +97,7 @@ export async function POST(req: NextRequest) {
               })),
               { role: 'user', content: message },
             ],
+            temperature: 0.2,
           }),
         });
         const data = await res.json();
@@ -150,6 +151,7 @@ export async function POST(req: NextRequest) {
               })),
               { role: 'user', content: message },
             ],
+            temperature: 0.2,
           }),
         });
         const data = await res.json();
