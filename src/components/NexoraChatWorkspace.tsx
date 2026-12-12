@@ -63,8 +63,8 @@ export default function NexoraChatWorkspace() {
             <Sparkles className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-bold text-white">Ask NEXORA AI â€¢ Live Problem Solver</h2>
-            <p className="text-[11px] text-zinc-400">Replies in ALL Languages (Urdu, Roman Urdu, English, Arabic, Hindi & more) â€¢ Learns & evolves automatically</p>
+            <h2 className="text-sm font-bold text-white">Ask NEXORA AI - Live Problem Solver</h2>
+            <p className="text-[11px] text-zinc-400">Replies in ALL Languages (Urdu, Roman Urdu, English, Arabic, Hindi & more) - Learns & evolves automatically</p>
           </div>
         </div>
         {messages.length > 1 && (

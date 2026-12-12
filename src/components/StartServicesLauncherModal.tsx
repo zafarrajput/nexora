@@ -53,7 +53,7 @@ export default function StartServicesLauncherModal({
   userEmail = 'zafarrajput@gmail.com',
   isPaidUser = false,
   onUpgradeClick,
-  buttonLabel = 'Start NEXORA Tools â€¢ Self-Evolving AI',
+  buttonLabel = 'Start NEXORA Tools - Self-Evolving AI',
 }: StartServicesLauncherModalProps) {
   const [open, setOpen] = useState(false);
   const [proModalOpen, setProModalOpen] = useState(false);
