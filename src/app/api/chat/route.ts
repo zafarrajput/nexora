@@ -127,8 +127,7 @@ async function getVertexAccessToken(saJson: string): Promise<{ token: string; pr
   }
 }
 
-const SYSTEM_PROMPT =
-  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language). Never force Content HQ routing. When replying in Urdu or Arabic, write natural right-to-left text. When replying in Roman Urdu (Urdu written with Latin letters), write using the same informal Roman Urdu script. Match the user's language precisely: English (en), Urdu (ur), Arabic (ar), Japanese (ja), Chinese (zh), Russian (ru), Turkish (tr), Ukrainian (uk), Hebrew (he), or Roman Urdu (ur-roman). If the user writes in Turkish, reply in Turkish. If the user writes in Japanese, reply in Japanese. If the user writes in Russian, reply in Russian. If the user writes in Roman Urdu, reply in Roman Urdu. If the user writes in Arabic, reply in Arabic. If the user writes in English, reply in English. For Roman Urdu, use common spellings like aap, hai, nahi, kya, kaise, ho, mera, tum, woh, yeh, acha, theek, kyun, hoga, karo, sakta, chahiye, baat, kaam.";
+const SYSTEM_PROMPT = "You are NEXORA AI. Always detect the language of the user's latest message and reply strictly in that exact same language (English, Urdu, Arabic, Hindi, Turkish, Russian, Japanese, Chinese, etc.). Switch immediately whenever the user switches languages, even if the UI mic preset or previous messages used another language. Never force Urdu/Hindi/English templates. Ignore earlier conversation languages when choosing the reply language, never force Content HQ routing, write natural RTL text for Urdu/Arabic, natural Devanagari for Hindi, and match Roman Urdu spellings when used.";
 
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -318,3 +317,4 @@ export async function POST(req: Request) {
     );
   }
 }
+
