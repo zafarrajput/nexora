@@ -1,3 +1,5 @@
+import { sbSelect, sbUpsert } from './supabaseStore';
+
 export type SentinelReportKind = 'ALERT' | 'DAILY_REPORT';
 
 export type WhatsAppPayload = {
@@ -10,8 +12,32 @@ export type WhatsAppPayload = {
 let lastAlertSentAt = 0;
 let lastDailySentAt = 0;
 
-const ALERT_COOLDOWN_MS = 10 * 60 * 1000;      // max 1 attack alert every 10 mins
-const DAILY_INTERVAL_MS = 24 * 60 * 60 * 1000; // once every 24 hours
+const ALERT_COOLDOWN_MS = 10 * 60 * 1000;
+const DAILY_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const STATE_KEY = 'whatsapp_last_daily_sent_at';
+
+async function readPersistedDailySentAt(): Promise<number> {
+  const rows = await sbSelect<{ key: string; value: { ts?: number } }>(
+    'nexora_sentinel_state',
+    `key=eq.${encodeURIComponent(STATE_KEY)}&select=key,value`
+  );
+  const ts = rows?.[0]?.value?.ts;
+  return typeof ts === 'number' ? ts : 0;
+}
+
+async function writePersistedDailySentAt(ts: number): Promise<void> {
+  await sbUpsert(
+    'nexora_sentinel_state',
+    [
+      {
+        key: STATE_KEY,
+        value: { ts },
+        updated_at: new Date().toISOString(),
+      },
+    ],
+    'key'
+  );
+}
 
 function formatWhatsAppText(payload: WhatsAppPayload): string {
   const header =
@@ -33,7 +59,6 @@ async function dispatchWhatsAppMessage(text: string): Promise<{ sent: boolean; c
   const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
   const toPhone = process.env.WHATSAPP_OWNER_PHONE?.trim();
 
-  // Option A: Meta WhatsApp Cloud API
   if (phoneId && token && toPhone) {
     const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
       method: 'POST',
@@ -52,7 +77,6 @@ async function dispatchWhatsAppMessage(text: string): Promise<{ sent: boolean; c
     if (res?.ok) return { sent: true, channel: 'whatsapp-cloud-api' };
   }
 
-  // Option B: Custom Webhook / Bridge (Twilio wrapper, Make, n8n, etc.)
   if (webhookUrl) {
     const res = await fetch(webhookUrl, {
       method: 'POST',
@@ -85,12 +109,17 @@ export async function notifyWhatsAppSentinel(
     return result;
   }
 
-  const dueDaily = options?.forceDaily || now - lastDailySentAt >= DAILY_INTERVAL_MS;
+  const dbLast = await readPersistedDailySentAt();
+  const effectiveLast = Math.max(lastDailySentAt, dbLast);
+  const dueDaily = options?.forceDaily || now - effectiveLast >= DAILY_INTERVAL_MS;
   if (!dueDaily) {
     return { sent: false, skipped: 'daily-not-due-yet', channel: 'schedule-wait' };
   }
 
   const result = await dispatchWhatsAppMessage(text);
-  if (result.sent) lastDailySentAt = now;
+  if (result.sent) {
+    lastDailySentAt = now;
+    await writePersistedDailySentAt(now);
+  }
   return result;
 }

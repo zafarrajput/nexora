@@ -1,24 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { inspectPayload } from '@/lib/securityGuard';
+import { sbSelect, sbUpsert } from '@/lib/supabaseStore';
 
-type PublishJob = {
+type PublishJobRow = {
   id: string;
   platform: 'youtube' | 'instagram' | 'facebook' | 'tiktok';
   title: string;
-  cloudMediaUrl: string;
-  clientPhone?: string;
-  assignedMemberEmail?: string;
-  status: 'queued' | 'rendering' | 'pending_approval' | 'approved' | 'published';
-  createdAt: string;
+  cloud_media_url: string;
+  client_phone?: string | null;
+  assigned_member_email?: string | null;
+  status: 'queued' | 'rendering' | 'pending_approval' | 'approved' | 'published' | 'rejected';
+  created_at: string;
+  updated_at: string;
 };
 
-const QUEUE_STORE: PublishJob[] = [];
+const FALLBACK_QUEUE: PublishJobRow[] = [];
 
 export async function GET() {
+  const rows = await sbSelect<PublishJobRow>(
+    'nexora_publish_jobs',
+    'select=*&order=created_at.desc&limit=100'
+  );
+
+  if (rows) {
+    return NextResponse.json({
+      mode: 'supabase-cloud',
+      total: rows.length,
+      jobs: rows,
+    });
+  }
+
   return NextResponse.json({
-    mode: 'cloud-only',
-    total: QUEUE_STORE.length,
-    jobs: QUEUE_STORE,
+    mode: 'memory-fallback',
+    total: FALLBACK_QUEUE.length,
+    jobs: FALLBACK_QUEUE,
   });
 }
 
@@ -29,7 +44,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: guard.reason }, { status: 400 });
   }
 
-  const body = JSON.parse(raw) as Partial<PublishJob>;
+  const body = JSON.parse(raw) as Partial<{
+    platform: PublishJobRow['platform'];
+    title: string;
+    cloudMediaUrl: string;
+    clientPhone: string;
+    assignedMemberEmail: string;
+  }>;
+
   if (!body.title || !body.cloudMediaUrl || !body.platform) {
     return NextResponse.json(
       { ok: false, error: 'platform, title, and cloudMediaUrl are required' },
@@ -37,17 +59,26 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const job: PublishJob = {
+  const now = new Date().toISOString();
+  const job: PublishJobRow = {
     id: `job_${Date.now()}`,
     platform: body.platform,
     title: body.title,
-    cloudMediaUrl: body.cloudMediaUrl,
-    clientPhone: body.clientPhone,
-    assignedMemberEmail: body.assignedMemberEmail,
+    cloud_media_url: body.cloudMediaUrl,
+    client_phone: body.clientPhone ?? null,
+    assigned_member_email: body.assignedMemberEmail ?? null,
     status: 'pending_approval',
-    createdAt: new Date().toISOString(),
+    created_at: now,
+    updated_at: now,
   };
 
-  QUEUE_STORE.unshift(job);
-  return NextResponse.json({ ok: true, job }, { status: 201 });
+  const saved = await sbUpsert('nexora_publish_jobs', [job], 'id');
+  if (!saved) {
+    FALLBACK_QUEUE.unshift(job);
+  }
+
+  return NextResponse.json(
+    { ok: true, persisted: saved ? 'supabase-cloud' : 'memory-fallback', job },
+    { status: 201 }
+  );
 }
