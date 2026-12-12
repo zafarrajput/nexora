@@ -25,7 +25,10 @@ import {
   Trophy,
   Lock,
   Smartphone,
-  SlidersHorizontal,
+  Cpu,
+  Clock,
+  Brain,
+  Check,
 } from 'lucide-react';
 
 function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
@@ -35,6 +38,22 @@ function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
     </svg>
   );
 }
+
+const pillars = [
+  { num: '01', title: 'Connect Everywhere', desc: 'WhatsApp remote bridge, browser workspace, and instant mobile PWA handoff.', icon: 'wa' as const },
+  { num: '02', title: 'Self-Evolving Memory', desc: 'Persistent brain & harvest loops that retain hooks, edits, and project context.', icon: Brain },
+  { num: '03', title: '2x/Day MCN Cadence', desc: 'Structured 19:00 & 20:30 PKT slots for Dastaan-e-Fatah and V Toon Cartoons.', icon: Clock },
+  { num: '04', title: 'Autonomous Engines', desc: 'Creator HQ, Lead Studio, Hermes Hub, Sellbird, Playbooks, and team syncs.', icon: Cpu },
+  { num: '05', title: 'Post-Suite Precision', desc: 'Pacing presets, LUT toggles, bilingual scripts, and retention diagnostics.', icon: Film },
+  { num: '06', title: 'RLS Hardened Core', desc: 'Row-level security across Supabase tables with serverless-safe session rules.', icon: ShieldCheck },
+];
+
+const quickStudios = [
+  { step: '01', title: 'Script Studio', subtitle: 'English + Urdu hooks', href: '/content-studio', icon: Sparkles, accent: 'from-violet-500/20 to-indigo-500/5 border-violet-400/25', badge: 'text-violet-300 bg-violet-500/15 border-violet-400/30' },
+  { step: '02', title: 'Post-Suite Render', subtitle: 'LUTs, pacing & audio', href: '/studio', icon: Film, accent: 'from-rose-500/20 to-pink-500/5 border-rose-400/25', badge: 'text-rose-300 bg-rose-500/15 border-rose-400/30' },
+  { step: '03', title: 'WhatsApp Bridge', subtitle: 'Mobile remote control', href: '/whatsapp-bridge', isWhatsApp: true, accent: 'from-emerald-500/20 to-teal-500/5 border-emerald-400/30', badge: 'nx-wa-badge' },
+  { step: '04', title: 'Channels Hub', subtitle: 'Dastaan-e-Fatah & V Toon', href: '/mcn', icon: Layers, accent: 'from-amber-500/20 to-orange-500/5 border-amber-400/25', badge: 'text-amber-300 bg-amber-500/15 border-amber-400/30' },
+];
 
 const features = [
   { title: 'Creator Command Dashboard', description: 'Daily workflow, tasks, channel progress, and workspace overview.', href: '/dashboard', icon: LayoutDashboard, tone: 'text-violet-300 bg-violet-500/10 border-violet-400/25' },
@@ -50,15 +69,15 @@ const features = [
   { title: 'WhatsApp Remote Bridge', description: 'Scripts, research, and MCN commands from mobile WhatsApp.', href: '/whatsapp-bridge', isWhatsApp: true, tone: 'nx-wa-badge' },
 ];
 
-const quickStudios = [
-  { step: '01', title: 'Script Studio', subtitle: 'English + Urdu hooks', href: '/content-studio', icon: Sparkles, accent: 'from-violet-500/20 to-indigo-500/5 border-violet-400/25', badge: 'text-violet-300 bg-violet-500/15 border-violet-400/30' },
-  { step: '02', title: 'Post-Suite Render', subtitle: 'LUTs, pacing & audio', href: '/studio', icon: Film, accent: 'from-rose-500/20 to-pink-500/5 border-rose-400/25', badge: 'text-rose-300 bg-rose-500/15 border-rose-400/30' },
-  { step: '03', title: 'WhatsApp Bridge', subtitle: 'Mobile remote control', href: '/whatsapp-bridge', isWhatsApp: true, accent: 'from-emerald-500/20 to-teal-500/5 border-emerald-400/30', badge: 'nx-wa-badge' },
-  { step: '04', title: 'Channels Hub', subtitle: 'Dastaan-e-Fatah & V Toon', href: '/mcn', icon: Layers, accent: 'from-amber-500/20 to-orange-500/5 border-amber-400/25', badge: 'text-amber-300 bg-amber-500/15 border-amber-400/30' },
+const plans = [
+  { name: 'Free', price: 'Rs 0', strike: '', tag: 'Starter', points: ['Core workspace preview', 'Public guides & sitemap', 'Standard rate limits'] },
+  { name: 'Go', price: 'Rs 1,200', strike: 'Rs 1,400', tag: 'Creators', points: ['Fast AI chat workspace', 'Bilingual hook presets', 'Card checkout ready'] },
+  { name: 'Plus', price: 'Rs 4,500', strike: 'Rs 5,700', tag: 'Popular', featured: true, points: ['MCN & Post-Suite workflows', 'Memory harvest hooks', 'Priority queue access'] },
+  { name: 'Pro', price: 'Rs 20,999', strike: '', tag: 'Studio & MCN', points: ['Full autonomous engines', 'Multi-channel scale', 'Owner controls & audit'] },
 ];
 
 export default function HomePage() {
-  const [showEngines, setShowEngines] = useState(true);
+  const [surface, setSurface] = useState<'workspace' | 'engines' | 'modules'>('workspace');
 
   useEffect(() => {
     const onScroll = () => {
@@ -70,6 +89,7 @@ export default function HomePage() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
@@ -80,8 +100,8 @@ export default function HomePage() {
       const rect = target.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      const rx = ((0.5 - y / Math.max(rect.height, 1)) * 5).toFixed(2);
-      const ry = ((x / Math.max(rect.width, 1) - 0.5) * 5).toFixed(2);
+      const rx = ((0.5 - y / Math.max(rect.height, 1)) * 4.5).toFixed(2);
+      const ry = ((x / Math.max(rect.width, 1) - 0.5) * 4.5).toFixed(2);
       target.style.setProperty('--mx', `${x}px`);
       target.style.setProperty('--my', `${y}px`);
       target.style.setProperty('--rx', `${rx}deg`);
@@ -92,136 +112,102 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-[#06080f] text-slate-100 selection:bg-violet-500/30 selection:text-white">
+    <main className="min-h-screen bg-[#05070d] text-slate-100 selection:bg-violet-500/30 selection:text-white">
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="nx-aura absolute -top-36 left-1/2 h-[420px] w-[780px] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[130px]" />
-        <div className="nx-aura absolute bottom-[-140px] right-[-80px] h-[340px] w-[520px] rounded-full bg-emerald-500/12 blur-[130px]" />
+        <div className="nx-grid-bg absolute inset-0" />
+        <div className="nx-aura nx-scroll-aura absolute -top-40 left-1/2 h-[460px] w-[860px] -translate-x-1/2 rounded-full bg-violet-600/20 blur-[140px]" />
+        <div className="nx-aura absolute bottom-[-160px] right-[-80px] h-[360px] w-[540px] rounded-full bg-emerald-500/12 blur-[140px]" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        
-        <header className="nx-spotlight nx-motion-card nx-fade-up sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b101d]/85 px-5 py-3.5 backdrop-blur-xl">
+      <div className="relative mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        {/* Sticky Top Bar */}
+        <header className="nx-spotlight nx-motion-card nx-fade-up sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#090d18]/85 px-5 py-3 backdrop-blur-xl">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-emerald-400 text-sm font-bold text-slate-950 shadow-lg shadow-violet-600/30">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 via-indigo-500 to-emerald-400 text-sm font-black text-slate-950 shadow-lg shadow-violet-600/30">
               NX
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-sm font-semibold tracking-wide text-white">NEXORA</span>
                 <span className="rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-                  LIVE OS
+                  v2026.12
                 </span>
               </div>
-              <p className="text-xs text-slate-400">Creator &amp; MCN Growth System</p>
+              <p className="text-[11px] text-slate-400">Autonomous Creator &amp; MCN OS</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link href="/whatsapp-bridge" className="nx-wa-badge inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition hover:brightness-110">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/whatsapp-bridge"
+              className="nx-wa-badge inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition hover:brightness-110"
+            >
               <WhatsAppIcon className="h-3.5 w-3.5" />
               WhatsApp Bridge
             </Link>
-            <Link href="/chat" className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-white/20 hover:bg-white/10">
-              Full Chat
+            <Link
+              href="/chat"
+              className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-white/25 hover:bg-white/10"
+            >
+              Open Full Chat
             </Link>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new Event('nexora:open-ask'))}
-              className="rounded-xl border border-emerald-400/30 bg-emerald-500/15 px-3.5 py-2 text-xs font-medium text-emerald-200 transition hover:bg-emerald-500/25"
+              className="rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-violet-100"
             >
               Ask NEXORA AI
             </button>
             <InstallAppButton />
           </div>
         </header>
-        {/* 1. Ask NEXORA AI (Top) */}
-        <section className="nx-fade-up mt-6">
+
+        {/* 1st: Editorial Hero */}
+        <section className="nx-fade-up mx-auto mt-10 max-w-4xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3.5 py-1 text-xs font-medium text-violet-200">
+            <Sparkles className="h-3.5 w-3.5" />
+            STUDIO COMMAND WORKSPACE
+          </div>
+          <h1 className="mt-4 bg-gradient-to-b from-white via-white to-slate-400 bg-clip-text text-3xl font-semibold tracking-tight text-transparent sm:text-5xl">
+            Build, edit, and scale channels from one calm cockpit.
+          </h1>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+            Command center, MCN schedules, bilingual scripts, post-suite workflows, and self-evolving AI — crafted for first-impression clarity.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"
+            >
+              Launch Command Center
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/mcn"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-white/30 hover:bg-white/[0.08]"
+            >
+              Explore MCN Hub
+            </Link>
+          </div>
+        </section>
+
+        {/* 2nd: Ask NEXORA AI (Single Instance) */}
+        <section className="nx-fade-up mt-8">
           <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
             <NexoraChatWorkspace />
           </div>
         </section>
 
-<section className="nx-fade-up mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="space-y-3 lg:col-span-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-[11px] font-medium text-violet-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              STUDIO COMMAND WORKSPACE
-            </div>
-            <h1 className="bg-gradient-to-r from-white via-white to-violet-200 bg-clip-text text-3xl font-semibold tracking-tight text-transparent sm:text-5xl">
-              Build, edit, and scale channels from one calm cockpit.
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Command center, MCN schedules, bilingual scripts, post-suite workflows, and self-evolving AI — crafted for first-impression clarity.
-            </p>
-          </div>
-
-          <div className="nx-spotlight nx-motion-card grid grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:col-span-4">
-            <div className="rounded-xl bg-white/[0.03] p-3">
-              <div className="text-lg font-semibold text-white">2x/day</div>
-              <div className="text-[11px] text-slate-400">MCN Cadence</div>
-            </div>
-            <div className="rounded-xl bg-white/[0.03] p-3">
-              <div className="text-lg font-semibold text-emerald-300">RLS ON</div>
-              <div className="text-[11px] text-slate-400">Supabase</div>
-            </div>
-            <div className="rounded-xl bg-white/[0.03] p-3">
-              <div className="text-lg font-semibold text-violet-300">PWA</div>
-              <div className="text-[11px] text-slate-400">Web &amp; Mobile</div>
-            </div>
-          </div>
-        </section>
-
-<section className="nx-fade-up mt-6 space-y-3">
-          <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/90 p-3">
-            <QuickPromptBar />
-          </div>
-          <ViralGrowthBar />
-        </section>
-
-        <section className="nx-fade-up mt-6">
-          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/20 bg-[#090d18]/95 p-3 sm:p-4">
-            <NexoraChatWorkspace />
-          </div>
-        </section>
-
-
-        <section className="nx-fade-up mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
-          <div className="space-y-3 lg:col-span-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-[11px] font-medium text-violet-200">
-              <Sparkles className="h-3.5 w-3.5" />
-              STUDIO COMMAND WORKSPACE
-            </div>
-            <h1 className="bg-gradient-to-r from-white via-white to-violet-200 bg-clip-text text-3xl font-semibold tracking-tight text-transparent sm:text-5xl">
-              Build, edit, and scale channels from one calm cockpit.
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
-              Command center, MCN schedules, bilingual scripts, post-suite workflows, and self-evolving AI — crafted for first-impression clarity.
-            </p>
-          </div>
-
-          <div className="nx-spotlight nx-motion-card grid grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:col-span-4">
-            <div className="rounded-xl bg-white/[0.03] p-3">
-              <div className="text-lg font-semibold text-white">2x/day</div>
-              <div className="text-[11px] text-slate-400">MCN Cadence</div>
-            </div>
-            <div className="rounded-xl bg-white/[0.03] p-3">
-              <div className="text-lg font-semibold text-emerald-300">RLS ON</div>
-              <div className="text-[11px] text-slate-400">Supabase</div>
-            </div>
-            <div className="rounded-xl bg-white/[0.03] p-3">
-              <div className="text-lg font-semibold text-violet-300">PWA</div>
-              <div className="text-[11px] text-slate-400">Web &amp; Mobile</div>
-            </div>
-          </div>
-        </section>
-
+        {/* Quick Prompt + Viral Growth Strip */}
         <section className="nx-fade-up mt-6 space-y-3">
-          <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/90 p-3">
+          <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0b101d]/90 p-3">
             <QuickPromptBar />
           </div>
           <ViralGrowthBar />
         </section>
 
+        {/* Studio Cards Strip */}
         <section className="nx-fade-up mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {quickStudios.map((item) => {
             const Icon = item.icon;
@@ -247,7 +233,191 @@ export default function HomePage() {
           })}
         </section>
 
-        
+        {/* Tabbed Engines & All Modules */}
+        <section className="nx-fade-up mt-8">
+          <div className="nx-spotlight nx-frame-glow overflow-hidden rounded-3xl border border-white/10 bg-[#090d18]/95">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-white/[0.02] px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                <span className="ml-2 font-mono text-xs text-slate-400">nexora://suite</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-[#060912] p-1">
+                {(['engines', 'modules', 'workspace'] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setSurface(tab)}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                      surface === tab
+                        ? 'bg-violet-500/20 text-white ring-1 ring-violet-400/40'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {tab === 'engines' ? 'Autonomous Engines' : tab === 'modules' ? 'All Modules' : 'Chat Focus'}
+                  </button>
+                ))}
+              </div>
+
+              <StartServicesLauncherModal />
+            </div>
+
+            <div className="p-4 sm:p-6">
+              {surface === 'engines' && (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                  <CreatorHqEngineCard />
+                  <LeadAutomationStudioCard />
+                  <HermesSkillHubCard />
+                  <SellbirdAutopilotCard />
+                  <ClaudePlaybookHubCard />
+                  <TeamUpdateMeetingCard />
+                </div>
+              )}
+
+              {surface === 'modules' && (
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {features.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="nx-spotlight nx-motion-card group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4 hover:border-violet-400/35 hover:bg-white/[0.05]"
+                      >
+                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${item.tone}`}>
+                          {item.isWhatsApp ? <WhatsAppIcon className="h-4 w-4" /> : Icon && <Icon className="h-4 w-4" />}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-white group-hover:text-violet-200">{item.title}</span>
+                            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:text-white" />
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-slate-400">{item.description}</p>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+
+              {surface === 'workspace' && (
+                <div className="space-y-4">
+                  <p className="text-xs text-slate-400">
+                    Ask NEXORA AI is already pinned at the top of the page. Use the tabs above to inspect Autonomous Engines or All Modules.
+                  </p>
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {features.slice(0, 6).map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="nx-spotlight nx-motion-card flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.02] p-4 hover:border-violet-400/35"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className={`flex h-8 w-8 items-center justify-center rounded-lg border ${item.tone}`}>
+                              {item.isWhatsApp ? <WhatsAppIcon className="h-4 w-4" /> : Icon && <Icon className="h-4 w-4" />}
+                            </div>
+                            <span className="text-sm font-medium text-white">{item.title}</span>
+                          </div>
+                          <ArrowUpRight className="h-4 w-4 text-slate-400" />
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Numbered 01-06 Architecture */}
+        <section className="nx-fade-up mt-14">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.22em] text-violet-300">Architecture</p>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Six core systems, zero scattered tabs.
+              </h2>
+            </div>
+            <Link href="/security" className="text-xs font-medium text-emerald-300 hover:underline">
+              RLS Security Active
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {pillars.map((p) => {
+              const Icon = p.icon === 'wa' ? null : p.icon;
+              return (
+                <div
+                  key={p.num}
+                  className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0b101d]/80 p-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-violet-300">{p.num}</span>
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg border ${p.icon === 'wa' ? 'nx-wa-badge' : 'border-white/10 bg-white/[0.04] text-slate-200'}`}>
+                      {p.icon === 'wa' ? <WhatsAppIcon className="h-4 w-4" /> : Icon && <Icon className="h-4 w-4" />}
+                    </div>
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold text-white">{p.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">{p.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Plans Matrix */}
+        <section className="nx-fade-up mt-14">
+          <div className="mb-6">
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-violet-300">Plans</p>
+            <h2 className="mt-1 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              Simple monthly tiers.
+            </h2>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {plans.map((plan) => (
+              <div
+                key={plan.name}
+                className={`nx-spotlight nx-motion-card flex flex-col justify-between rounded-2xl border p-5 ${
+                  plan.featured
+                    ? 'border-violet-400/45 bg-gradient-to-b from-violet-500/15 to-[#0b101d]'
+                    : 'border-white/10 bg-[#0b101d]/80'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-white">{plan.name}</span>
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] text-slate-300">
+                      {plan.tag}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-2">
+                    <span className="text-2xl font-bold text-white">{plan.price}</span>
+                    {plan.strike && <span className="text-xs text-slate-500 line-through">{plan.strike}</span>}
+                  </div>
+                  <ul className="mt-4 space-y-2 text-xs text-slate-300">
+                    {plan.points.map((pt) => (
+                      <li key={pt} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link
+                  href="/dashboard"
+                  className="mt-6 block rounded-xl border border-white/15 bg-white/[0.05] py-2.5 text-center text-xs font-semibold text-white transition hover:bg-white/15"
+                >
+                  Select {plan.name}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </main>
   );
