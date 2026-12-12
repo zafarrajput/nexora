@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
           method: 'POST',
           headers: { Authorization: `Bearer ${groqKey}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            model: process.env.GROQ_MODEL?.trim() || 'llama-3.1-8b-instant',
+            model: process.env.GROQ_MODEL?.trim() || 'openai/gpt-oss-120b',
             messages: [
               { role: 'system', content: systemPrompt },
               ...history.map((m) => ({
