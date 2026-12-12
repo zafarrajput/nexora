@@ -44,7 +44,7 @@ export default function VoiceMicButton({
         stream.getTracks().forEach((t) => t.stop());
       }
     } catch {
-      alert('Microphone permission is blocked. Click the lock/tune icon in the address bar and set Microphone to Allow.');
+      setMicHint('Microphone blocked — click tune/lock icon in address bar -> Allow.');
       return;
     }
 
