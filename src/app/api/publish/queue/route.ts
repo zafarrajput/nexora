@@ -23,11 +23,7 @@ export async function GET() {
   );
 
   if (rows) {
-    return NextResponse.json({
-      mode: 'supabase-cloud',
-      total: rows.length,
-      jobs: rows,
-    });
+    return NextResponse.json({ mode: 'supabase-cloud', total: rows.length, jobs: rows });
   }
 
   return NextResponse.json({
@@ -44,13 +40,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: guard.reason }, { status: 400 });
   }
 
-  const body = JSON.parse(raw) as Partial<{
+  let body: Partial<{
     platform: PublishJobRow['platform'];
     title: string;
     cloudMediaUrl: string;
     clientPhone: string;
     assignedMemberEmail: string;
-  }>;
+  }> = {};
+  try {
+    body = JSON.parse(raw) as typeof body;
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
+  }
 
   if (!body.title || !body.cloudMediaUrl || !body.platform) {
     return NextResponse.json(
@@ -72,7 +73,7 @@ export async function POST(req: NextRequest) {
     updated_at: now,
   };
 
-  const saved = await sbUpsert('nexora_publish_jobs', [job], 'id');
+  const saved = await sbUpsert('nexora_publish_jobs', [job as unknown as Record<string, unknown>], 'id');
   if (!saved) {
     FALLBACK_QUEUE.unshift(job);
   }

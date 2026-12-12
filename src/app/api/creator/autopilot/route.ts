@@ -24,14 +24,7 @@ function buildPlatformPackage(niche: string, topic: string, platform: Platform) 
       : `[00:45-00:55 CTA]: Follow and share if you want part 2.`,
   ].join('\n');
 
-  const hashtags = [
-    `#${cleanTag}`,
-    `#${platform}`,
-    '#viral',
-    '#storytelling',
-    '#trending2026',
-  ];
-
+  const hashtags = [`#${cleanTag}`, `#${platform}`, '#viral', '#storytelling', '#trending2026'];
   const description = `${title}\n\n${script}\n\n${hashtags.join(' ')}`;
 
   return {
@@ -52,13 +45,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: guard.reason }, { status: 400 });
   }
 
-  const body = JSON.parse(raw) as {
+  let body: {
     niche?: string;
     topic?: string;
     cloudMediaUrl?: string;
     assignedMemberEmail?: string;
     clientPhone?: string;
-  };
+  } = {};
+  try {
+    body = JSON.parse(raw) as typeof body;
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
+  }
 
   const niche = (body.niche || 'Historical Storytelling').trim();
   const topic = (body.topic || 'The Untold Turning Point').trim();
@@ -68,7 +66,7 @@ export async function POST(req: NextRequest) {
   const packages = ALL_PLATFORMS.map((p) => buildPlatformPackage(niche, topic, p));
   const now = new Date().toISOString();
 
-  const rows = packages.map((pkg, idx) => ({
+  const rows: Record<string, unknown>[] = packages.map((pkg, idx) => ({
     id: `auto_${Date.now()}_${idx}_${pkg.platform}`,
     platform: pkg.platform,
     title: pkg.title,

@@ -9,7 +9,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: guard.reason }, { status: 400 });
   }
 
-  const body = JSON.parse(raw) as { jobId?: string; status?: 'approved' | 'rejected' };
+  let body: { jobId?: string; status?: 'approved' | 'rejected' } = {};
+  try {
+    body = JSON.parse(raw) as { jobId?: string; status?: 'approved' | 'rejected' };
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
+  }
+
   if (!body.jobId) {
     return NextResponse.json({ ok: false, error: 'jobId is required' }, { status: 400 });
   }
@@ -24,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   const nextStatus = body.status === 'rejected' ? 'rejected' : 'approved';
-  const updated = {
+  const updated: Record<string, unknown> = {
     ...job,
     status: nextStatus,
     updated_at: new Date().toISOString(),
