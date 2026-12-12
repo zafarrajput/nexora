@@ -1,73 +1,49 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { analyzeChannelAndCompetitors } from "@/lib/channel-intel";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const action = body?.action || "one-click-video";
+    const action = body?.action || "auto-channel-video";
 
     if (action === "solve") {
       const errorText = String(body?.error || "").trim();
       const lower = errorText.toLowerCase();
-
       if (!errorText) {
-        return NextResponse.json(
-          { ok: false, error: "Empty error text" },
-          { status: 400 }
-        );
+        return NextResponse.json({ ok: false, error: "Empty error text" }, { status: 400 });
       }
-
-      if (
-        lower.includes("unfamiliar device") ||
-        lower.includes("meta") ||
-        lower.includes("whatsapp") ||
-        lower.includes("facebook")
-      ) {
+      if (lower.includes("meta") || lower.includes("whatsapp") || lower.includes("unfamiliar")) {
         return NextResponse.json({
           ok: true,
-          cause:
-            "Meta 24-72 hour device trust cooldown on 2FA/email verification.",
+          cause: "Meta device trust cooldown blocked 2FA/contact change.",
           fixSteps: [
-            "Pause Meta Developer verification for 48 hours.",
-            "Keep WhatsApp & YouTube optional so NEXORA studio and previews work immediately.",
+            "Keep WhatsApp & YouTube optional in NEXORA.",
+            "Run auto-channel-video to generate analysis, book pick, script, and worker render payload now.",
           ],
         });
       }
-
-      if (
-        lower.includes("render") ||
-        lower.includes("worker") ||
-        lower.includes("ffmpeg") ||
-        lower.includes("500")
-      ) {
-        return NextResponse.json({
-          ok: true,
-          cause:
-            "Missing or mismatched RENDER_WORKER_URL / RENDER_WORKER_SECRET or offline worker.",
-          fixSteps: [
-            "Confirm render-worker /health returns 200 OK.",
-            "Match RENDER_WORKER_URL and RENDER_WORKER_SECRET in Vercel env vars and redeploy.",
-          ],
-          command: "curl -I $env:RENDER_WORKER_URL/health",
-        });
-      }
-
       return NextResponse.json({
         ok: true,
-        cause: "Isolated runtime/build blocker detected.",
+        cause: "Render worker or external source not yet attached.",
         fixSteps: [
-          "Test the failing route with minimal payload.",
-          "Check Vercel Function Logs or browser console for exact status code.",
+          "Set RENDER_WORKER_URL and RENDER_WORKER_SECRET in Vercel env vars.",
+          "Attach YouTube/harvest items to /api/brain/harvest for live competitor feeds.",
         ],
-        command: "npm run build",
+        command: "curl -I $env:RENDER_WORKER_URL/health",
       });
     }
 
-    const preset = body?.preset || "dastaan-e-fatah";
-    const topic = String(body?.topic || "").trim() || "Untitled Short";
-    const duration = body?.duration || "45s";
+    const analysis = await analyzeChannelAndCompetitors({
+      channelHandle: body?.channelHandle || body?.preset,
+      topic: body?.topic,
+      duration: body?.duration || "45s",
+    });
 
     const workerUrl = process.env.RENDER_WORKER_URL;
     const workerSecret = process.env.RENDER_WORKER_SECRET;
+    let renderStatus: "preview-ready" | "rendering" | "rendered" = "preview-ready";
+    let videoUrl: string | null = null;
+    let jobId: string | null = null;
 
     if (workerUrl && workerSecret) {
       try {
@@ -77,30 +53,32 @@ export async function POST(req: NextRequest) {
             "Content-Type": "application/json",
             Authorization: `Bearer ${workerSecret}`,
           },
-          body: JSON.stringify({ preset, topic, duration }),
+          body: JSON.stringify({
+            channelHandle: analysis.channelHandle,
+            winningBook: analysis.winningBook,
+            scenes: analysis.scenes,
+            duration: body?.duration || "45s",
+          }),
         });
         if (r.ok) {
           const data = await r.json();
-          return NextResponse.json({
-            ok: true,
-            jobId: data?.jobId || "queued",
-            videoUrl: data?.videoUrl || null,
-          });
+          jobId = data?.jobId || "queued";
+          videoUrl = data?.videoUrl || null;
+          renderStatus = videoUrl ? "rendered" : "rendering";
         }
       } catch {
-        // Fallback cleanly to preview-ready mode
+        renderStatus = "preview-ready";
       }
     }
 
     return NextResponse.json({
       ok: true,
-      mode: "preview-ready",
-      note: "Worker not connected yet; instant preview generated.",
+      analysis,
+      renderStatus,
+      videoUrl,
+      jobId,
     });
   } catch {
-    return NextResponse.json(
-      { ok: false, error: "Invalid request payload" },
-      { status: 400 }
-    );
+    return NextResponse.json({ ok: false, error: "Invalid request payload" }, { status: 400 });
   }
 }
