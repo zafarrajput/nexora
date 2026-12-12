@@ -32,3 +32,54 @@ body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
   body { font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif; font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; }
   h1, h2, h3, .font-display { font-family: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; }
 }
+
+/* NEXORA Spotlight Flare & First-Impression Motion */
+@keyframes nxFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes nxAuraPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+
+.nx-fade-up {
+  animation: nxFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nx-aura {
+  animation: nxAuraPulse 7s ease-in-out infinite;
+}
+
+.nx-spotlight {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 50%;
+}
+
+.nx-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(139, 125, 255, 0.22),
+    rgba(16, 185, 129, 0.08) 42%,
+    transparent 72%
+  );
+  z-index: 1;
+}
+
+.nx-spotlight:hover::before {
+  opacity: 1;
+}
+
+.nx-spotlight > * {
+  position: relative;
+  z-index: 2;
+}
