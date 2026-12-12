@@ -6,7 +6,7 @@ import { Sparkles, ArrowLeft, Search, BookmarkPlus } from 'lucide-react';
 
 export default function ContentHqPage() {
   const [input, setInput] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<{ title?: string; author?: string; transcriptExcerpt?: string; scores?: { trend?: string; viralChance?: string; cadence?: string } } | null>(null);
   const [hooks, setHooks] = useState<string[]>([
     'Everyone copies the format, nobody steals the 7-second tension reset.',
     'Stop posting daily clips if your first frame does not break the scroll.',
