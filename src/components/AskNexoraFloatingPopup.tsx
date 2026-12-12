@@ -1,4 +1,5 @@
-'use client';
+﻿'use client';
+import VoiceMicButton from '@/components/VoiceMicButton';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Sparkles, Bot, User, Loader2 } from 'lucide-react';
@@ -54,7 +55,7 @@ export default function AskNexoraFloatingPopup() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Connection error — please try again.' },
+        { role: 'assistant', content: 'Connection error â€” please try again.' },
       ]);
     } finally {
       setLoading(false);
@@ -80,7 +81,7 @@ export default function AskNexoraFloatingPopup() {
               <Sparkles className="h-4 w-4 text-emerald-400" />
               <div>
                 <div className="text-xs font-bold">Ask NEXORA AI</div>
-                <div className="text-[10px] text-zinc-400">Roman Urdu & English • Self-Evolving</div>
+                <div className="text-[10px] text-zinc-400">Roman Urdu & English â€¢ Self-Evolving</div>
               </div>
             </div>
             <button
@@ -127,7 +128,7 @@ export default function AskNexoraFloatingPopup() {
               placeholder="Apni baat ya pareshani likhein..."
               className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
-            <button
+            <VoiceMicButton onInterim={(t) => setInput(t)} onTranscript={(t) => setInput(t)} />`n<button
               type="submit"
               disabled={loading || !input.trim()}
               className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"

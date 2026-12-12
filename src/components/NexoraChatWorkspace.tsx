@@ -1,4 +1,5 @@
 ﻿'use client';
+import VoiceMicButton from '@/components/VoiceMicButton';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -222,7 +223,7 @@ export default function NexoraChatWorkspace() {
               {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </button>
           </div>
-          <button
+          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onTranscript={(t) => { setInput(t); handleSend(t); }} />`n          <button
             type="button"
             onClick={() => handleSend()}
             disabled={loading || !input.trim()}
