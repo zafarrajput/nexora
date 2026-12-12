@@ -1,12 +1,1 @@
-﻿{
-  "crons": [
-    {
-      "path": "/api/cron/sentinel",
-      "schedule": "0 0 * * *"
-    },
-    {
-      "path": "/api/brain/harvest",
-      "schedule": "0 0 * * *"
-    }
-  ]
-}
+﻿{"crons":[{"path":"/api/cron/watch","schedule":"0 0 * * *"},{"path":"/api/brain/harvest","schedule":"0 0 * * *"}]}
