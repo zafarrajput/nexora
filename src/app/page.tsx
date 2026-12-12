@@ -164,6 +164,13 @@ export default function HomePage() {
           </div>
         </section>
 
+        
+        <section className="nx-fade-up mt-6">
+          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
+            <NexoraChatWorkspace />
+          </div>
+        </section>
+
         <section className="nx-fade-up mt-6 space-y-3">
           <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/90 p-3">
             <QuickPromptBar />
@@ -198,9 +205,7 @@ export default function HomePage() {
 
         <section className="nx-fade-up mt-8 grid gap-6 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-7">
-            <div className="nx-spotlight nx-motion-card overflow-hidden rounded-2xl border border-white/10 bg-[#0c111f]/90 p-1">
-              <NexoraChatWorkspace />
-            </div>
+            
 
             <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/75 p-4">
               <div className="mb-3 flex items-center justify-between">
