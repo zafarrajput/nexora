@@ -165,6 +165,8 @@ export default function HomePage() {
         </section>
 
         
+        
+
         <section className="nx-fade-up mt-6">
           <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
             <NexoraChatWorkspace />
