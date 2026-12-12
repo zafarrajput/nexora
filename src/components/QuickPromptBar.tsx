@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -52,7 +52,7 @@ export default function QuickPromptBar() {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={() => router.push('/studio')}
+          onClick={() => router.push('/folder-studio')}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-500/15 px-3.5 py-2.5 text-sm font-semibold text-sky-200 transition hover:bg-sky-500/25"
         >
           <FolderCog size={15} /> PC Folder Studio
