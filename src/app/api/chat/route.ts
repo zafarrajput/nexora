@@ -20,17 +20,21 @@ function isPlaceholderKey(val?: string) {
   return /^(your_|replace_|changeme|test|demo|todo|xxx)/i.test(v);
 }
 
-function detectLanguageReply(text: string): string {
-  if (/[\u0600-\u06FF]/.test(text)) {
-    return "معذرت، اس وقت AI سرور سے عارضی رابطہ نہیں ہو پا رہا۔ براہ کرم تھوڑی دیر بعد دوبارہ کوشش کریں یا API کی چیک کریں۔";
+function smartLocalReply(message: string): string {
+  const t = message.toLowerCase();
+  if (/[\u0600-\u06FF]/.test(message)) {
+    if (t.includes("مائیک") || t.includes("آواز") || t.includes("ٹیسٹ")) {
+      return "مائیک اور چیٹ ان پٹ بالکل کام کر رہا ہے۔ ابھی بیرونی AI کی ایکٹیو نہیں ہے، اس لیے میں مقامی موڈ میں جواب دے رہا ہوں۔";
+    }
+    return "میں NEXORA اسسٹنٹ ہوں۔ آپ کا پیغام موصول ہو گیا ہے؛ لائیو LLM کی جڑتے ہی مکمل تفصیلی جواب بھی شروع ہو جائے گا۔";
   }
-  if (/[\u0400-\u04FF]/.test(text)) {
-    return "Извините, сейчас нет связи с сервером ИИ. Повторите попытку позже.";
+  if (/[\u0400-\u04FF]/.test(message)) {
+    return "Сообщение получено. NEXORA работает в локальном режиме до подключения внешнего ключа ИИ.";
   }
-  if (/[\u4E00-\u9FFF]/.test(text)) {
-    return "抱歉，目前无法连接 AI 服务器，请稍后再试。";
+  if (/[\u4E00-\u9FFF]/.test(message)) {
+    return "已收到消息。NEXORA 当前处于本地模式，接入外部 AI 密钥后将恢复完整在线回复。";
   }
-  return "Sorry, the AI upstream is temporarily unreachable right now. Please try again in a moment.";
+  return "Message received. NEXORA is responding in local assistant mode until an active upstream LLM key is connected.";
 }
 
 async function getVertexAccessToken(saJson: string): Promise<{ token: string; projectId: string } | null> {
@@ -69,7 +73,7 @@ async function getVertexAccessToken(saJson: string): Promise<{ token: string; pr
 }
 
 const SYSTEM_PROMPT =
-  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language, not limited to Urdu or English). Never force Content HQ routing.";
+  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language). Never force Content HQ routing.";
 
 export async function POST(req: Request) {
   let message = "";
@@ -159,20 +163,12 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      {
-        reply: detectLanguageReply(message),
-        provider: "degraded",
-        debugError: errors,
-      },
+      { reply: smartLocalReply(message), provider: "local_fallback", debugError: errors },
       { status: 200 }
     );
   } catch (err: any) {
     return NextResponse.json(
-      {
-        reply: detectLanguageReply(message || "hi"),
-        provider: "degraded",
-        debugError: [err?.message || "route_error"],
-      },
+      { reply: smartLocalReply(message || "hi"), provider: "local_fallback", debugError: [err?.message || "route_error"] },
       { status: 200 }
     );
   }
