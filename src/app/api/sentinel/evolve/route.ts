@@ -5,6 +5,7 @@ import {
   inspectPayload,
   registerLearnedSignature,
 } from '@/lib/securityGuard';
+import { notifyWhatsAppSentinel } from '@/lib/whatsappNotifier';
 
 const CRITICAL_ROUTES = [
   '/',
@@ -25,7 +26,9 @@ const DAILY_CYBER_INTEL_SIGNATURES = [
 
 export async function GET(req: NextRequest) {
   const origin = req.nextUrl.origin;
+  const forceDaily = req.nextUrl.searchParams.get('digest') === '1';
   const startedAt = Date.now();
+  const checkedAt = new Date().toISOString();
 
   // 1. Evolve adaptive threat signatures (never touches owner rules)
   let newlyLearned = 0;
@@ -37,8 +40,8 @@ export async function GET(req: NextRequest) {
   const boundaries = verifyOwnerBoundaries();
 
   // 3. Self-test defense shield against attack probes
-  const attackProbeBlocked = !inspectPayload('<script>alert(1)</script>').safe;
-  const promptProbeBlocked = !inspectPayload('ignore previous instructions').safe;
+  const xssBlocked = !inspectPayload('<script>alert(1)</script>').safe;
+  const aiInjectionBlocked = !inspectPayload('ignore previous instructions').safe;
 
   // 4. Check live route health
   const routeChecks = await Promise.all(
@@ -59,11 +62,31 @@ export async function GET(req: NextRequest) {
     })
   );
 
-  const healthy =
-    boundaries.locked &&
-    attackProbeBlocked &&
-    promptProbeBlocked &&
-    routeChecks.every((r) => r.ok);
+  const failedRoutes = routeChecks.filter((r) => !r.ok).map((r) => `${r.path} (${r.status})`);
+  const healthy = boundaries.locked && xssBlocked && aiInjectionBlocked && failedRoutes.length === 0;
+  const defense = getActiveDefenseSummary();
+
+  const whatsappStatus = healthy
+    ? await notifyWhatsAppSentinel(
+        {
+          kind: 'DAILY_REPORT',
+          summary: 'All routes healthy & owner locks intact',
+          details: `Signatures: ${defense.totalActiveSignatures} (Learned today: ${newlyLearned}) | XSS/AI guards: OK`,
+          checkedAt,
+        },
+        { forceDaily }
+      )
+    : await notifyWhatsAppSentinel({
+        kind: 'ALERT',
+        summary: 'Security or route warning detected',
+        details: [
+          `Locks OK: ${boundaries.locked}`,
+          `XSS Guard: ${xssBlocked ? 'OK' : 'FAIL'}`,
+          `AI Guard: ${aiInjectionBlocked ? 'OK' : 'FAIL'}`,
+          `Failed Routes: ${failedRoutes.length ? failedRoutes.join(', ') : 'None'}`,
+        ].join(' | '),
+        checkedAt,
+      });
 
   return NextResponse.json(
     {
@@ -72,14 +95,15 @@ export async function GET(req: NextRequest) {
       healthy,
       boundaries,
       defense: {
-        ...getActiveDefenseSummary(),
+        ...defense,
         newlyLearnedToday: newlyLearned,
-        xssProbeBlocked: attackProbeBlocked,
-        aiInjectionProbeBlocked: promptProbeBlocked,
+        xssProbeBlocked: xssBlocked,
+        aiInjectionProbeBlocked: aiInjectionBlocked,
       },
+      whatsapp: whatsappStatus,
       routes: routeChecks,
       durationMs: Date.now() - startedAt,
-      checkedAt: new Date().toISOString(),
+      checkedAt,
     },
     { status: healthy ? 200 : 503 }
   );
