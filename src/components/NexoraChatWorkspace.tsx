@@ -1,5 +1,5 @@
-﻿import VoiceSearchBar from "@/components/VoiceSearchBar";
-'use client';
+﻿'use client';
+import VoiceSearchBar from "@/components/VoiceSearchBar";
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, Sparkles, Bot, User, Loader2, Trash2 } from 'lucide-react';
