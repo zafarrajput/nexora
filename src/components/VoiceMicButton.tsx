@@ -11,17 +11,6 @@ interface VoiceMicButtonProps {
   className?: string;
 }
 
-/**
- * VoiceMicButton
- *
- * Uses SpeechRecognition (webkit/SR) when available (HTTPS required by browser).
- * Falls back to MediaRecorder + audio capture when the speech API is absent.
- *
- * Behaviour:
- *  – Manual stop only: the user taps the button to stop; no auto‑restart loop.
- *  – Explicit error messages for NotAllowedError, audio‑capture, no‑speech.
- */
-
 export default function VoiceMicButton({
   onTranscript,
   onInterim,
@@ -31,36 +20,119 @@ export default function VoiceMicButton({
 }: VoiceMicButtonProps) {
   const [listening, setListening] = useState(false);
   const [usingFallback, setUsingFallback] = useState(false);
+
   const recRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const manualStopRef = useRef(false);
   const accumulatedRef = useRef('');
 
-  const reportStatus = useCallback((msg: string) => {
-    onStatus?.(msg);
-  }, [onStatus]);
+  const reportStatus = useCallback(
+    (msg: string) => {
+      onStatus?.(msg);
+    },
+    [onStatus],
+  );
 
-  const stopAllTracks = useCallback(() => {
+  const releaseMedia = useCallback(() => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {}
+    }
+    mediaRecorderRef.current = null;
+
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     }
   }, []);
 
-  const stopMic = useCallback(() => {
-    manualStopRef.current = true;
-    try { recRef.current?.stop(); } catch {}
-    try { mediaRecorderRef.current?.stop(); } catch {}
-    stopAllTracks();
-    setListening(false);
-    reportStatus('');
-    if (accumulatedRef.current.trim()) {
-      onTranscript(accumulatedRef.current.trim());
-    }
-  }, [onTranscript, reportStatus, stopAllTracks]);
+  const stopMic = useCallback(
+    (clearStatus = true) => {
+      manualStopRef.current = true;
+      try {
+        recRef.current?.stop();
+      } catch {}
+      recRef.current = null;
 
-  // ── SpeechRecognition path ──────────────────────────────────────────
+      releaseMedia();
+      setListening(false);
+      setUsingFallback(false);
+      if (clearStatus) reportStatus('');
+    },
+    [releaseMedia, reportStatus],
+  );
+
+  const startMediaRecorderFallback = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      chunksRef.current = [];
+
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : 'audio/webm';
+
+      const recorder = new MediaRecorder(stream, { mimeType });
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        const blob = new Blob(chunksRef.current, { type: mimeType });
+        chunksRef.current = [];
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+
+        if (!blob.size) return;
+        reportStatus('Transcribing audio…');
+
+        try {
+          const form = new FormData();
+          form.append('audio', blob, 'voice.webm');
+          form.append('lang', lang);
+
+          const res = await fetch('/api/transcribe', {
+            method: 'POST',
+            body: form,
+          });
+          if (!res.ok) {
+            reportStatus('Voice transcription unavailable — type your message.');
+            return;
+          }
+          const data = await res.json();
+          if (data?.text) {
+            accumulatedRef.current = data.text.trim();
+            onTranscript(accumulatedRef.current);
+            reportStatus('');
+          }
+        } catch (err) {
+          console.error('[VoiceMicButton] fallback error:', err);
+          reportStatus('Could not transcribe audio.');
+        }
+      };
+
+      recorder.start();
+      setListening(true);
+      setUsingFallback(true);
+      reportStatus('Recording (fallback)… tap mic again to stop');
+    } catch (err: any) {
+      console.error('[VoiceMicButton] getUserMedia error:', err?.name, err?.message);
+      setListening(false);
+      if (err?.name === 'NotAllowedError') {
+        reportStatus('Microphone access denied — check browser/HTTPS permission.');
+      } else if (err?.name === 'NotFoundError') {
+        reportStatus('No microphone found.');
+      } else {
+        reportStatus('Microphone error — check device settings.');
+      }
+    }
+  }, [lang, onTranscript, reportStatus]);
+
   const startSpeechRecognition = useCallback(() => {
     const SR =
       (window as any).SpeechRecognition ||
@@ -68,13 +140,19 @@ export default function VoiceMicButton({
     if (!SR) return false;
 
     try {
+      try {
+        recRef.current?.stop();
+      } catch {}
+
       const rec: any = new SR();
       rec.lang = lang;
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
+      recRef.current = rec;
 
       rec.onstart = () => {
+        console.log('[VoiceMicButton] SR started, lang:', rec.lang);
         setListening(true);
         setUsingFallback(false);
         reportStatus('Listening… tap mic again to stop');
@@ -89,142 +167,78 @@ export default function VoiceMicButton({
           else interimChunk += piece;
         }
         if (finalChunk.trim()) {
-          accumulatedRef.current = (
-            accumulatedRef.current + ' ' + finalChunk
-          )
+          accumulatedRef.current = `${accumulatedRef.current} ${finalChunk}`
             .replace(/\s+/g, ' ')
             .trim();
           onTranscript(accumulatedRef.current);
         }
-        const livePreview = (
-          accumulatedRef.current + ' ' + interimChunk
-        )
+        const preview = `${accumulatedRef.current} ${interimChunk}`
           .replace(/\s+/g, ' ')
           .trim();
-        if (livePreview && onInterim) onInterim(livePreview);
+        if (preview) onInterim?.(preview);
       };
 
       rec.onerror = (e: any) => {
         const err = e?.error || '';
+        console.warn('[VoiceMicButton] SR error:', err);
         if (err === 'not-allowed') {
-          stopMic();
-          reportStatus(
-            'Microphone access denied — check your browser/HTTPS permission settings.',
-          );
-        } else if (err === 'no-speech') {
-          reportStatus('No speech detected — tap mic to try again.');
+          stopMic(false);
+          reportStatus('Microphone access denied — check browser/HTTPS permission.');
         } else if (err === 'audio-capture') {
-          stopMic();
-          reportStatus(
-            'No microphone found — plug in a mic and check OS permissions.',
-          );
+          stopMic(false);
+          reportStatus('No microphone found — check OS/browser input device.');
+        } else if (err === 'no-speech') {
+          reportStatus('No speech detected — keep speaking or tap mic to stop.');
         } else if (!manualStopRef.current) {
-          reportStatus('Mic error: ' + err + ' — tap mic to retry.');
+          stopMic(false);
+          void startMediaRecorderFallback();
         }
       };
 
       rec.onend = () => {
-        if (!manualStopRef.current) {
+        console.log('[VoiceMicButton] SR ended, manualStop:', manualStopRef.current);
+        if (manualStopRef.current) {
           setListening(false);
-          if (accumulatedRef.current.trim()) {
-            onTranscript(accumulatedRef.current.trim());
-          }
-        } else {
-          setListening(false);
+          return;
         }
-        reportStatus('');
+        setListening(false);
       };
 
-      recRef.current = rec;
       rec.start();
       return true;
-    } catch {
+    } catch (err) {
+      console.error('[VoiceMicButton] SR init error:', err);
       return false;
     }
-  }, [lang, onTranscript, onInterim, reportStatus, stopMic]);
+  }, [lang, onInterim, onTranscript, reportStatus, startMediaRecorderFallback, stopMic]);
 
-  // ── MediaRecorder fallback path ─────────────────────────────────────
-  const startMediaRecorderFallback = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      setUsingFallback(true);
-      setListening(true);
-      reportStatus('Listening (audio)… tap mic to stop');
-
-      const mr = new MediaRecorder(stream);
-      mediaRecorderRef.current = mr;
-
-      const chunks: BlobPart[] = [];
-      mr.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.push(e.data);
-      };
-
-      mr.onstop = () => {
-        stopAllTracks();
-        setListening(false);
-        reportStatus('');
-        if (accumulatedRef.current.trim()) {
-          onTranscript(accumulatedRef.current.trim());
-        } else {
-          reportStatus(
-            'Audio recorded but speech-to-text requires Chrome/Edge or HTTPS.',
-          );
-        }
-      };
-
-      mr.onerror = () => {
-        stopMic();
-        reportStatus('Audio recording error — tap mic to retry.');
-      };
-
-      mr.start(250);
-    } catch (err: any) {
-      setListening(false);
-      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
-        reportStatus(
-          'Microphone access denied — check your browser/HTTPS permission settings.',
-        );
-      } else if (err?.name === 'NotFoundError') {
-        reportStatus(
-          'No microphone found — plug in a mic and check OS permissions.',
-        );
-      } else {
-        reportStatus('Could not start microphone — tap mic to retry.');
-      }
-    }
-  }, [onTranscript, reportStatus, stopMic, stopAllTracks]);
-
-  // ── Toggle: manual stop only — no auto-restart loop ────────────────
-  const toggleMic = useCallback(() => {
+  const handleToggle = useCallback(() => {
     if (listening) {
-      stopMic();
+      stopMic(true);
       return;
     }
-
     manualStopRef.current = false;
     accumulatedRef.current = '';
-
     if (!startSpeechRecognition()) {
-      startMediaRecorderFallback();
+      void startMediaRecorderFallback();
     }
-  }, [listening, stopMic, startSpeechRecognition, startMediaRecorderFallback]);
+  }, [listening, startMediaRecorderFallback, startSpeechRecognition, stopMic]);
 
   return (
     <button
       type="button"
-      onClick={toggleMic}
-      title={listening ? 'Stop recording' : 'Speak'}
-      aria-label={listening ? 'Stop recording' : 'Speak'}
+      onClick={handleToggle}
       aria-pressed={listening}
-      data-fallback={usingFallback ? 'true' : undefined}
-      className={`inline-flex items-center justify-center rounded-xl px-3 py-2.5 border transition shrink-0 ${
+      title={listening ? 'Stop microphone' : 'Start microphone'}
+      className={`inline-flex items-center justify-center rounded-full p-2 transition ${
         listening
-          ? 'bg-rose-600 border-rose-500 text-white animate-pulse'
-          : 'bg-zinc-900 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15'
+          ? 'bg-red-600 text-white'
+          : usingFallback
+            ? 'bg-amber-600 text-white'
+            : 'bg-zinc-800 text-zinc-100 hover:bg-zinc-700'
       } ${className}`}
     >
-      {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+      {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
     </button>
   );
 }
