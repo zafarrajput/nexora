@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React, { useState } from "react";
+import VoiceSearchBar from "@/components/VoiceSearchBar";
 
 interface IntelPayload {
   analysis: {
@@ -61,6 +62,7 @@ export default function ContentHQPage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 p-4 md:p-8 space-y-6">
       <div className="max-w-6xl mx-auto space-y-6">
+        <VoiceSearchBar />
         <div className="border-b border-zinc-800 pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-white">NEXORA Auto Channel & Competitor Studio</h1>
