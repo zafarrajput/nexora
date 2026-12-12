@@ -127,23 +127,13 @@ async function getVertexAccessToken(saJson: string): Promise<{ token: string; pr
   }
 }
 
-function resolveReplyLanguageHint(message: string): string {
-  const text = (message || '').trim();
-  if (!text) return 'English';
-  if (/[\u0400-\u04FF]/.test(text)) return 'Russian';
-  if (/[\u3040-\u30FF]/.test(text)) return 'Japanese';
-  if (/[\u4E00-\u9FFF]/.test(text)) return 'Chinese';
-  if (/[\u0900-\u097F]/.test(text)) return 'Hindi';
-  if (/[\u0600-\u06FF]/.test(text)) {
-    return /[\u0679\u067E\u0686\u0688\u0691\u0698\u06A9\u06AF\u06BA\u06C1\u06CC]/.test(text) ? 'Urdu' : 'Arabic';
-  }
-  const lower = text.toLowerCase();
-  const romanUrduHits = (lower.match(/\b(aap|kya|kaise|hain|nahi|nahin|acha|achha|theek|thik|kyun|kyu|mera|tum|woh|yeh|karo|sakta|chahiye|baat|kaam|shukriya|batao)\b/g) || []).length;
-  if (romanUrduHits >= 2) return 'Roman Urdu';
-  return 'English';
-}
+const SYSTEM_PROMPT =
+  "You are NEXORA AI. Strictly match the exact language and script of the user's latest message on EVERY turn. " +
+  "If the user switches from Urdu to English, Arabic, Hindi, Turkish, Russian, Japanese, Chinese, Ukrainian, Hebrew, or Roman Urdu, switch IMMEDIATELY and ignore earlier messages' languages. " +
+  "Arabic script without Urdu-specific letters (پ، ٹ، چ، ڈ، ڑ، ژ، گ، ں، بھ، پھ، تھ، ٹھ، جھ، چھ، دھ، ڈھ، کھ، گھ) MUST be answered in Arabic, NOT Urdu. " +
+  "Devanagari MUST be answered in Hindi. Cyrillic MUST be answered in Russian. Latin English MUST be answered in English. " +
+  "Never force Content HQ routing or fixed greeting templates.";
 
-const SYSTEM_PROMPT = "You are NEXORA AI. Always detect the language of the user's latest message and reply strictly in that exact same language (English, Urdu, Arabic, Hindi, Turkish, Russian, Japanese, Chinese, etc.). Switch immediately whenever the user switches languages, even if the UI mic preset or previous messages used another language. Never force Urdu/Hindi/English templates. Ignore earlier conversation languages when choosing the reply language, never force Content HQ routing, write natural RTL text for Urdu/Arabic, natural Devanagari for Hindi, and match Roman Urdu spellings when used.";
 
 const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -176,6 +166,26 @@ function isGroqModelUnavailable(status: number, payload: any): boolean {
   return false;
 }
 
+function strictLanguageLock(message: string): string {
+  const t = (message || "").trim();
+  if (!t) return "English";
+  if (/[\u0400-\u04FF]/.test(t)) return "Russian";
+  if (/[\u3040-\u30FF]/.test(t)) return "Japanese";
+  if (/[\u4E00-\u9FFF]/.test(t)) return "Chinese";
+  if (/[\u0900-\u097F]/.test(t)) return "Hindi";
+  if (/[\u0600-\u06FF]/.test(t)) {
+    const hasUrduOnly = /[\u0679\u067E\u0686\u0688\u0691\u0698\u06A9\u06AF\u06BA\u06BE\u06C1\u06CC]/.test(t);
+    const hasArabicMarkers = /\b(ال|في|من|على|إلى|الى|كيف|ما|ماذا|هل|نعم|لا|مرحبا|أهلا|اهلا|حبيبي|يا|شكرا|شكراً)\b/.test(t);
+    if (hasArabicMarkers && !hasUrduOnly) return "Arabic";
+    return hasUrduOnly ? "Urdu" : "Arabic";
+  }
+  const lower = t.toLowerCase();
+  if (/\b(aap|kya|kaise|hain|nahi|nahin|acha|achha|theek|thik|kyun|kyu|mera|tum|woh|yeh|karo|sakta|chahiye|baat|kaam|shukriya|batao)\b/.test(lower)) {
+    return "Roman Urdu";
+  }
+  return "English";
+}
+
 async function askGroq(opts: {
   apiKey: string;
   message: string;
@@ -198,7 +208,7 @@ async function askGroq(opts: {
           model,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
-            ...opts.history, { role: "system", content: "OVERRIDE: Reply strictly in " + resolveReplyLanguageHint(opts.message) + " matching the exact language and script of the latest user message. Ignore earlier messages in other languages." },
+            ...opts.history, { role: "system", content: "LANGUAGE_LOCK=" + strictLanguageLock(opts.message) + ". Reply ONLY in that language and script. Ignore all previous turns." },
             { role: "user", content: opts.message },
           ],
           temperature: 0.5,
@@ -333,6 +343,7 @@ export async function POST(req: Request) {
     );
   }
 }
+
 
 
 
