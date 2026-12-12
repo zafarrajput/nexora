@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     const errors: string[] = [];
 
     const groqKey = process.env.GROQ_API_KEY?.trim();
-    const geminiKey = process.env.GEMINI_API_KEY?.trim();
+    const rawGeminiKey = process.env.GEMINI_API_KEY?.trim(); const geminiKey = rawGeminiKey && rawGeminiKey.length >= 30 ? rawGeminiKey : undefined;
     const openaiKey = process.env.OPENAI_API_KEY?.trim();
     const rawSa = process.env.GOOGLE_SERVICE_ACCOUNT_JSON?.trim();
 
@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
     if (!reply && geminiKey) {
       try {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -171,12 +171,12 @@ export async function POST(req: NextRequest) {
         const sa = JSON.parse(rawSa) as ServiceAccountJson;
         const projectId =
           process.env.GOOGLE_CLOUD_PROJECT ||
-          process.env.VERTEX_PROJECT_ID ||
+          process.env.VERTEX_PROJECT_ID || sa.project_id ||
           sa.project_id ||
           'summer-ranger-517421-n0';
         const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
         const accessToken = await getVertexAccessToken(sa);
-        const endpoint = `https://${location}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/gemini-2.0-flash:generateContent`;
+        const endpoint = `https://${location}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${location}/publishers/google/models/gemini-2.5-flash:generateContent`;
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: {
