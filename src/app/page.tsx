@@ -100,14 +100,7 @@ export default function HomePage() {
 
       <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         
-        {/* PINNED_CHAT_TOP_START */}
-        <section className="nx-fade-up mb-4">
-          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
-            <NexoraChatWorkspace />
-          </div>
-        </section>
-        {/* PINNED_CHAT_TOP_END */}
-<header className="nx-spotlight nx-motion-card nx-fade-up sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b101d]/85 px-5 py-3.5 backdrop-blur-xl">
+        <header className="nx-spotlight nx-motion-card nx-fade-up sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b101d]/85 px-5 py-3.5 backdrop-blur-xl">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-emerald-400 text-sm font-bold text-slate-950 shadow-lg shadow-violet-600/30">
               NX
@@ -141,6 +134,50 @@ export default function HomePage() {
             <InstallAppButton />
           </div>
         </header>
+        {/* 1. Ask NEXORA AI (Top) */}
+        <section className="nx-fade-up mt-6">
+          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
+            <NexoraChatWorkspace />
+          </div>
+        </section>
+
+<section className="nx-fade-up mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="space-y-3 lg:col-span-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/10 px-3 py-1 text-[11px] font-medium text-violet-200">
+              <Sparkles className="h-3.5 w-3.5" />
+              STUDIO COMMAND WORKSPACE
+            </div>
+            <h1 className="bg-gradient-to-r from-white via-white to-violet-200 bg-clip-text text-3xl font-semibold tracking-tight text-transparent sm:text-5xl">
+              Build, edit, and scale channels from one calm cockpit.
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-base">
+              Command center, MCN schedules, bilingual scripts, post-suite workflows, and self-evolving AI — crafted for first-impression clarity.
+            </p>
+          </div>
+
+          <div className="nx-spotlight nx-motion-card grid grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:col-span-4">
+            <div className="rounded-xl bg-white/[0.03] p-3">
+              <div className="text-lg font-semibold text-white">2x/day</div>
+              <div className="text-[11px] text-slate-400">MCN Cadence</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] p-3">
+              <div className="text-lg font-semibold text-emerald-300">RLS ON</div>
+              <div className="text-[11px] text-slate-400">Supabase</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] p-3">
+              <div className="text-lg font-semibold text-violet-300">PWA</div>
+              <div className="text-[11px] text-slate-400">Web &amp; Mobile</div>
+            </div>
+          </div>
+        </section>
+
+<section className="nx-fade-up mt-6 space-y-3">
+          <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/90 p-3">
+            <QuickPromptBar />
+          </div>
+          <ViralGrowthBar />
+        </section>
+
         <section className="nx-fade-up mt-6">
           <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/20 bg-[#090d18]/95 p-3 sm:p-4">
             <NexoraChatWorkspace />
