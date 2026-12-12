@@ -7,8 +7,11 @@ type JobRow = {
   platform: string;
   title: string;
   cloud_media_url: string;
+  client_phone?: string | null;
+  assigned_member_email?: string | null;
   status: string;
   created_at: string;
+  updated_at?: string;
 };
 
 async function getYouTubeAccessToken(): Promise<string | null> {
@@ -27,6 +30,7 @@ async function getYouTubeAccessToken(): Promise<string | null> {
       refresh_token: refreshToken,
       grant_type: 'refresh_token',
     }),
+    cache: 'no-store',
   }).catch(() => null);
 
   if (!res || !res.ok) return null;
@@ -91,8 +95,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Fetch rendered MP4 from cloud storage
-  const mediaRes = await fetch(job.cloud_media_url);
+  const mediaRes = await fetch(job.cloud_media_url, { cache: 'no-store' });
   if (!mediaRes.ok) {
     return NextResponse.json(
       { ok: false, error: `Failed to fetch rendered video (${mediaRes.status})` },
@@ -101,7 +104,6 @@ export async function POST(req: NextRequest) {
   }
   const videoBuffer = await mediaRes.arrayBuffer();
 
-  // Initiate resumable YouTube upload
   const initRes = await fetch(
     'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
     {
