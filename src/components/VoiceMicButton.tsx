@@ -33,7 +33,7 @@ export default function VoiceMicButton({
     reportStatus('');
   };
 
-  const toggleMic = async () => {
+  const toggleMic = () => {
     if (listening) {
       stopMic();
       return;
@@ -42,16 +42,6 @@ export default function VoiceMicButton({
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       reportStatus('Voice input requires Chrome or Edge.');
-      return;
-    }
-
-    try {
-      if (navigator?.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((t) => t.stop());
-      }
-    } catch {
-      reportStatus('Microphone blocked — click tune/lock icon in address bar -> Allow.');
       return;
     }
 
@@ -76,9 +66,13 @@ export default function VoiceMicButton({
         if (interimText && onInterim) onInterim(interimText);
         if (finalText.trim()) onTranscript(finalText.trim());
       };
-      rec.onerror = () => {
+      rec.onerror = (e: any) => {
         setListening(false);
-        reportStatus('Mic stopped; try again.');
+        if (e?.error === 'not-allowed') {
+          reportStatus('Microphone blocked by browser/site policy.');
+        } else {
+          reportStatus('Mic stopped; try again.');
+        }
       };
       rec.onend = () => {
         setListening(false);
