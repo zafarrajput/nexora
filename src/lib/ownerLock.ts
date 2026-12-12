@@ -1,7 +1,7 @@
 export const OWNER_IMMUTABLE_CONFIG = Object.freeze({
   owner: 'Usman',
   protectedDomains: Object.freeze([
-    'nexora-umber-nu-16.vercel.app',
+    'nexora-mani-nu-16.vercel.app',
   ]),
   protectedLegalAndMonetizationPaths: Object.freeze([
     '/ads.txt',

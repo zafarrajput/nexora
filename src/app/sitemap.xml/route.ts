@@ -1,8 +1,10 @@
 ﻿import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
+import { SITE_URL } from '@/lib/site';
+
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nexora.vercel.app';
+  const baseUrl = SITE_URL;
   const staticRoutes = ['', '/pricing', '/guides', '/about', '/contact', '/privacy-policy', '/terms'];
 
   let dynamicSlugs: string[] = [];

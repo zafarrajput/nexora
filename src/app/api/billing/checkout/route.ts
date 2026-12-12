@@ -1,13 +1,15 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
+import { SITE_URL } from '@/lib/site';
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const email = String(body.email || '').trim().toLowerCase();
     const plan = body.plan === 'pro_yearly' ? 'pro_yearly' : 'pro_monthly';
     const amountUsd = plan === 'pro_yearly' ? 149 : 19;
-    const origin = req.headers.get('origin') || 'https://nexora.vercel.app';
+    const origin = req.headers.get('origin') || SITE_URL;
 
     if (!email || !email.includes('@')) {
       return NextResponse.json({ ok: false, error: 'Valid email address is required.' }, { status: 400 });
