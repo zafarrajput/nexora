@@ -1,9 +1,9 @@
 {
-  "name": "nexora-cloud-render-worker",
-  "version": "1.0.0",
+  "name": "nexora-render-worker",
   "private": true,
   "type": "module",
-  "scripts": {
-    "start": "node worker.mjs"
+  "dependencies": {
+    "express": "^4.21.0",
+    "googleapis": "^144.0.0"
   }
 }

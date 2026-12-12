@@ -1,5 +1,8 @@
-FROM node:20-alpine
-RUN apk add --no-cache ffmpeg
+FROM node:20-bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY package.json worker.mjs ./
-CMD ["node", "worker.mjs"]
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+ENV PORT=8080
+CMD ["node", "server.js"]
