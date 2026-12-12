@@ -140,7 +140,7 @@ export default function HomePage() {
         <section className="mt-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold uppercase tracking-wider text-emerald-300">
-              Super Easy Mode ÃƒÆ’Ã‚Â¢-</h2>
+              Super Easy Mode</h2>
             <span className="text-xs text-emerald-200/80">No training needed</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
