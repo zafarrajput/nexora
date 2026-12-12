@@ -38,7 +38,7 @@ function WhatsAppIcon({ className = 'h-4 w-4' }: { className?: string }) {
 
 const features = [
   { title: 'Creator Command Dashboard', description: 'Daily workflow, tasks, channel progress, and workspace overview.', href: '/dashboard', icon: LayoutDashboard, tone: 'text-violet-300 bg-violet-500/10 border-violet-400/25' },
-  { title: 'MCN Command Hub', description: 'CTR, retention, and 2x/day schedules for Dastaan-e-Fatah & V Toon Cartoons.', href: '/mcn', icon: Layers, tone: 'text-amber-300 bg-amber-500/10 border-amber-400/25' },
+  { title: 'MCN Command Hub', description: 'CTR, retention, and 2x/day schedules for every creator channel (new & returning users).', href: '/mcn', icon: Layers, tone: 'text-amber-300 bg-amber-500/10 border-amber-400/25' },
   { title: 'Bilingual Content Studio', description: 'English & Urdu hooks, 19:00 and 20:30 PKT slots, episode planning.', href: '/content-studio', icon: Sparkles, tone: 'text-fuchsia-300 bg-fuchsia-500/10 border-fuchsia-400/25' },
   { title: 'Growth Intelligence', description: 'Retention & CTR diagnostics with measurable growth experiments.', href: '/growth-intelligence', icon: LineChart, tone: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25' },
   { title: 'NEXORA Post-Suite', description: 'Pacing presets, music modes, LUT toggles, and sound-check workflow.', href: '/studio', icon: Film, tone: 'text-rose-300 bg-rose-500/10 border-rose-400/25' },
@@ -48,13 +48,18 @@ const features = [
   { title: 'Owner Admin Panel', description: 'Owner-locked controls, roster management, audit logs, and settings.', href: '/admin', icon: ShieldCheck, tone: 'text-indigo-300 bg-indigo-500/10 border-indigo-400/25' },
   { title: 'Offline Workspace & PWA', description: 'One-click PC & Android install with instant offline fallback.', href: '/offline', icon: Smartphone, tone: 'text-sky-300 bg-sky-500/10 border-sky-400/25' },
   { title: 'WhatsApp Remote Bridge', description: 'Scripts, research, and MCN commands from mobile WhatsApp.', href: '/whatsapp-bridge', isWhatsApp: true, tone: 'nx-wa-badge' },
+  { title: 'PC Folder Studio', description: 'Local folder queue, LUTs, photo presets, and WhatsApp approval packets.', href: '/folder-studio', icon: Layers, tone: 'text-amber-300 bg-amber-500/10 border-amber-400/25' },
+  { title: '3-Folder Video & Clip Studio', description: 'Raw + Reference + Export editing, viral clipping, thumbnails, and UGC ads.', href: '/video-studio', icon: Film, tone: 'text-rose-300 bg-rose-500/10 border-rose-400/25' },
+  { title: 'Content HQ & Hook Bank', description: 'Competitor transcript patterns, 9 AM daily packs, and saved viral hooks.', href: '/content-hq', icon: Sparkles, tone: 'text-violet-300 bg-violet-500/10 border-violet-400/25' },
+  { title: 'Agency, Leads & HTML5 Studio', description: 'Niche lead scraping blueprints, Sellbird 24/7 outreach, and mini-game packs.', href: '/agency-studio', icon: LineChart, tone: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25' },
+  { title: 'Hermes 89-Skill & AI Team', description: '89-skill catalog, model fallback routing, and multi-agent creative roster.', href: '/ai-team', icon: Cpu, tone: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25' },
 ];
 
 const quickStudios = [
   { step: '01', title: 'Script Studio', subtitle: 'English + Urdu hooks', href: '/content-studio', icon: Sparkles, accent: 'from-violet-500/20 to-indigo-500/5 border-violet-400/25', badge: 'text-violet-300 bg-violet-500/15 border-violet-400/30' },
   { step: '02', title: 'Post-Suite Render', subtitle: 'LUTs, pacing & audio', href: '/studio', icon: Film, accent: 'from-rose-500/20 to-pink-500/5 border-rose-400/25', badge: 'text-rose-300 bg-rose-500/15 border-rose-400/30' },
   { step: '03', title: 'WhatsApp Bridge', subtitle: 'Mobile remote control', href: '/whatsapp-bridge', isWhatsApp: true, accent: 'from-emerald-500/20 to-teal-500/5 border-emerald-400/30', badge: 'nx-wa-badge' },
-  { step: '04', title: 'Channels Hub', subtitle: 'Dastaan-e-Fatah & V Toon', href: '/mcn', icon: Layers, accent: 'from-amber-500/20 to-orange-500/5 border-amber-400/25', badge: 'text-amber-300 bg-amber-500/15 border-amber-400/30' },
+  { step: '04', title: 'Channels Hub', subtitle: 'New & Returning Channels', href: '/mcn', icon: Layers, accent: 'from-amber-500/20 to-orange-500/5 border-amber-400/25', badge: 'text-amber-300 bg-amber-500/15 border-amber-400/30' },
 ];
 
 export default function HomePage() {
