@@ -1,65 +1,91 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
-import {
-  Film,
-  Scissors,
-  Image as ImageIcon,
-  FolderOpen,
-  Sparkles,
-  ArrowLeft,
-  CheckCircle2,
-  Sliders,
-  Layers,
-  Wand2,
-} from 'lucide-react';
-
-type Mode = 'auto-edit' | 'viral-clipper' | 'thumbnail-lab' | 'explainer-ad';
+import { Film, ArrowLeft, Download, Camera } from 'lucide-react';
 
 export default function VideoStudioPage() {
-  const [mode, setMode] = useState<Mode>('auto-edit');
-  const [rawFolder, setRawFolder] = useState('D:\\nexora\\raw-footage');
-  const [refFolder, setRefFolder] = useState('D:\\nexora\\reference-style');
-  const [exportFolder, setExportFolder] = useState('D:\\nexora\\export-ready');
-  const [pacing, setPacing] = useState('High-Retention Fast Cuts (1.8s avg)');
-  const [lut, setLut] = useState('Cinematic Teal & Warm Skin');
-  const [aspect, setAspect] = useState('9:16 Vertical (Reels / Shorts)');
-  const [topic, setTopic] = useState('');
-  const [planOutput, setPlanOutput] = useState<string[]>([]);
+  const [headline, setHeadline] = useState('3-SECOND HOOK THAT DOUBLED RETENTION');
+  const [subtext, setSubtext] = useState('NEXORA 3-Folder Studio');
+  const [videoUrl, setVideoUrl] = useState('');
+  const [photoUrl, setPhotoUrl] = useState('');
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  const generatePipeline = () => {
-    const label = topic.trim() || 'Untitled Creator Project';
-    if (mode === 'auto-edit') {
-      setPlanOutput([
-        `[01] Ingressed raw video & voice track from ${rawFolder}`,
-        `[02] Matched pacing, zoom-punch cadence & transitions against ${refFolder}`,
-        `[03] Applied ${pacing} + ${lut} color grade (${aspect})`,
-        `[04] Auto-removed dead air, added bold retention captions & SFX risers`,
-        `[05] Queued master render for "${label}" -> ${exportFolder}`,
-      ]);
-    } else if (mode === 'viral-clipper') {
-      setPlanOutput([
-        `[Clip 01 · 00:42–01:28] High-curiosity hook peak — Viral Score 91/100`,
-        `[Clip 02 · 04:15–05:03] Contrarian insight + payoff — Viral Score 88/100`,
-        `[Clip 03 · 08:10–08:55] Actionable step-by-step segment — Viral Score 85/100`,
-        `[Format] Auto-reframed to ${aspect} with dynamic word-by-word captions -> ${exportFolder}`,
-      ]);
-    } else if (mode === 'thumbnail-lab') {
-      setPlanOutput([
-        `[01] Loaded creator face angles from ${rawFolder} & winning layouts from ${refFolder}`,
-        `[02] Generated 3 high-contrast 3-word curiosity hooks for "${label}"`,
-        `[03] Applied rim lighting, depth blur & mobile-feed legibility check`,
-        `[04] Exported 1280x720 PNG variants -> ${exportFolder}`,
-      ]);
+  const renderThumbnailPng = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    canvas.width = 1280;
+    canvas.height = 720;
+
+    const grad = ctx.createLinearGradient(0, 0, 1280, 720);
+    grad.addColorStop(0, '#090d18');
+    grad.addColorStop(0.55, '#1e1b4b');
+    grad.addColorStop(1, '#064e3b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1280, 720);
+
+    const drawOverlay = () => {
+      ctx.fillStyle = 'rgba(5, 7, 13, 0.55)';
+      ctx.fillRect(48, 48, 1184, 624);
+
+      ctx.fillStyle = '#34d399';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(subtext.toUpperCase(), 96, 140);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 68px sans-serif';
+      const words = headline.split(' ');
+      let line = '';
+      let y = 260;
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > 1060) {
+          ctx.fillText(line, 96, y);
+          line = w;
+          y += 88;
+        } else {
+          line = test;
+        }
+      }
+      if (line) ctx.fillText(line, 96, y);
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nexora-thumbnail-1280x720.png';
+      a.click();
+    };
+
+    if (photoUrl) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, 1280, 720);
+        drawOverlay();
+      };
+      img.src = photoUrl;
     } else {
-      setPlanOutput([
-        `[01] Hook (0–3s): Pattern-interrupt question tailored for "${label}"`,
-        `[02] Visuals: Faceless motion cards + B-roll overlays (${aspect})`,
-        `[03] Voice & Music: Clean narration track + ${lut} visual polish`,
-        `[04] CTA & Export: Ready for Reels, Shorts & Meta UGC Ads -> ${exportFolder}`,
-      ]);
+      drawOverlay();
     }
+  };
+
+  const captureVideoFrame = () => {
+    const v = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!v || !canvas) return;
+    canvas.width = v.videoWidth || 1280;
+    canvas.height = v.videoHeight || 720;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `nexora-frame-${Math.round(v.currentTime || 0)}s.png`;
+    a.click();
   };
 
   return (
@@ -68,165 +94,43 @@ export default function VideoStudioPage() {
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#090d18]/90 p-5">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1 text-xs text-rose-200">
-              <Film className="h-3.5 w-3.5" />
-              NEXORA High-Level Video &amp; Thumbnail Studio
+              <Film className="h-3.5 w-3.5" /> Real PNG Thumbnail &amp; Frame Studio
             </div>
-            <h1 className="mt-2 text-2xl font-semibold text-white">
-              3-Folder AI Video Editor, Viral Clipper &amp; Thumbnail Lab
-            </h1>
-            <p className="mt-1 text-sm text-slate-400">
-              Raw + Reference + Export pipeline for high-retention edits, long-to-short clipping, thumbnails, and UGC explainers.
-            </p>
+            <h1 className="mt-2 text-2xl font-semibold text-white">NEXORA Video Clipper &amp; Thumbnail Renderer</h1>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/studio" className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-white/10">
-              Classic Post-Suite
-            </Link>
-            <Link href="/" className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/10">
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Home
-            </Link>
-          </div>
+          <Link href="/" className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-white hover:bg-white/10">
+            <ArrowLeft className="h-3.5 w-3.5" /> Home
+          </Link>
         </div>
 
-        {/* Mode Switcher */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { id: 'auto-edit' as const, title: 'AI Auto Video Editor', desc: 'Raw + Reference -> Export master edit', icon: Film },
-            { id: 'viral-clipper' as const, title: 'Viral Long-to-Short Clipper', desc: 'Extract high-retention Reels & Shorts', icon: Scissors },
-            { id: 'thumbnail-lab' as const, title: '3-Folder Thumbnail Lab', desc: 'Face + Reference -> CTR thumbnails', icon: ImageIcon },
-            { id: 'explainer-ad' as const, title: 'Faceless Explainer & UGC', desc: 'Script, motion cues & Meta ad cuts', icon: Sparkles },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setMode(item.id)}
-                className={`rounded-2xl border p-4 text-left transition ${
-                  active
-                    ? 'border-violet-400/50 bg-violet-500/15'
-                    : 'border-white/10 bg-[#0b101d]/85 hover:border-white/25'
-                }`}
-              >
-                <Icon className="h-4 w-4 text-violet-300" />
-                <div className="mt-2.5 text-sm font-semibold text-white">{item.title}</div>
-                <p className="mt-1 text-xs text-slate-400">{item.desc}</p>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 3-Folder Mapping */}
-        <div className="grid gap-4 rounded-2xl border border-white/10 bg-[#090d18]/90 p-5 md:grid-cols-3">
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-              <FolderOpen className="h-3.5 w-3.5 text-amber-300" />
-              01 · Raw Footage / Face Folder
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-4 rounded-2xl border border-white/10 bg-[#090d18]/90 p-5">
+            <input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Thumbnail headline" className="w-full rounded-xl border border-white/10 bg-[#060912] px-3.5 py-2 text-sm text-white" />
+            <input value={subtext} onChange={(e) => setSubtext(e.target.value)} placeholder="Subtext / badge" className="w-full rounded-xl border border-white/10 bg-[#060912] px-3.5 py-2 text-sm text-white" />
+            <label className="block text-xs text-slate-300">
+              Face / Background Photo (optional)
+              <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhotoUrl(URL.createObjectURL(f)); }} className="mt-1 block w-full text-xs text-slate-400" />
             </label>
-            <input
-              value={rawFolder}
-              onChange={(e) => setRawFolder(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#060912] px-3 py-2 text-xs text-white focus:border-violet-400/50 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-              <Layers className="h-3.5 w-3.5 text-cyan-300" />
-              02 · Reference Style Folder
-            </label>
-            <input
-              value={refFolder}
-              onChange={(e) => setRefFolder(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#060912] px-3 py-2 text-xs text-white focus:border-violet-400/50 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
-              03 · Export Output Folder
-            </label>
-            <input
-              value={exportFolder}
-              onChange={(e) => setExportFolder(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#060912] px-3 py-2 text-xs text-white focus:border-violet-400/50 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Controls & Prompt */}
-        <div className="space-y-4 rounded-2xl border border-white/10 bg-[#090d18]/90 p-5">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
-              <label className="flex items-center gap-1.5 text-xs text-slate-400">
-                <Sliders className="h-3.5 w-3.5" /> Pacing &amp; Cut Cadence
-              </label>
-              <select
-                value={pacing}
-                onChange={(e) => setPacing(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#060912] px-3 py-2 text-xs text-white"
-              >
-                <option>High-Retention Fast Cuts (1.8s avg)</option>
-                <option>Documentary Storytelling Pacing</option>
-                <option>Podcast / Talking-Head Punch-Ins</option>
-                <option>Direct-Response Meta UGC Ad</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-slate-400">Color Grade / LUT Preset</label>
-              <select
-                value={lut}
-                onChange={(e) => setLut(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#060912] px-3 py-2 text-xs text-white"
-              >
-                <option>Cinematic Teal &amp; Warm Skin</option>
-                <option>High-Contrast Viral Creator</option>
-                <option>Clean Natural Studio Rec.709</option>
-                <option>Moody Historical / Dramatic</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-xs text-slate-400">Target Aspect Ratio</label>
-              <select
-                value={aspect}
-                onChange={(e) => setAspect(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#060912] px-3 py-2 text-xs text-white"
-              >
-                <option>9:16 Vertical (Reels / Shorts)</option>
-                <option>16:9 YouTube Widescreen (4K)</option>
-                <option>1:1 / 4:5 Meta Feed Ad</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="Describe video topic, reference creator style, or thumbnail text..."
-              className="flex-1 rounded-xl border border-white/10 bg-[#060912] px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-violet-400/50 focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={generatePipeline}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-indigo-500 px-5 py-2.5 text-xs font-semibold text-white hover:brightness-110"
-            >
-              <Wand2 className="h-4 w-4" />
-              Run Studio Pipeline
+            <button type="button" onClick={renderThumbnailPng} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-emerald-500 px-5 py-2.5 text-xs font-semibold text-slate-950">
+              <Download className="h-4 w-4" /> Render &amp; Download 1280×720 PNG
             </button>
           </div>
 
-          {planOutput.length > 0 && (
-            <div className="space-y-2 rounded-xl border border-emerald-400/25 bg-emerald-500/5 p-4">
-              {planOutput.map((line) => (
-                <div key={line} className="font-mono text-xs text-emerald-200">
-                  {line}
-                </div>
-              ))}
-            </div>
-          )}
+          <div className="space-y-4 rounded-2xl border border-white/10 bg-[#090d18]/90 p-5">
+            <label className="block text-xs text-slate-300">
+              Load Video for Frame / Clip Inspection
+              <input type="file" accept="video/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setVideoUrl(URL.createObjectURL(f)); }} className="mt-1 block w-full text-xs text-slate-400" />
+            </label>
+            {videoUrl && <video ref={videoRef} src={videoUrl} controls className="w-full rounded-xl border border-white/10" />}
+            {videoUrl && (
+              <button type="button" onClick={captureVideoFrame} className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs text-white hover:bg-white/20">
+                <Camera className="h-4 w-4" /> Capture Current Frame PNG
+              </button>
+            )}
+          </div>
         </div>
+
+        <canvas ref={canvasRef} className="hidden" />
       </div>
     </main>
   );
