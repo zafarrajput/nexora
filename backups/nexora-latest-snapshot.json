@@ -1,0 +1,24 @@
+{
+    "platform":  "NEXORA",
+    "repo":  "zafarrajput/nexora",
+    "branch":  "main",
+    "headCommit":  "f854c1dd5a8132c1cacc2164f2f19ac1af612902",
+    "savedAtPkt":  "2026-12-12 07:41:07 +05:00",
+    "protectedModules":  [
+                             "/folder-studio",
+                             "/video-studio",
+                             "/content-hq",
+                             "/agency-studio",
+                             "/ai-team",
+                             "/sentinel",
+                             "/api/leads/discover",
+                             "/api/content/analyze",
+                             "/api/skills/manage",
+                             "/api/security/scan",
+                             "/api/monitor/check",
+                             "/api/cron/watch",
+                             "/api/sentinel/evolve"
+                         ],
+    "ownerLock":  "IMMUTABLE",
+    "whatsappReporting":  "24h_digest + instant_alert"
+}
