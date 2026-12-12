@@ -61,12 +61,22 @@ export default function HomePage() {
   const [showEngines, setShowEngines] = useState(true);
 
   useEffect(() => {
+    const onScroll = () => {
+      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      const ratio = Math.min(Math.max(window.scrollY / max, 0), 1);
+      document.documentElement.style.setProperty('--nx-scroll', ratio.toFixed(3));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
     const onMove = (e: PointerEvent) => {
       const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
         '.nx-spotlight, [role="dialog"], .fixed.inset-0 > div'
       );
       if (!target) return;
-      target.classList.add('nx-spotlight', 'nx-motion-card');
+      target.classList.add('nx-spotlight', 'nx-motion-card', 'nx-press');
       const rect = target.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
