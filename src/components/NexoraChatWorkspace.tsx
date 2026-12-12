@@ -1,37 +1,84 @@
 ﻿'use client';
-import VoiceSearchBar from "@/components/VoiceSearchBar";
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Sparkles, Bot, User, Loader2, Trash2 } from 'lucide-react';
-import AdSenseUnit from '@/components/AdSenseUnit';
+import { useRouter } from 'next/navigation';
+import { Send, Sparkles, Bot, User, Loader2, Trash2, Mic, MicOff, ArrowUpRight } from 'lucide-react';
+import { findNexoraTool, ToolMatch } from '@/lib/tool-router';
 
-interface ChatMessage {
+interface Message {
   role: 'user' | 'assistant';
   content: string;
+  toolMatch?: ToolMatch;
 }
 
 export default function NexoraChatWorkspace() {
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const router = useRouter();
+  const [messages, setMessages] = useState<Message[]>([
     {
       role: 'assistant',
-      content: 'Hi! What would you like to work on or solve today?',
+      content: 'Hi! Speak or type your problem, or tell me what you want to create (e.g. "editing karni hai", "video render", "meta lock").',
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [micLang, setMicLang] = useState<'ur-PK' | 'en-US'>('ur-PK');
+  const [micHint, setMicHint] = useState('');
+  const recRef = useRef<any>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
+  }, [messages]);
 
-  async function sendMessage(e: React.FormEvent) {
-    e.preventDefault();
-    const text = input.trim();
+  const toggleMic = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      setMicHint('Voice input requires Chrome or Edge.');
+      return;
+    }
+    if (listening && recRef.current) {
+      recRef.current.stop();
+      setListening(false);
+      return;
+    }
+    try {
+      const rec = new SR();
+      rec.lang = micLang;
+      rec.interimResults = true;
+      rec.onstart = () => {
+        setListening(true);
+        setMicHint(micLang === 'ur-PK' ? 'بولیں... سن رہا ہوں' : 'Listening...');
+      };
+      rec.onresult = (e: any) => {
+        let text = '';
+        for (let i = 0; i < e.results.length; i++) {
+          text += e.results[i][0].transcript;
+        }
+        setInput(text);
+      };
+      rec.onerror = (e: any) => {
+        setListening(false);
+        setMicHint(e?.error === 'not-allowed' ? 'Allow microphone access in browser.' : 'Mic stopped; try again.');
+      };
+      rec.onend = () => {
+        setListening(false);
+        setMicHint('');
+      };
+      recRef.current = rec;
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
+
+  const handleSend = async (overrideText?: string) => {
+    const text = (overrideText ?? input).trim();
     if (!text || loading) return;
 
-    const updated: ChatMessage[] = [...messages, { role: 'user', content: text }];
-    setMessages(updated);
+    const matchedTool = findNexoraTool(text);
+    const nextMessages: Message[] = [...messages, { role: 'user', content: text }];
+    setMessages(nextMessages);
     setInput('');
     setLoading(true);
 
@@ -39,96 +86,152 @@ export default function NexoraChatWorkspace() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history: updated }),
+        body: JSON.stringify({
+          message: text,
+          messages: nextMessages.map((m) => ({ role: m.role, content: m.content })),
+        }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      const reply =
+        data?.reply ||
+        data?.message ||
+        data?.response ||
+        `Recommended NEXORA Tool: ${matchedTool.name} (${matchedTool.route}) — ${matchedTool.reason} | Quick Fix: ${matchedTool.quickFix}`;
+
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: data.reply || data.error || 'Please try again.' },
+        { role: 'assistant', content: String(reply), toolMatch: matchedTool },
       ]);
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Connection issue Ã¢â‚¬â€ please send your message again.' },
+        {
+          role: 'assistant',
+          content: `Use ${matchedTool.name} (${matchedTool.route}): ${matchedTool.reason} — Fix: ${matchedTool.quickFix}`,
+          toolMatch: matchedTool,
+        },
       ]);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   return (
-    <section className="mx-auto my-6 max-w-6xl rounded-2xl border border-zinc-800 bg-[#101014] shadow-2xl">
-      <div className="flex items-center justify-between border-b border-zinc-800/90 px-5 py-3.5">
+    <div className="rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex flex-col">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-2 bg-zinc-900/60">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
-            <Sparkles className="h-4 w-4" />
-          </span>
+          <div className="h-8 w-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <Sparkles className="w-4 h-4" />
+          </div>
           <div>
-            <h2 className="text-sm font-bold text-white">Ask NEXORA AI - Live Problem Solver</h2>
-            <p className="text-[11px] text-zinc-400">Replies in ALL Languages (Urdu, Roman Urdu, English, Arabic, Hindi & more) - Learns & evolves automatically</p>
-      <div className="px-4 pt-3"><VoiceSearchBar /></div>
+            <div className="text-sm font-bold text-white">Ask NEXORA AI - Live Problem Solver</div>
+            <div className="text-[11px] text-zinc-400">
+              Voice + Text in Urdu & English • Auto-routes to the exact NEXORA tool
+            </div>
           </div>
         </div>
-        {messages.length > 1 && (
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setMessages(messages.slice(0, 1))}
-            className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 px-2.5 py-1 text-[11px] text-zinc-400 hover:bg-zinc-800 hover:text-white"
+            onClick={() => setMicLang((l) => (l === 'ur-PK' ? 'en-US' : 'ur-PK'))}
+            className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-amber-300 hover:border-amber-500"
           >
-            <Trash2 className="h-3 w-3" /> Clear
+            Mic: {micLang === 'ur-PK' ? 'UR' : 'EN'}
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => setMessages([messages[0]])}
+            title="Clear chat"
+            className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      <div className="max-h-[420px] space-y-4 overflow-y-auto p-5">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex items-start gap-3 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
+      {/* Messages */}
+      <div className="p-4 space-y-3 max-h-[380px] overflow-y-auto">
+        {messages.map((m, idx) => (
+          <div key={idx} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+            {m.role === 'assistant' && (
+              <div className="h-7 w-7 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
+                <Bot className="w-4 h-4" />
+              </div>
+            )}
             <div
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                m.role === 'user' ? 'bg-blue-500/20 text-blue-300' : 'bg-emerald-500/20 text-emerald-300'
-              }`}
-            >
-              {m.role === 'user' ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
-            </div>
-            <div
-              className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-xs leading-relaxed sm:text-sm ${
+              className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm space-y-2 ${
                 m.role === 'user'
-                  ? 'bg-blue-600 text-white'
-                  : 'border border-zinc-800 bg-zinc-900/90 text-zinc-200'
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-zinc-900 border border-zinc-800 text-zinc-100'
               }`}
             >
-              {m.content}
+              <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
+              {m.toolMatch && (
+                <div className="pt-1.5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] text-amber-300">
+                    Tool: {m.toolMatch.name} ({m.toolMatch.route})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => router.push(m.toolMatch!.route)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs"
+                  >
+                    Open {m.toolMatch.name} <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
+            {m.role === 'user' && (
+              <div className="h-7 w-7 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
+                <User className="w-4 h-4" />
+              </div>
+            )}
           </div>
         ))}
         {loading && (
           <div className="flex items-center gap-2 text-xs text-zinc-400">
-            <Loader2 className="h-4 w-4 animate-spin text-emerald-400" /> NEXORA AI is thinking...
+            <Loader2 className="w-4 h-4 animate-spin text-emerald-400" /> Solving...
           </div>
         )}
         <div ref={endRef} />
       </div>
 
-      <div className="px-5">
-        <AdSenseUnit slotId="9988776655" />
+      {/* Inline Input + Mic + Send Bar */}
+      <div className="p-3 border-t border-zinc-800 bg-zinc-900/40 space-y-1.5">
+        {micHint && <div className="text-xs text-amber-300 px-1">{micHint}</div>}
+        <div className="flex items-center gap-2">
+          <div className="flex-1 flex items-center rounded-xl bg-zinc-950 border border-zinc-700 focus-within:border-emerald-500 px-3">
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              placeholder="Apni baat, pareshani, ya sawal yahan likhein ya mic dabayein..."
+              className="flex-1 bg-transparent py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={toggleMic}
+              title={listening ? 'Stop Mic' : 'Speak'}
+              className={`p-2 rounded-lg transition ${
+                listening
+                  ? 'bg-rose-600 text-white animate-pulse'
+                  : 'text-zinc-400 hover:text-amber-400 hover:bg-zinc-900'
+              }`}
+            >
+              {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleSend()}
+            disabled={loading || !input.trim()}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold px-4 py-2.5 text-sm"
+          >
+            <Send className="w-4 h-4" /> Send
+          </button>
+        </div>
       </div>
-
-      <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-zinc-800/90 p-4">
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Apni baat, pareshani, ya sawal yahan likhein..."
-          className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-50"
-        >
-          <Send className="h-4 w-4" /> Send
-        </button>
-      </form>
-    </section>
+    </div>
   );
 }
