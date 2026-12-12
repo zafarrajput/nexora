@@ -211,7 +211,7 @@ export default function NexoraChatWorkspace() {
               className="flex-1 bg-transparent py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
-          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onTranscript={(t) => { setInput(t); handleSend(t); }} />
+          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onStatus={(msg) => setMicHint(msg)} onTranscript={(t) => { setInput(t); handleSend(t); }} />
           <button
             type="button"
             onClick={() => handleSend()}

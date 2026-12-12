@@ -6,6 +6,7 @@ import { Mic, MicOff } from 'lucide-react';
 interface VoiceMicButtonProps {
   onTranscript: (text: string) => void;
   onInterim?: (text: string) => void;
+  onStatus?: (msg: string) => void;
   lang?: 'ur-PK' | 'en-US';
   className?: string;
 }
@@ -13,17 +14,23 @@ interface VoiceMicButtonProps {
 export default function VoiceMicButton({
   onTranscript,
   onInterim,
+  onStatus,
   lang = 'ur-PK',
   className = '',
 }: VoiceMicButtonProps) {
   const [listening, setListening] = useState(false);
   const recRef = useRef<any>(null);
 
+  const reportStatus = (msg: string) => {
+    onStatus?.(msg);
+  };
+
   const stopMic = () => {
     try {
       recRef.current?.stop();
     } catch {}
     setListening(false);
+    reportStatus('');
   };
 
   const toggleMic = async () => {
@@ -34,7 +41,7 @@ export default function VoiceMicButton({
 
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
-      alert('Voice input is not supported in this browser. Please use Chrome or Edge.');
+      reportStatus('Voice input requires Chrome or Edge.');
       return;
     }
 
@@ -44,7 +51,7 @@ export default function VoiceMicButton({
         stream.getTracks().forEach((t) => t.stop());
       }
     } catch {
-      setMicHint('Microphone blocked — click tune/lock icon in address bar -> Allow.');
+      reportStatus('Microphone blocked — click tune/lock icon in address bar -> Allow.');
       return;
     }
 
@@ -54,7 +61,10 @@ export default function VoiceMicButton({
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
-      rec.onstart = () => setListening(true);
+      rec.onstart = () => {
+        setListening(true);
+        reportStatus(lang === 'ur-PK' ? 'بولیں... سن رہا ہوں' : 'Listening...');
+      };
       rec.onresult = (event: any) => {
         let finalText = '';
         let interimText = '';
@@ -66,13 +76,20 @@ export default function VoiceMicButton({
         if (interimText && onInterim) onInterim(interimText);
         if (finalText.trim()) onTranscript(finalText.trim());
       };
-      rec.onerror = () => setListening(false);
-      rec.onend = () => setListening(false);
+      rec.onerror = () => {
+        setListening(false);
+        reportStatus('Mic stopped; try again.');
+      };
+      rec.onend = () => {
+        setListening(false);
+        reportStatus('');
+      };
 
       recRef.current = rec;
       rec.start();
     } catch {
       setListening(false);
+      reportStatus('Could not start mic.');
     }
   };
 
