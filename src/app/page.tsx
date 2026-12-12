@@ -99,7 +99,15 @@ export default function HomePage() {
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <header className="nx-spotlight nx-motion-card nx-fade-up sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b101d]/85 px-5 py-3.5 backdrop-blur-xl">
+        
+        {/* PINNED_CHAT_TOP_START */}
+        <section className="nx-fade-up mb-4">
+          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
+            <NexoraChatWorkspace />
+          </div>
+        </section>
+        {/* PINNED_CHAT_TOP_END */}
+<header className="nx-spotlight nx-motion-card nx-fade-up sticky top-3 z-30 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0b101d]/85 px-5 py-3.5 backdrop-blur-xl">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 via-indigo-500 to-emerald-400 text-sm font-bold text-slate-950 shadow-lg shadow-violet-600/30">
               NX
