@@ -20,25 +20,26 @@ export default function VoiceMicButton({
 }: VoiceMicButtonProps) {
   const [listening, setListening] = useState(false);
   const recRef = useRef<any>(null);
+  const manualStopRef = useRef(false);
+  const accumulatedRef = useRef('');
 
   const reportStatus = (msg: string) => {
     onStatus?.(msg);
   };
 
   const stopMic = () => {
+    manualStopRef.current = true;
     try {
       recRef.current?.stop();
     } catch {}
     setListening(false);
     reportStatus('');
+    if (accumulatedRef.current.trim()) {
+      onTranscript(accumulatedRef.current.trim());
+    }
   };
 
-  const toggleMic = () => {
-    if (listening) {
-      stopMic();
-      return;
-    }
-
+  const startRecognition = () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) {
       reportStatus('Voice input requires Chrome or Edge.');
@@ -48,33 +49,50 @@ export default function VoiceMicButton({
     try {
       const rec = new SR();
       rec.lang = lang;
+      rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
 
       rec.onstart = () => {
         setListening(true);
-        reportStatus(lang === 'ur-PK' ? 'بولیں... سن رہا ہوں' : 'Listening...');
+        reportStatus(lang === 'ur-PK' ? 'بول رہا ہے... ختم کرنے کے لیے مائیک دوبارہ دبائیں' : 'Listening... tap mic again to stop');
       };
+
       rec.onresult = (event: any) => {
-        let finalText = '';
-        let interimText = '';
+        let finalChunk = '';
+        let interimChunk = '';
         for (let i = event.resultIndex; i < event.results.length; i++) {
-          const chunk = event.results[i][0]?.transcript || '';
-          if (event.results[i].isFinal) finalText += chunk;
-          else interimText += chunk;
+          const piece = event.results[i][0]?.transcript || '';
+          if (event.results[i].isFinal) finalChunk += piece + ' ';
+          else interimChunk += piece;
         }
-        if (interimText && onInterim) onInterim(interimText);
-        if (finalText.trim()) onTranscript(finalText.trim());
+        if (finalChunk.trim()) {
+          accumulatedRef.current = (accumulatedRef.current + ' ' + finalChunk).replace(/\s+/g, ' ').trim();
+          onTranscript(accumulatedRef.current);
+        }
+        const livePreview = (accumulatedRef.current + ' ' + interimChunk).replace(/\s+/g, ' ').trim();
+        if (livePreview && onInterim) onInterim(livePreview);
       };
+
       rec.onerror = (e: any) => {
-        setListening(false);
         if (e?.error === 'not-allowed') {
-          reportStatus('Microphone blocked by browser/site policy.');
-        } else {
-          reportStatus('Mic error: ' + (e?.error || 'stopped') + ' — try again.');
+          manualStopRef.current = true;
+          setListening(false);
+          reportStatus('Microphone blocked (not-allowed) — check site/Chrome mic permission.');
+        } else if (e?.error === 'no-speech' && !manualStopRef.current) {
+          return;
+        } else if (!manualStopRef.current) {
+          reportStatus('Mic error: ' + (e?.error || 'stopped') + ' — tap mic to retry.');
         }
       };
+
       rec.onend = () => {
+        if (!manualStopRef.current) {
+          try {
+            rec.start();
+            return;
+          } catch {}
+        }
         setListening(false);
         reportStatus('');
       };
@@ -85,6 +103,16 @@ export default function VoiceMicButton({
       setListening(false);
       reportStatus('Could not start mic.');
     }
+  };
+
+  const toggleMic = () => {
+    if (listening) {
+      stopMic();
+      return;
+    }
+    manualStopRef.current = false;
+    accumulatedRef.current = '';
+    startRecognition();
   };
 
   return (

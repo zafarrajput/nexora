@@ -136,7 +136,7 @@ export default function NexoraChatWorkspace() {
           <button
             type="button"
             onClick={() => setMicLang((l) => (l === 'ur-PK' ? 'en-US' : 'ur-PK'))}
-            className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-amber-300 hover:border-amber-500"
+            className="text-[11px] px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-700 text-emerald-300 hover:border-amber-500"
           >
             Mic: {micLang === 'ur-PK' ? 'UR' : 'EN'}
           </button>
@@ -168,20 +168,7 @@ export default function NexoraChatWorkspace() {
               }`}
             >
               <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
-              {m.toolMatch && (
-                <div className="pt-1.5 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] text-amber-300">
-                    Tool: {m.toolMatch.name} ({m.toolMatch.route})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => router.push(m.toolMatch!.route)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs"
-                  >
-                    Open {m.toolMatch.name} <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
+              
             </div>
             {m.role === 'user' && (
               <div className="h-7 w-7 rounded-lg bg-zinc-800 flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
@@ -200,7 +187,7 @@ export default function NexoraChatWorkspace() {
 
       {/* Inline Input + Mic + Send Bar */}
       <div className="p-3 border-t border-zinc-800 bg-zinc-900/40 space-y-1.5">
-        {micHint && <div className="text-xs text-amber-300 px-1">{micHint}</div>}
+        {micHint && <div className="text-xs text-emerald-300 px-1">{micHint}</div>}
         <div className="flex items-center gap-2">
           <div className="flex-1 flex items-center rounded-xl bg-zinc-950 border border-zinc-700 focus-within:border-emerald-500 px-3">
             <input
@@ -211,7 +198,7 @@ export default function NexoraChatWorkspace() {
               className="flex-1 bg-transparent py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
-          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onStatus={(msg) => setMicHint(msg)} onTranscript={(t) => { setInput(t); handleSend(t); }} />
+          <VoiceMicButton lang={micLang} onInterim={(t) => setInput(t)} onStatus={(msg) => setMicHint(msg)} onTranscript={(t) => setInput(t)} />
           <button
             type="button"
             onClick={() => handleSend()}
