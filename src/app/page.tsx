@@ -133,6 +133,12 @@ export default function HomePage() {
             <InstallAppButton />
           </div>
         </header>
+        <section className="nx-fade-up mt-6">
+          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/20 bg-[#090d18]/95 p-3 sm:p-4">
+            <NexoraChatWorkspace />
+          </div>
+        </section>
+
 
         <section className="nx-fade-up mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="space-y-3 lg:col-span-8">
@@ -196,80 +202,7 @@ export default function HomePage() {
           })}
         </section>
 
-        <section className="nx-fade-up mt-8 grid gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="nx-spotlight nx-motion-card overflow-hidden rounded-2xl border border-white/10 bg-[#0c111f]/90 p-1">
-              <NexoraChatWorkspace />
-            </div>
-
-            <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/75 p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 text-violet-300" />
-                  <h2 className="text-sm font-semibold text-white">Autonomous Engines</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowEngines((prev) => !prev)}
-                  className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/5"
-                >
-                  {showEngines ? 'Collapse' : 'Expand'}
-                </button>
-              </div>
-
-              {showEngines && (
-                <div className="grid gap-4 md:grid-cols-2">
-                  <CreatorHqEngineCard />
-                  <LeadAutomationStudioCard />
-                  <HermesSkillHubCard />
-                  <SellbirdAutopilotCard />
-                  <ClaudePlaybookHubCard />
-                  <TeamUpdateMeetingCard />
-                </div>
-              )}
-            </div>
-          </div>
-
-          <aside className="space-y-4 lg:col-span-5">
-            <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/85 p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-white">Platform Modules</h2>
-                  <p className="text-xs text-slate-400">Direct routes across your workspace</p>
-                </div>
-                <StartServicesLauncherModal />
-              </div>
-
-              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                {features.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className="nx-spotlight nx-motion-card group flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 hover:border-violet-400/35 hover:bg-white/[0.05]"
-                    >
-                      <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${item.tone}`}>
-                        {item.isWhatsApp ? <WhatsAppIcon className="h-4 w-4" /> : Icon && <Icon className="h-4 w-4" />}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-medium text-white group-hover:text-violet-200">
-                            {item.title}
-                          </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-slate-500 transition group-hover:text-white" />
-                        </div>
-                        <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
-                          {item.description}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </aside>
-        </section>
+        
       </div>
     </main>
   );
