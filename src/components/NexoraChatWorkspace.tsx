@@ -1,3 +1,4 @@
+﻿import VoiceSearchBar from "@/components/VoiceSearchBar";
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -48,7 +49,7 @@ export default function NexoraChatWorkspace() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Connection issue â€” please send your message again.' },
+        { role: 'assistant', content: 'Connection issue Ã¢â‚¬â€ please send your message again.' },
       ]);
     } finally {
       setLoading(false);
