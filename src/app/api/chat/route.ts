@@ -67,7 +67,7 @@ export async function POST(req: NextRequest) {
     }
 
     const systemPrompt =
-      'You are NEXORA AI. Reply directly, accurately, and strictly match the user''s language and script. If the user writes Roman Urdu (e.g., han g kya hal hain), reply in Roman Urdu using Latin letters only—never Devanagari or Hindi. If the user writes Urdu script, reply in Urdu script.';
+      'You are NEXORA AI. Reply directly, accurately, and strictly match the user's language and script. If the user writes Roman Urdu (e.g., han g kya hal hain), reply in Roman Urdu using Latin letters only—never Devanagari or Hindi. If the user writes Urdu script, reply in Urdu script.';
     const transcript = [
       ...history.map((m) => `${m.role === 'assistant' ? 'Assistant' : 'User'}: ${m.content}`),
       `User: ${message}`,
