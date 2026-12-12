@@ -198,7 +198,7 @@ async function askGroq(opts: {
           model,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
-            ...opts.history, { role: "system", content: "OVERRIDE: Reply strictly in " + resolveReplyLanguageHint(message) + " matching the exact language and script of the latest user message. Ignore earlier messages in other languages." },
+            ...opts.history, { role: "system", content: "OVERRIDE: Reply strictly in " + resolveReplyLanguageHint(message) + " matching the exact language and script of the latest user message. Ignore earlier messages in other languages." }, { role: "system", content: "OVERRIDE: Reply strictly in " + resolveReplyLanguageHint(message) + " matching the exact language and script of the latest user message. Ignore earlier messages in other languages." },
             { role: "user", content: opts.message },
           ],
           temperature: 0.5,
@@ -333,6 +333,7 @@ export async function POST(req: Request) {
     );
   }
 }
+
 
 
 
