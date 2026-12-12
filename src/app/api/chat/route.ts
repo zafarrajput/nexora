@@ -2,6 +2,7 @@
 import crypto from "crypto";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 
@@ -73,14 +74,115 @@ async function getVertexAccessToken(saJson: string): Promise<{ token: string; pr
 }
 
 const SYSTEM_PROMPT =
-  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language). Never force Content HQ routing.";
+  "You are NEXORA AI. Always reply strictly in the exact language and script of the user's latest message (any language). Never force Content HQ routing. When replying in Urdu or Arabic, write natural right-to-left text.";
+
+const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+// Groq retires model IDs regularly (e.g. llama-3.1-70b-versatile, mixtral-8x7b-32768).
+// Keep current public production models first, then legacy IDs that some keys still have
+// access to, so a stale/decommissioned model can never surface as "groq:404" to the client.
+const GROQ_MODEL_FALLBACKS = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "llama-3.3-70b-versatile",
+  "llama-3.1-8b-instant",
+];
+
+function groqModelIds(): string[] {
+  const preferred = process.env.GROQ_MODEL?.trim();
+  const ids = preferred ? [preferred, ...GROQ_MODEL_FALLBACKS] : GROQ_MODEL_FALLBACKS;
+  return Array.from(new Set(ids.filter(Boolean)));
+}
+
+function isGroqModelUnavailable(status: number, payload: any): boolean {
+  const err = payload?.error ?? {};
+  const code = String(err.code ?? "").toLowerCase();
+  const msg = String(err.message ?? "").toLowerCase();
+  if (status === 404) return true;
+  if (code === "model_not_found" || code === "model_decommissioned" || code === "model_permission_denied") {
+    return true;
+  }
+  if (status === 400 && /(decommission|deprecat|does not exist|not found|no access)/.test(msg)) return true;
+  if (status === 403 && /(model|permission)/.test(msg)) return true;
+  return false;
+}
+
+async function askGroq(opts: {
+  apiKey: string;
+  message: string;
+  history: ChatMsg[];
+  signal: AbortSignal;
+}): Promise<{ reply: string; model: string; errors: string[] }> {
+  const errors: string[] = [];
+  for (const model of groqModelIds()) {
+    if (opts.signal.aborted) break;
+    try {
+      const res = await fetch(GROQ_CHAT_URL, {
+        method: "POST",
+        signal: opts.signal,
+        headers: {
+          Authorization: `Bearer ${opts.apiKey}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...opts.history,
+            { role: "user", content: opts.message },
+          ],
+          temperature: 0.5,
+        }),
+      });
+      const data = await res.json().catch(() => ({}) as any);
+      const reply = data?.choices?.[0]?.message?.content?.trim();
+      if (res.ok && reply) return { reply, model, errors };
+      const code = data?.error?.code ? `:${data.error.code}` : "";
+      errors.push(`groq:${res.status}${code}:${model}`);
+      // Only retry another model when the failure is specific to the model ID or access
+      // to it. Auth/rate-limit/quota errors apply to every model, so stop early.
+      if (!isGroqModelUnavailable(res.status, data)) break;
+    } catch (err: any) {
+      errors.push(opts.signal.aborted ? `groq:timeout:${model}` : `groq:error:${err?.message || "fetch_failed"}`);
+      break;
+    }
+  }
+  return { reply: "", model: "", errors };
+}
+
+function normalizeHistory(raw: unknown): ChatMsg[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ChatMsg[] = [];
+  for (const item of raw) {
+    const role = (item as any)?.role;
+    const content = (item as any)?.content;
+    if ((role === "user" || role === "assistant") && typeof content === "string" && content.trim()) {
+      out.push({ role, content: content.trim().normalize("NFC").slice(0, 4000) });
+    }
+  }
+  return out.slice(-8);
+}
 
 export async function POST(req: Request) {
   let message = "";
   try {
     const body = await req.json().catch(() => ({}));
-    message = String(body?.message ?? body?.prompt ?? "").trim();
-    const history: ChatMsg[] = Array.isArray(body?.history) ? body.history.slice(-8) : [];
+    message = String(body?.message ?? body?.prompt ?? "")
+      .trim()
+      .normalize("NFC")
+      .slice(0, 4000);
+    let history: ChatMsg[] = normalizeHistory(body?.history);
+    // The client appends the new user turn before POSTing, and this route also appends
+    // it below. Drop the duplicate so the model does not receive the same turn twice.
+    while (history.length > 0) {
+      const last = history[history.length - 1];
+      if (last.role === "user" && last.content === message) {
+        history = history.slice(0, -1);
+      } else {
+        break;
+      }
+    }
 
     if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
@@ -88,25 +190,14 @@ export async function POST(req: Request) {
 
     const errors: string[] = [];
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 20000);
 
     try {
       const groqKey = process.env.GROQ_API_KEY?.trim();
       if (!isPlaceholderKey(groqKey)) {
-        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          signal: controller.signal,
-          headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: [{ role: "system", content: SYSTEM_PROMPT }, ...history, { role: "user", content: message }],
-            temperature: 0.5,
-          }),
-        });
-        const d = await r.json().catch(() => ({}));
-        const reply = d?.choices?.[0]?.message?.content?.trim();
-        if (r.ok && reply) return NextResponse.json({ reply, provider: "groq" });
-        errors.push(`groq:${r.status}`);
+        const result = await askGroq({ apiKey: groqKey as string, message, history, signal: controller.signal });
+        if (result.reply) return NextResponse.json({ reply: result.reply, provider: "groq", model: result.model });
+        errors.push(...result.errors);
       }
 
       const gemKey = process.env.GEMINI_API_KEY?.trim();

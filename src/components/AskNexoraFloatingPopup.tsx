@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import VoiceMicButton from '@/components/VoiceMicButton';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -8,6 +8,34 @@ interface Msg {
   role: 'user' | 'assistant';
   content: string;
 }
+
+// Detect Arabic-script (Urdu included) and Hebrew text so bubbles/input render with the
+// correct bidi direction instead of forcing LTR reordering of Urdu punctuation.
+function isRtlText(text: string): boolean {
+  let rtl = 0;
+  let ltr = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (
+      (code >= 0x0590 && code <= 0x08ff) || // Hebrew + Arabic/Urdu blocks
+      (code >= 0xfb1d && code <= 0xfdfd) || // Arabic presentation forms A
+      (code >= 0xfe70 && code <= 0xfefc) // Arabic presentation forms B
+    ) {
+      rtl += 1;
+    } else if ((code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a) || (code >= 0xc0 && code <= 0x24f)) {
+      ltr += 1;
+    }
+  }
+  return rtl > ltr;
+}
+
+const RTL_TEXT_STYLE: React.CSSProperties = {
+  unicodeBidi: 'isolate',
+  fontFamily: "'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Segoe UI', Tahoma, sans-serif",
+  lineHeight: 1.9,
+};
+
+const LTR_TEXT_STYLE: React.CSSProperties = { unicodeBidi: 'isolate' };
 
 export default function AskNexoraFloatingPopup() {
   const [open, setOpen] = useState(false);
@@ -45,7 +73,7 @@ export default function AskNexoraFloatingPopup() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history: next }),
+        body: JSON.stringify({ message: text, history: messages.slice(-8) }),
       });
       const data = await res.json();
       setMessages((prev) => [
@@ -55,7 +83,7 @@ export default function AskNexoraFloatingPopup() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: 'Connection error â€” please try again.' },
+        { role: 'assistant', content: 'Connection error — please try again.' },
       ]);
     } finally {
       setLoading(false);
@@ -81,7 +109,7 @@ export default function AskNexoraFloatingPopup() {
               <Sparkles className="h-4 w-4 text-emerald-400" />
               <div>
                 <div className="text-xs font-bold">Ask NEXORA AI</div>
-                <div className="text-[10px] text-zinc-400">Roman Urdu & English â€¢ Self-Evolving</div>
+                <div className="text-[10px] text-zinc-400">Roman Urdu & English • Self-Evolving</div>
               </div>
             </div>
             <button
@@ -94,24 +122,30 @@ export default function AskNexoraFloatingPopup() {
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4">
-            {messages.map((m, idx) => (
-              <div key={idx} className={`flex items-start gap-2 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                <div
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                    m.role === 'user' ? 'bg-blue-500/20 text-blue-300' : 'bg-emerald-500/20 text-emerald-300'
-                  }`}
-                >
-                  {m.role === 'user' ? <User className="h-3 w-3" /> : <Bot className="h-3 w-3" />}
+            {messages.map((m, idx) => {
+              const rtl = isRtlText(m.content);
+              return (
+                <div key={idx} className={`flex items-start gap-2 ${m.role === 'user' ? 'flex-row-reverse' : ''}`}>
+                  <div
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                      m.role === 'user' ? 'bg-blue-500/20 text-blue-300' : 'bg-emerald-500/20 text-emerald-300'
+                    }`}
+                  >
+                    {m.role === 'user' ? <User className="h-3 w-3" /> : <Bot className="h-3 w-3" />}
+                  </div>
+                  <div
+                    dir={rtl ? 'rtl' : 'ltr'}
+                    lang={rtl ? 'ur' : undefined}
+                    style={rtl ? RTL_TEXT_STYLE : LTR_TEXT_STYLE}
+                    className={`max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+                      rtl ? 'text-right' : 'text-left'
+                    } ${m.role === 'user' ? 'bg-blue-600 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-200'}`}
+                  >
+                    {m.content}
+                  </div>
                 </div>
-                <div
-                  className={`max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-xs leading-relaxed ${
-                    m.role === 'user' ? 'bg-blue-600 text-white' : 'border border-zinc-800 bg-zinc-900 text-zinc-200'
-                  }`}
-                >
-                  {m.content}
-                </div>
-              </div>
-            ))}
+              );
+            })}
             {loading && (
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" /> Thinking...
@@ -123,13 +157,14 @@ export default function AskNexoraFloatingPopup() {
           <form onSubmit={handleSend} className="flex items-center gap-2 border-t border-zinc-800 p-3">
             <input
               type="text"
+              dir="auto"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Apni baat ya pareshani likhein..."
               className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             <VoiceMicButton onInterim={(t) => setInput(t)} onTranscript={(t) => setInput(t)} />
-          <button
+            <button
               type="submit"
               disabled={loading || !input.trim()}
               className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
