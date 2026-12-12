@@ -116,3 +116,20 @@ body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
   transform: translate3d(0, calc(var(--nx-scroll, 0) * -48px), 0) scale(calc(1 + var(--nx-scroll, 0) * 0.08));
   transition: transform 120ms linear;
 }
+/* NEXORA hover isolation: only the hovered control/icon moves, never the whole popup */
+[role="dialog"],
+[data-state="open"],
+.modal,
+.popup,
+.popover {
+  transform: none !important;
+}
+
+[role="dialog"] button:hover,
+[role="dialog"] [role="button"]:hover,
+.popup button:hover,
+.popover button:hover,
+.nexora-setting-item:hover {
+  transform: translateY(-1px) scale(1.04);
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}

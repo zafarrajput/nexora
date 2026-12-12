@@ -71,7 +71,7 @@ export default function VoiceMicButton({
         if (e?.error === 'not-allowed') {
           reportStatus('Microphone blocked by browser/site policy.');
         } else {
-          reportStatus('Mic stopped; try again.');
+          reportStatus('Mic error: ' + (e?.error || 'stopped') + ' — try again.');
         }
       };
       rec.onend = () => {
