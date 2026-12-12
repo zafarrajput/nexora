@@ -66,6 +66,7 @@ export default function NexoraChatWorkspace() {
           <div>
             <h2 className="text-sm font-bold text-white">Ask NEXORA AI - Live Problem Solver</h2>
             <p className="text-[11px] text-zinc-400">Replies in ALL Languages (Urdu, Roman Urdu, English, Arabic, Hindi & more) - Learns & evolves automatically</p>
+      <div className="px-4 pt-3"><VoiceSearchBar /></div>
           </div>
         </div>
         {messages.length > 1 && (
