@@ -156,17 +156,21 @@ body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
   }
 }
 
-/* NEXORA UI Motion Lock */
+/* NEXORA UI Motion Lock: zero motion, hover glow only */
 @layer utilities {
 .nexora-card-still,
 .nexora-card-still:hover,
-.nexora-card-still:focus-within {
+.nexora-card-still:focus-within,
+.nexora-item-motion,
+.nexora-item-motion:hover,
+.nexora-item-motion:active {
 transform: none !important;
-translate: 0 0 !important;
+translate: none !important;
 scale: 1 !important;
-box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 28px -6px rgba(16, 185, 129, 0.3) !important;
+animation: none !important;
 }
+.nexora-card-still:hover,
 .nexora-item-motion:hover {
-transform: translateY(-2px) !important;
+box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129, 0.28) !important;
 }
 }
