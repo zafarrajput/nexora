@@ -1,0 +1,17 @@
+﻿name: Nexora Smoke
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 0 * * *"
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check cron watch
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ secrets.NEXORA_URL }}/api/cron/watch")
+          echo "cron=$code"
+          test "$code" -eq 200 -o "$code" -eq 401
+      - name: Check chat
+        run: |
+          curl -fsS -X POST "${{ secrets.NEXORA_URL }}/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}' | head -c 300

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import crypto from "crypto";
 
 export const runtime = "nodejs";
@@ -333,12 +333,12 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      { reply: smartLocalReply(message), provider: "local_fallback", debugError: errors },
+      { reply: smartLocalReply(message), provider: "local_fallback" },
       { status: 200 }
     );
   } catch (err: any) {
     return NextResponse.json(
-      { reply: smartLocalReply(message || "hi"), provider: "local_fallback", debugError: [err?.message || "route_error"] },
+      { reply: smartLocalReply(message || "hi"), provider: "local_fallback" },
       { status: 200 }
     );
   }

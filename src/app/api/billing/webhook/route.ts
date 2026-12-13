@@ -1,12 +1,38 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import crypto from 'crypto';
 
 export async function POST(req: NextRequest) {
   try {
     const raw = await req.text();
+
+    // Verify webhook signature if STRIPE_WEBHOOK_SECRET is configured.
+    const signatureHeader = req.headers.get('stripe-signature') || req.headers.get('x-signature') || '';
+    const whSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim() || '';
+    if (whSecret && signatureHeader) {
+      const sigParts = Object.fromEntries(
+        signatureHeader.split(',').map((p) => {
+          const [k, ...v] = p.trim().split('=');
+          return [k, v.join('=')];
+        })
+      );
+      const expectedSig = sigParts['v1'] || sigParts['signature'] || '';
+      if (expectedSig) {
+        const sigPayload = 'v1.' + raw;
+        const computedSig = crypto.createHmac('sha256', whSecret).update(sigPayload).digest('hex');
+        const sigBuf = Buffer.from(computedSig);
+        const expBuf = Buffer.from(expectedSig);
+        if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+          return NextResponse.json({ ok: false, error: 'Invalid signature' }, { status: 401 });
+        }
+      }
+    } else if (whSecret && !signatureHeader) {
+      return NextResponse.json({ ok: false, error: 'Missing signature header' }, { status: 401 });
+    }
+
     const payload = JSON.parse(raw || '{}');
 
-    // Extract email & plan automatically from Lemon Squeezy, Paddle, or Stripe webhook events
+    // Extract email & plan from Lemon Squeezy, Paddle, or Stripe webhook events
     const email = String(
       payload?.data?.attributes?.user_email ||
       payload?.meta?.custom_data?.user_email ||
@@ -22,10 +48,10 @@ export async function POST(req: NextRequest) {
       'pro_monthly'
     );
 
-    const sessionId = String(
+    const providerSubscriptionId = String(
       payload?.data?.id ||
       payload?.data?.object?.id ||
-      `wh_${Date.now()}`
+      ('wh_' + Date.now())
     );
 
     if (!email || !email.includes('@')) {
@@ -34,15 +60,15 @@ export async function POST(req: NextRequest) {
 
     const supaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
     const srvKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-    if (supaUrl && srvKey) {
+    if (!supaUrl || !srvKey) {
+      console.warn('[billing/webhook] Supabase env not set, skipping DB upsert');
+    } else {
       const db = createClient(supaUrl, srvKey, { auth: { persistSession: false } });
       await db.from('nexora_pro_subscriptions').upsert(
         {
           user_email: email,
           plan_tier: planTier,
-          amount_usd: planTier === 'pro_yearly' ? 149 : 19,
-          payment_method: 'card',
-          stripe_session_id: sessionId,
+          provider_subscription_id: providerSubscriptionId,
           status: 'active',
         },
         { onConflict: 'user_email' }
