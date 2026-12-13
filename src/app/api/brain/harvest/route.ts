@@ -50,6 +50,6 @@ export async function GET() {
   });
 }
 
-export async function POST(req: NextRequest) {
-  return GET(req);
+export async function POST() {
+  return GET();
 }
