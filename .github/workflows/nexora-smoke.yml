@@ -1,51 +1,48 @@
-﻿name: Nexora Smoke
+name: Nexora Smoke
+
 on:
   workflow_dispatch:
-    inputs:
-      url:
-        description: "Production URL (optional; defaults to NEXORA_URL secret)"
-        required: false
-        type: string
   schedule:
-    - cron: "30 0 * * *"
+  - cron: "30 0 * * *"
+
 jobs:
   smoke:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Resolve target URL
-        id: target
-        env:
-          INPUT_URL: ${{ github.event.inputs.url }}
-          SECRET_URL: ${{ secrets.NEXORA_URL }}
-        run: |
-          URL="${INPUT_URL:-$SECRET_URL}"
-          URL="${URL%/}"
-          if [ -z "$URL" ]; then
-            echo "No target URL provided via input or NEXORA_URL secret; skipping smoke checks."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "url=$URL" >> "$GITHUB_OUTPUT"
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Check cron watch
-        if: steps.target.outputs.skip != 'true'
-        run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ steps.target.outputs.url }}/api/cron/watch")
-          echo "cron=$code"
-          test "$code" -eq 200 -o "$code" -eq 401
-      - name: Check chat
-        if: steps.target.outputs.skip != 'true'
-        run: |
-          curl -fsS -X POST "${{ steps.target.outputs.url }}/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}' | head -c 300
-      - name: Check MCN
-        if: steps.target.outputs.skip != 'true'
-        run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/mcn")
-          echo "mcn=$code"
-          test "$code" -eq 200
-      - name: Check security scan
-        if: steps.target.outputs.skip != 'true'
-        run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/security/scan")
-          echo "security_scan=$code"
-          test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 403 -o "$code" -eq 405
+  runs-on: ubuntu-latest
+  steps:
+  - name: Resolve target URL
+  id: target
+  env:
+  INPUT_URL: ${{ github.event.inputs.url }}
+  SECRET_URL: ${{ secrets.NEXORA_URL }}
+  run: |
+  URL="${INPUT_URL:-$SECRET_URL}"
+  URL="${URL%/}"
+  if [ -z "$URL" ]; then
+  echo "No target URL provided via input or NEXORA_URL secret; skipping smoke checks."
+  echo "skip=true" >> "$GITHUB_OUTPUT"
+  else
+  echo "url=$URL" >> "$GITHUB_OUTPUT"
+  echo "skip=false" >> "$GITHUB_OUTPUT"
+  fi
+  - name: Check cron watch
+  if: steps.target.outputs.skip != 'true'
+  run: |
+  code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ steps.target.outputs.url }}/api/cron/watch")
+  echo "cron=$code"
+  test "$code" -eq 200 -o "$code" -eq 401
+  - name: Check chat
+  if: steps.target.outputs.skip != 'true'
+  run: |
+  curl -fsS -X POST "${{ steps.target.outputs.url }}/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}' | head -c 300
+  - name: Check MCN
+  if: steps.target.outputs.skip != 'true'
+  run: |
+  code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/mcn")
+  echo "mcn=$code"
+  test "$code" -eq 200
+  - name: Check security scan
+  if: steps.target.outputs.skip != 'true'
+  run: |
+  code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/security/scan")
+  echo "security_scan=$code"
+  test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 403 -o "$code" -eq 405

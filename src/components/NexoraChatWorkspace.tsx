@@ -25,6 +25,7 @@ export default function NexoraChatWorkspace() {
   const [listening, setListening] = useState(false);
   const [micLang, setMicLang] = useState<'ur-PK' | 'en-US'>('ur-PK');
   const [micHint, setMicHint] = useState('');
+  const [pendingRedirect, setPendingRedirect] = useState<{ route: string; name: string } | null>(null);
   const recRef = useRef<any>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const chatListRef = useRef<HTMLDivElement | null>(null);
@@ -209,6 +210,7 @@ export default function NexoraChatWorkspace() {
     </div>
   );
 }
+
 
 
 

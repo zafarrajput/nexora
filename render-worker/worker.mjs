@@ -89,7 +89,16 @@ async function tick() {
   }
 }
 
-assertEnv();
-console.log('NEXORA_CLOUD_RENDER_WORKER_STARTED');
-await tick();
-setInterval(tick, POLL_MS);
+function startQueueWorker() {
+  console.log('NEXORA_CLOUD_RENDER_WORKER_STARTED');
+  tick().catch((err) => console.error('First tick failed:', err.message));
+  setInterval(tick, POLL_MS);
+}
+
+export { startQueueWorker };
+
+// When run directly (not imported), start immediately
+if (import.meta.url === `file://${process.argv[1]}`) {
+  assertEnv();
+  startQueueWorker();
+}
