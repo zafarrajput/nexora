@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get("hub.mode");
@@ -18,7 +18,14 @@ export async function POST(req: NextRequest) {
   const match = btnId.match(/^(approve|reject)_(.+)$/);
   if (match) {
     const [, action, jobId] = match;
-    await fetch(`${process.env.RENDER_WORKER_URL}/jobs/${jobId}/decision`, {
+    const workerUrl = process.env.RENDER_WORKER_URL;
+    if (!workerUrl) {
+      return NextResponse.json(
+        { ok: true, skipped: true, reason: "RENDER_WORKER_URL not configured" },
+        { status: 503 }
+      );
+    }
+    await fetch(`${workerUrl}/jobs/${jobId}/decision`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
