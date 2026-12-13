@@ -1,4 +1,4 @@
-﻿name: Nexora Smoke
+name: Nexora Smoke
 
 on:
   workflow_dispatch:
