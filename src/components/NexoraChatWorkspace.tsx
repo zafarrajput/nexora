@@ -27,9 +27,10 @@ export default function NexoraChatWorkspace() {
   const [micHint, setMicHint] = useState('');
   const recRef = useRef<any>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const chatListRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    endRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [messages]);
 
   const toggleMic = () => {
@@ -152,7 +153,7 @@ export default function NexoraChatWorkspace() {
       </div>
 
       {/* Messages */}
-      <div className="p-4 space-y-3 max-h-[380px] overflow-y-auto">
+      <div className="p-4 space-y-3 max-h-[380px] overflow-y-auto overscroll-contain">
         {messages.map((m, idx) => (
           <div key={idx} className={`flex gap-2.5 ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             {m.role === 'assistant' && (
