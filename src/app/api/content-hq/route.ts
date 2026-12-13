@@ -24,6 +24,8 @@ export async function POST(req: NextRequest) {
       }
       return NextResponse.json({
         ok: true,
+        skipped: true,
+        status: 503,
         cause: "Render worker or external source not yet attached.",
         fixSteps: [
           "Set RENDER_WORKER_URL and RENDER_WORKER_SECRET in Vercel env vars.",
@@ -82,3 +84,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid request payload" }, { status: 400 });
   }
 }
+
