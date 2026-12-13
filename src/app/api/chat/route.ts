@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { shouldAutoRedirect, findNexoraTool } from "@/lib/tool-router";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;

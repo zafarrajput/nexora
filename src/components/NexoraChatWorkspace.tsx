@@ -4,7 +4,7 @@ import VoiceMicButton from '@/components/VoiceMicButton';
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send, Sparkles, Bot, User, Loader2, Trash2, Mic, MicOff, ArrowUpRight } from 'lucide-react';
-import { findNexoraTool, ToolMatch } from '@/lib/tool-router';
+import { findNexoraTool, shouldAutoRedirect, ToolMatch } from '@/lib/tool-router';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -29,9 +29,8 @@ export default function NexoraChatWorkspace() {
   const endRef = useRef<HTMLDivElement>(null);
   const chatListRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [messages]);
+  useEffect(() => { endRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [messages]);
+  useEffect(() => { if (!pendingRedirect) return; const t = setTimeout(() => router.push(pendingRedirect.route), 700); return () => clearTimeout(t); }, [pendingRedirect, router]);
 
   const toggleMic = () => {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -100,10 +99,7 @@ export default function NexoraChatWorkspace() {
         data?.response ||
         `Recommended NEXORA Tool: ${matchedTool.name} (${matchedTool.route}) — ${matchedTool.reason} | Quick Fix: ${matchedTool.quickFix}`;
 
-      setMessages((prev) => [
-        ...prev,
-        { role: 'assistant', content: String(reply), toolMatch: matchedTool },
-      ]);
+      const targetRoute = data?.redirectTo || (shouldAutoRedirect(text) ? matchedTool.route : null); const targetName = data?.toolLabel || matchedTool.name; setMessages((prev) => [...prev, { role: 'assistant', content: String(reply), toolMatch: targetRoute ? { ...matchedTool, route: targetRoute, name: targetName } : matchedTool }]); if (targetRoute) setPendingRedirect({ route: targetRoute, name: targetName });
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -168,7 +164,7 @@ export default function NexoraChatWorkspace() {
                   : 'bg-zinc-900 border border-zinc-800 text-zinc-100'
               }`}
             >
-              <div className="whitespace-pre-wrap leading-relaxed">{m.content}</div>
+              <div className='whitespace-pre-wrap leading-relaxed'>{m.content}</div>{m.role === 'assistant' && m.toolMatch && (<button type='button' onClick={() => { setPendingRedirect(null); router.push(m.toolMatch!.route); }} className='inline-flex items-center gap-1 text-xs font-semibold text-emerald-300 hover:text-emerald-200 underline underline-offset-2'>Open {m.toolMatch.name} <ArrowUpRight className='w-3.5 h-3.5' /></button>)}
               
             </div>
             {m.role === 'user' && (
@@ -188,7 +184,7 @@ export default function NexoraChatWorkspace() {
 
       {/* Inline Input + Mic + Send Bar */}
       <div className="p-3 border-t border-zinc-800 bg-zinc-900/40 space-y-1.5">
-        {micHint && <div className="text-xs text-emerald-300 px-1">{micHint}</div>}
+        {pendingRedirect && (<div className='flex items-center justify-between text-xs bg-emerald-950/70 border border-emerald-700/60 text-emerald-200 rounded-lg px-2.5 py-1.5'><span>Redirecting to {pendingRedirect.name}...</span><button type='button' onClick={() => setPendingRedirect(null)} className='underline font-semibold'>Cancel</button></div>)}{micHint && <div className='text-xs text-emerald-300 px-1'>{micHint}</div>}
         <div className="flex items-center gap-2">
           <div className="flex-1 flex items-center rounded-xl bg-zinc-950 border border-zinc-700 focus-within:border-emerald-500 px-3">
             <input
@@ -213,6 +209,7 @@ export default function NexoraChatWorkspace() {
     </div>
   );
 }
+
 
 
 
