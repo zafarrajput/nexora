@@ -241,7 +241,7 @@ export default function CreatorHqEngineCard({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500"
+                  className="nexora-item-motion inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500"
                 >
                   <Flame size={15} />
                   {loading ? 'Building Brief...' : 'Generate Daily Pack'}
@@ -277,3 +277,4 @@ export default function CreatorHqEngineCard({
     </>
   );
 }
+

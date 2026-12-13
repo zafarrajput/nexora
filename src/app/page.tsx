@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -191,7 +191,7 @@ export default function HomePage() {
                     <p className="text-xs text-slate-300/80">{item.subtitle}</p>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-.5" />
               </Link>
             );
           })}

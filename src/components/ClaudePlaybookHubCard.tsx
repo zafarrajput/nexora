@@ -223,7 +223,7 @@ export default function ClaudePlaybookHubCard({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
+                  className="nexora-item-motion inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-500"
                 >
                   <Wand2 size={15} />
                   {loading ? 'Generating...' : 'Generate Blueprint'}
@@ -260,3 +260,4 @@ export default function ClaudePlaybookHubCard({
     </>
   );
 }
+
