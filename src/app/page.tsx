@@ -191,7 +191,7 @@ export default function HomePage() {
                     <p className="text-xs text-slate-300/80">{item.subtitle}</p>
                   </div>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-.5" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition  group-.5" />
               </Link>
             );
           })}
@@ -273,5 +273,6 @@ export default function HomePage() {
     </main>
   );
 }
+
 
 
