@@ -156,15 +156,18 @@ body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
   }
 }
 
-/* NEXORA UI Motion Lock: strict still cards + glow, inner items only */
+/* NEXORA UI Motion Lock */
 .nexora-card-still,
 .nexora-card-still:hover,
-.nexora-card-still:focus-within {
+.nexora-card-still:focus-within,
+a.nexora-card-still:hover,
+div.nexora-card-still:hover,
+article.nexora-card-still:hover {
   transform: none !important;
   translate: none !important;
   scale: 1 !important;
   animation: none !important;
-  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4), 0 0 24px -6px rgba(16, 185, 129, 0.25) !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 26px -6px rgba(16, 185, 129, 0.28) !important;
 }
 
 .nexora-item-motion {
