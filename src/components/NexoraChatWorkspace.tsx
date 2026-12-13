@@ -119,7 +119,7 @@ export default function NexoraChatWorkspace() {
   };
 
   return (
-    <div className="rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex flex-col">
+    <div className="nexora-card-still rounded-2xl bg-zinc-950 border border-zinc-800 overflow-hidden flex flex-col">
       {/* Header */}
       <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between gap-2 bg-zinc-900/60">
         <div className="flex items-center gap-2.5">
@@ -213,6 +213,7 @@ export default function NexoraChatWorkspace() {
     </div>
   );
 }
+
 
 
 

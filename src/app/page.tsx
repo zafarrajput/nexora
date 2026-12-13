@@ -140,7 +140,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="nx-spotlight nx-motion-card grid grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:col-span-4">
+          <div className="nexora-card-still nx-spotlight nx-motion-card grid grid-cols-3 gap-2.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3 lg:col-span-4">
             <div className="rounded-xl bg-white/[0.03] p-3">
               <div className="text-lg font-semibold text-white">2x/day</div>
               <div className="text-[11px] text-slate-400">MCN Cadence</div>
@@ -160,13 +160,13 @@ export default function HomePage() {
         
 
         <section className="nx-fade-up mt-6">
-          <div className="nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
+          <div className="nexora-card-still nx-spotlight nx-motion-card nx-frame-glow overflow-hidden rounded-3xl border border-emerald-400/25 bg-[#090d18]/95 p-3 sm:p-4">
             <NexoraChatWorkspace />
           </div>
         </section>
 
         <section className="nx-fade-up mt-6 space-y-3">
-          <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/90 p-3">
+          <div className="nexora-card-still nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/90 p-3">
             <QuickPromptBar />
           </div>
           <ViralGrowthBar />
@@ -201,7 +201,7 @@ export default function HomePage() {
           <div className="space-y-6 lg:col-span-7">
             
 
-            <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/75 p-4">
+            <div className="nexora-card-still nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/75 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 text-violet-300" />
@@ -230,7 +230,7 @@ export default function HomePage() {
           </div>
 
           <aside className="space-y-4 lg:col-span-5">
-            <div className="nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/85 p-5">
+            <div className="nexora-card-still nx-spotlight nx-motion-card rounded-2xl border border-white/10 bg-[#0c111f]/85 p-5">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-semibold text-white">Platform Modules</h2>
@@ -273,6 +273,7 @@ export default function HomePage() {
     </main>
   );
 }
+
 
 
 

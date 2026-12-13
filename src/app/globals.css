@@ -174,3 +174,21 @@ animation: none !important;
 box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129, 0.28) !important;
 }
 }
+
+/* NEXORA Motion Exact Lock */
+.nexora-card-still,
+.nexora-card-still:hover,
+.nexora-card-still:focus-within {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.42), 0 0 24px -6px rgba(16, 185, 129, 0.25) !important;
+}
+
+.nexora-item-motion {
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease !important;
+}
+.nexora-item-motion:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.35) !important;
+}

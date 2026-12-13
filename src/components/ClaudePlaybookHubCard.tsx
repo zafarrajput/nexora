@@ -137,7 +137,7 @@ export default function ClaudePlaybookHubCard({
 
   return (
     <>
-      <section className="rounded-2xl border border-slate-800 bg-[#101422] p-5 text-white">
+      <section className="nexora-card-still rounded-2xl border border-slate-800 bg-[#101422] p-5 text-white">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400">
@@ -180,11 +180,11 @@ export default function ClaudePlaybookHubCard({
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="nexora-card-still fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0d111d] p-6 text-white shadow-2xl">
+          <div className="nexora-card-still max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0d111d] p-6 text-white shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
                 <h2 className="text-lg font-bold">8-Track AI Workflow Playbook</h2>
@@ -260,6 +260,7 @@ export default function ClaudePlaybookHubCard({
     </>
   );
 }
+
 
 
 
