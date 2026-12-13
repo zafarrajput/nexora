@@ -1,3 +1,10 @@
+const seenWebhookEvents = new Set<string>();
+function isDuplicateEvent(eventId?: string | null): boolean {
+  if (!eventId) return false;
+  if (seenWebhookEvents.has(eventId)) return true;
+  seenWebhookEvents.add(eventId);
+  return false;
+}
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
