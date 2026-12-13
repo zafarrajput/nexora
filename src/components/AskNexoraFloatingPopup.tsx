@@ -56,7 +56,7 @@ export default function AskNexoraFloatingPopup() {
   }, []);
 
   useEffect(() => {
-    if (open) endRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (open) endRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [messages, loading, open]);
 
   async function handleSend(e: React.FormEvent) {
@@ -103,7 +103,7 @@ export default function AskNexoraFloatingPopup() {
       </button>
 
       {open && (
-        <div className="fixed bottom-20 right-5 z-50 flex h-[480px] w-[92vw] max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#101014] text-white shadow-2xl">
+        <div className="fixed bottom-5 right-5 z-50 flex h-[480px] w-[92vw] max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#101014] text-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-emerald-400" />
@@ -177,4 +177,5 @@ export default function AskNexoraFloatingPopup() {
     </>
   );
 }
+
 
