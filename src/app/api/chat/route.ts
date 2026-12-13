@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { shouldAutoRedirect, findNexoraTool } from "@/lib/tool-router";
 
@@ -334,16 +334,21 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json(
-      { reply: smartLocalReply(message), provider: "local_fallback" },
+      (() => { const nav = shouldAutoRedirect(message) ? findNexoraTool(message) : null; return { reply: smartLocalReply(message), provider: "local_fallback", ...(nav ? { redirectTo: nav.route, toolLabel: nav.name } : {}) }; })(),
       { status: 200 }
     );
   } catch (err: any) {
     return NextResponse.json(
-      { reply: smartLocalReply(message || "hi"), provider: "local_fallback" },
+      (() => { const nav = shouldAutoRedirect(message) ? findNexoraTool(message) : null; return { reply: smartLocalReply(message), provider: "local_fallback", ...(nav ? { redirectTo: nav.route, toolLabel: nav.name } : {}) }; })(),
       { status: 200 }
     );
   }
 }
+
+
+
+
+
 
 
 
