@@ -17,23 +17,31 @@ type PublishJobRow = {
 const FALLBACK_QUEUE: PublishJobRow[] = [];
 
 export async function GET() {
-  const rows = await sbSelect<PublishJobRow>(
-    'nexora_publish_jobs',
-    'select=*&order=created_at.desc&limit=100'
-  );
+  try {
+    const rows = await sbSelect<PublishJobRow>(
+      'nexora_publish_jobs',
+      'select=*&order=created_at.desc&limit=100'
+    );
 
-  if (rows) {
-    return NextResponse.json({ mode: 'supabase-cloud', total: rows.length, jobs: rows });
+    if (rows) {
+      return NextResponse.json({ mode: 'supabase-cloud', total: rows.length, jobs: rows });
+    }
+
+    return NextResponse.json({
+      mode: 'memory-fallback',
+      total: FALLBACK_QUEUE.length,
+      jobs: FALLBACK_QUEUE,
+    });
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : 'Failed to read queue' },
+      { status: 500 }
+    );
   }
-
-  return NextResponse.json({
-    mode: 'memory-fallback',
-    total: FALLBACK_QUEUE.length,
-    jobs: FALLBACK_QUEUE,
-  });
 }
 
 export async function POST(req: NextRequest) {
+  try {
   const raw = await req.text();
   const guard = inspectPayload(raw, 100_000);
   if (!guard.safe) {
@@ -82,4 +90,10 @@ export async function POST(req: NextRequest) {
     { ok: true, persisted: saved ? 'supabase-cloud' : 'memory-fallback', job },
     { status: 201 }
   );
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : 'Failed to queue job' },
+      { status: 500 }
+    );
+  }
 }

@@ -10,8 +10,9 @@ const SUSPICIOUS_PATTERNS = [
 ];
 
 export async function POST(req: NextRequest) {
-  const raw = await req.text();
-  if (Buffer.byteLength(raw, 'utf8') > MAX_BYTES) {
+  try {
+    const raw = await req.text();
+    if (Buffer.byteLength(raw, 'utf8') > MAX_BYTES) {
     return NextResponse.json(
       { safe: false, action: 'quarantine', reason: 'Payload exceeds size limit' },
       { status: 413 }
@@ -27,4 +28,10 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({ safe: true, action: 'allow', checkedAt: new Date().toISOString() });
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { safe: false, action: 'error', reason: err instanceof Error ? err.message : 'Scan failed' },
+      { status: 500 }
+    );
+  }
 }

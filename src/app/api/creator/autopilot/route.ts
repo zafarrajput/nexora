@@ -39,11 +39,12 @@ function buildPlatformPackage(niche: string, topic: string, platform: Platform) 
 }
 
 export async function POST(req: NextRequest) {
-  const raw = await req.text();
-  const guard = inspectPayload(raw, 50_000);
-  if (!guard.safe) {
-    return NextResponse.json({ ok: false, error: guard.reason }, { status: 400 });
-  }
+  try {
+    const raw = await req.text();
+    const guard = inspectPayload(raw, 50_000);
+    if (!guard.safe) {
+      return NextResponse.json({ ok: false, error: guard.reason }, { status: 400 });
+    }
 
   let body: {
     niche?: string;
@@ -87,4 +88,10 @@ export async function POST(req: NextRequest) {
     persistedToSupabase: persisted,
     packages,
   });
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : 'Autopilot failed' },
+      { status: 500 }
+    );
+  }
 }

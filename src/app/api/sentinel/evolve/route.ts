@@ -25,9 +25,10 @@ const DAILY_CYBER_INTEL_SIGNATURES = [
 ];
 
 export async function GET(req: NextRequest) {
-  const origin = req.nextUrl.origin;
-  const forceDaily = req.nextUrl.searchParams.get('digest') === '1';
-  const startedAt = Date.now();
+  try {
+    const origin = req.nextUrl.origin;
+    const forceDaily = req.nextUrl.searchParams.get('digest') === '1';
+    const startedAt = Date.now();
   const checkedAt = new Date().toISOString();
 
   // 1. Evolve adaptive threat signatures (never touches owner rules)
@@ -107,4 +108,15 @@ export async function GET(req: NextRequest) {
     },
     { status: healthy ? 200 : 503 }
   );
+  } catch (err: unknown) {
+    return NextResponse.json(
+      {
+        ok: false,
+        healthy: false,
+        error: err instanceof Error ? err.message : 'Sentinel evolve check failed',
+        checkedAt: new Date().toISOString(),
+      },
+      { status: 500 }
+    );
+  }
 }
