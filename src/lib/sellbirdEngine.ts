@@ -125,19 +125,19 @@ export function generateOutreachDrafts(lead: Lead): OutreachDraft[] {
   {
   step: 1,
   subject: `Quick question about ${nicheService} — ${lead.name}`,
-  body: `Hi ${firstName},\n\nI noticed you're working in ${nicheService}. We help creators and agencies in this space save 10+ hours per week with automated editing workflows.\n\nWould you be open to a quick 10-minute call this week?\n\nBest,\n[Your Name]`,
+  body: `Hi ${firstName},\n\nI noticed you're working in ${nicheService}. I specialize in high-retention editing, clean pacing, and fast turnaround for creators and agencies.\n\nWould you be open to a quick 10-minute call this week?\n\nBest,\nUsman`,
   status: "draft",
   },
   {
   step: 2,
   subject: `Following up: ${nicheService} workflow`,
-  body: `Hi ${firstName},\n\nJust following up on my previous email. I know you're busy, but I wanted to share a quick case study:\n\nA ${nicheService} creator we worked with saved 15 hours/week and increased output by 40%.\n\nStill interested in a quick chat?\n\nBest,\n[Your Name]`,
+  body: `Hi ${firstName},\n\nJust following up on my previous email. I know you're busy, but I wanted to share a quick case study:\n\nA ${nicheService} creator we worked with saved 15 hours/week and increased output by 40%.\n\nStill interested in a quick chat?\n\nBest,\nUsman`,
   status: "draft",
   },
   {
   step: 3,
   subject: `Last try: ${nicheService} offer`,
-  body: `Hi ${firstName},\n\nI don't want to be a bother, so this will be my last email.\n\nIf you're ever interested in ${nicheService} support, here's a special offer: 20% off your first month.\n\nNo pressure at all — just wanted to leave the door open.\n\nBest,\n[Your Name]`,
+  body: `Hi ${firstName},\n\nI don't want to be a bother, so this will be my last email.\n\nIf you're ever interested in ${nicheService} support, here's a special offer: 20% off your first month.\n\nNo pressure at all — just wanted to leave the door open.\n\nBest,\nUsman`,
   status: "draft",
   },
   ];
