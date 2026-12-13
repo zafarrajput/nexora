@@ -1,4 +1,4 @@
-import express from "express";
+﻿import express from "express";
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -105,4 +105,40 @@ app.post("/jobs/:id/decision", auth, async (req, res) => {
   res.json({ ok: true, status: job.status, youtubeId });
 });
 
-app.listen(process.env.PORT || 8080);
+app.get("/health", (_req, res) => {
+  res.status(200).json({
+    ok: true,
+    service: "nexora-render-worker",
+    workerStarted: Boolean(globalThis.__nexoraQueueStarted),
+  });
+});
+
+// Start the Supabase pending-render queue worker once when enabled
+if (process.env.ENABLE_QUEUE_WORKER === "true") {
+  const supaUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  const srvKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  if (supaUrl && srvKey) {
+    if (!globalThis.__nexoraQueueStarted) {
+      globalThis.__nexoraQueueStarted = true;
+      import("./worker.mjs")
+        .then((mod) => {
+          if (typeof mod.startQueueWorker === "function") {
+            return mod.startQueueWorker();
+          }
+          globalThis.__nexoraQueueStarted = false;
+          console.warn("worker.mjs does not export startQueueWorker(); skipping queue worker.");
+        })
+        .catch((err) => {
+          globalThis.__nexoraQueueStarted = false;
+          console.error("Failed to load/start worker.mjs queue worker:", err.message);
+        });
+    }
+  } else {
+    console.warn("ENABLE_QUEUE_WORKER=true but SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY are not set; skipping queue worker.");
+  }
+}
+
+const port = Number(process.env.PORT || 8080);
+app.listen(port, () => {
+  console.log(`[render-worker] listening on port ${port}`);
+});
