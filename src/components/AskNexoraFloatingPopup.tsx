@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 import VoiceMicButton from '@/components/VoiceMicButton';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -177,3 +177,4 @@ export default function AskNexoraFloatingPopup() {
     </>
   );
 }
+
