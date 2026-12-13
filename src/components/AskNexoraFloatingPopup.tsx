@@ -48,16 +48,9 @@ export default function AskNexoraFloatingPopup() {
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const onOpen = () => setOpen(true);
-    window.addEventListener('nexora:open-ask', onOpen);
-    return () => window.removeEventListener('nexora:open-ask', onOpen);
-  }, []);
-
-  useEffect(() => {
-    if (open) endRef.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [messages, loading, open]);
+  useEffect(() => { if (open && messagesRef.current) { messagesRef.current.scrollTop = messagesRef.current.scrollHeight; } }, [messages, loading, open]);
 
   async function handleSend(e: React.FormEvent) {
     e.preventDefault();
@@ -103,7 +96,7 @@ export default function AskNexoraFloatingPopup() {
       </button>
 
       {open && (
-        <div className="fixed bottom-5 right-5 z-50 flex h-[480px] w-[92vw] max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#101014] text-white shadow-2xl">
+        <div style={{ position: "fixed", bottom: "84px", right: "20px" }} className="z-50 flex h-[480px] w-[92vw] max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#101014] text-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-emerald-400" />
@@ -121,7 +114,7 @@ export default function AskNexoraFloatingPopup() {
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          <div ref={messagesRef} className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
             {messages.map((m, idx) => {
               const rtl = isRtlText(m.content);
               return (
@@ -177,5 +170,6 @@ export default function AskNexoraFloatingPopup() {
     </>
   );
 }
+
 
 
