@@ -38,6 +38,16 @@ export async function POST(req: NextRequest) {
     }
 
     const payload = JSON.parse(raw || '{}');
+    const eventId = String(
+      payload?.id ||
+      payload?.meta?.event_id ||
+      payload?.event_id ||
+      req.headers.get('x-event-id') ||
+      ''
+    ).trim();
+    if (eventId && isDuplicateEvent(eventId)) {
+      return NextResponse.json({ ok: true, deduplicated: true, eventId });
+    }
 
     // Extract email & plan from Lemon Squeezy, Paddle, or Stripe webhook events
     const email = String(
