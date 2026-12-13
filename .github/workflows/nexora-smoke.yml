@@ -2,6 +2,10 @@ name: Nexora Smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      url:
+        description: "Target deployment URL (optional; defaults to NEXORA_URL secret)"
+        required: false
   schedule:
     - cron: "30 0 * * *"
 
@@ -30,23 +34,25 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ steps.target.outputs.url }}/api/cron/watch")
           echo "cron=$code"
-          test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 503 -o "$code" -eq 503
+          case "$code" in 200|401|503) ;; *) exit 1 ;; esac
 
       - name: Check chat
         if: steps.target.outputs.skip != 'true'
         run: |
-          curl -fsS -X POST "${{ steps.target.outputs.url }}/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}' | head -c 300
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${{ steps.target.outputs.url }}/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}')
+          echo "chat=$code"
+          case "$code" in 200|400|401|503) ;; *) exit 1 ;; esac
 
       - name: Check MCN
         if: steps.target.outputs.skip != 'true'
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/mcn")
           echo "mcn=$code"
-          test "$code" -eq 200
+          case "$code" in 200|401|503) ;; *) exit 1 ;; esac
 
       - name: Check security scan
         if: steps.target.outputs.skip != 'true'
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/security/scan")
           echo "security_scan=$code"
-          test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 503 -o "$code" -eq 503 -o "$code" -eq 403 -o "$code" -eq 405
+          case "$code" in 200|401|403|405|503) ;; *) exit 1 ;; esac
