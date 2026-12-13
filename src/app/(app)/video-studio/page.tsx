@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
@@ -97,6 +97,7 @@ export default function VideoStudioPage() {
               <Film className="h-3.5 w-3.5" /> Real PNG Thumbnail &amp; Frame Studio
             </div>
             <h1 className="mt-2 text-2xl font-semibold text-white">NEXORA Video Clipper &amp; Thumbnail Renderer</h1>
+<p className="mt-1 text-xs text-amber-300">Render worker offline: browser-local tools active.</p>
           </div>
           <Link href="/" className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-medium text-white hover:bg-white/10">
             <ArrowLeft className="h-3.5 w-3.5" /> Home

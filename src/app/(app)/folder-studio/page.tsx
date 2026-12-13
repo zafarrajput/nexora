@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -37,6 +37,7 @@ export default function FolderStudioPage() {
               PC Folder Studio
             </div>
             <h1 className="mt-2 text-2xl font-semibold text-white">Local Folder &amp; Media Workflow Queue</h1>
+<p className="mt-1 text-xs text-amber-300">Render worker offline: browser-local tools active.</p>
             <p className="mt-1 text-sm text-slate-400">
               Stage raw clips, photo edits, LUT presets, and WhatsApp approval notes for any creator workspace.
             </p>
