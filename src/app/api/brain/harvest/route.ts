@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { evolveFromInteraction, recallLearnedKnowledge } from '@/lib/selfEvolve';
 
 /**
@@ -29,7 +29,7 @@ export async function GET() {
         await evolveFromInteraction({
           serviceKeyName: 'creator-hq',
           queryTopic: topic,
-          summary: `Live Legal Trend (${f.region}): "${topic}" — trending public search interest harvested automatically.`,
+          summary: `Live Legal Trend (${f.region}): "${topic}" � trending public search interest harvested automatically.`,
           outputPayload: { source: 'Google Trends Public RSS', region: f.region, harvestedAt: new Date().toISOString() },
         });
       }
@@ -48,4 +48,8 @@ export async function GET() {
     brainGeneration: brain.brainGeneration,
     totalLearnedBlocks: brain.totalLearnedCount,
   });
+}
+
+export async function POST(req: NextRequest) {
+  return GET(req);
 }
