@@ -20,7 +20,7 @@ jobs:
           SECRET_URL: ${{ secrets.NEXORA_URL }}
         run: |
           URL="${INPUT_URL:-$SECRET_URL}"
-          URL="${URL%/}"
+          URL="$(printf '%s' "$URL" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//;s#/*$##')"
           if [ -z "$URL" ]; then
             echo "No target URL provided via input or NEXORA_URL secret; skipping smoke checks."
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -31,28 +31,45 @@ jobs:
 
       - name: Check cron watch
         if: steps.target.outputs.skip != 'true'
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ steps.target.outputs.url }}/api/cron/watch")
-          echo "cron=$code"
-          case "$code" in 200|401|503) ;; *) exit 1 ;; esac
+          BODY_FILE=$(mktemp)
+          set +e
+          code=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" -H "Authorization: Bearer $CRON_SECRET" "$TARGET_URL/api/cron/watch")
+          rc=$?
+          set -e
+          echo "curl_rc=$rc cron=$code"
+          if [ "$rc" -ne 0 ]; then
+            cat "$BODY_FILE" || true
+            exit "$rc"
+          fi
+          case "$code" in 200|401|503) ;; *) cat "$BODY_FILE"; exit 1 ;; esac
 
       - name: Check chat
         if: steps.target.outputs.skip != 'true'
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "${{ steps.target.outputs.url }}/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}')
+          code=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$TARGET_URL/api/chat" -H "Content-Type: application/json" -d '{"message":"ping"}')
           echo "chat=$code"
           case "$code" in 200|400|401|503) ;; *) exit 1 ;; esac
 
       - name: Check MCN
         if: steps.target.outputs.skip != 'true'
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/mcn")
+          code=$(curl -sS -o /dev/null -w "%{http_code}" "$TARGET_URL/api/mcn")
           echo "mcn=$code"
           case "$code" in 200|401|503) ;; *) exit 1 ;; esac
 
       - name: Check security scan
         if: steps.target.outputs.skip != 'true'
+        env:
+          TARGET_URL: ${{ steps.target.outputs.url }}
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/security/scan")
+          code=$(curl -sS -o /dev/null -w "%{http_code}" "$TARGET_URL/api/security/scan")
           echo "security_scan=$code"
           case "$code" in 200|401|403|405|503) ;; *) exit 1 ;; esac
