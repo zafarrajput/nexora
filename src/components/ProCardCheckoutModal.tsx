@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useState } from 'react';
 import { CreditCard, ShieldCheck, Check, X, Sparkles, Lock } from 'lucide-react';
@@ -7,15 +7,36 @@ interface ProCardCheckoutModalProps {
   open: boolean;
   onClose: () => void;
   defaultEmail?: string;
+  initialTier?: 'free' | 'go' | 'plus' | 'pro';
 }
 
-export default function ProCardCheckoutModal({ open, onClose, defaultEmail = '' }: ProCardCheckoutModalProps) {
+const TIER_OPTIONS: Array<{
+  id: 'free' | 'go' | 'plus' | 'pro';
+  name: string;
+  priceLabel: string;
+  strikeLabel?: string;
+  note: string;
+}> = [
+  { id: 'free', name: 'Free', priceLabel: 'Rs 0', note: 'Starter access' },
+  { id: 'go', name: 'Go', priceLabel: 'Rs 1,200', strikeLabel: 'Rs 1,400', note: '/month' },
+  { id: 'plus', name: 'Plus', priceLabel: 'Rs 4,500', strikeLabel: 'Rs 5,700', note: '/month' },
+  { id: 'pro', name: 'Pro', priceLabel: 'Rs 20,999', note: '/month' },
+];
+
+export default function ProCardCheckoutModal({
+  open,
+  onClose,
+  defaultEmail = '',
+  initialTier = 'go',
+}: ProCardCheckoutModalProps) {
   const [email, setEmail] = useState(defaultEmail);
-  const [plan, setPlan] = useState<'pro_monthly' | 'pro_yearly'>('pro_monthly');
+  const [plan, setPlan] = useState<'free' | 'go' | 'plus' | 'pro'>(initialTier);
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
   if (!open) return null;
+
+  const selectedTier = TIER_OPTIONS.find((t) => t.id === plan) ?? TIER_OPTIONS[1];
 
   async function handleCardCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -52,40 +73,41 @@ export default function ProCardCheckoutModal({ open, onClose, defaultEmail = '' 
         </button>
 
         <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-          <Sparkles className="h-3.5 w-3.5" /> NEXORA PRO • GLOBAL EDITION
+          <Sparkles className="h-3.5 w-3.5" /> NEXORA • CARD-ONLY BILLING
         </div>
 
-        <h3 className="text-xl font-bold tracking-tight">Upgrade to Unlimited Access</h3>
+        <h3 className="text-xl font-bold tracking-tight">Choose Your Plan</h3>
         <p className="mt-1 text-sm text-zinc-400">
-          International Credit & Debit Card billing only (Visa, Mastercard, Amex).
+          International Credit & Debit Card billing only (Lemon Squeezy, Paddle, Stripe).
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => setPlan('pro_monthly')}
-            className={`rounded-xl border p-3 text-left transition ${
-              plan === 'pro_monthly' ? 'border-emerald-500 bg-emerald-500/10' : 'border-zinc-800 bg-zinc-900/60'
-            }`}
-          >
-            <div className="text-xs text-zinc-400">Monthly</div>
-            <div className="mt-0.5 text-lg font-bold">$19<span className="text-xs font-normal text-zinc-400">/mo</span></div>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPlan('pro_yearly')}
-            className={`rounded-xl border p-3 text-left transition ${
-              plan === 'pro_yearly' ? 'border-emerald-500 bg-emerald-500/10' : 'border-zinc-800 bg-zinc-900/60'
-            }`}
-          >
-            <div className="text-xs text-emerald-400">Annual (Save 35%)</div>
-            <div className="mt-0.5 text-lg font-bold">$149<span className="text-xs font-normal text-zinc-400">/yr</span></div>
-          </button>
+          {TIER_OPTIONS.map((tier) => (
+            <button
+              key={tier.id}
+              type="button"
+              onClick={() => setPlan(tier.id)}
+              className={`rounded-xl border p-3 text-left transition ${
+                plan === tier.id
+                  ? 'border-emerald-500 bg-emerald-500/10'
+                  : 'border-zinc-800 bg-zinc-900/60'
+              }`}
+            >
+              <div className="text-xs text-zinc-400">{tier.name}</div>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="text-base font-bold">{tier.priceLabel}</span>
+                {tier.strikeLabel && (
+                  <span className="text-[11px] text-zinc-500 line-through">{tier.strikeLabel}</span>
+                )}
+              </div>
+              <div className="text-[11px] text-zinc-400">{tier.note}</div>
+            </button>
+          ))}
         </div>
 
         <ul className="mt-4 space-y-2 text-xs text-zinc-300">
-          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" /> Unlimited Lead Engine, Hermes 89 Skills & Creator HQ</li>
-          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" /> Full Self-Evolving Global Trend Intelligence</li>
+          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" /> Lead Engine, Hermes Skills & Creator HQ</li>
+          <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" /> Self-Evolving Global Trend Intelligence</li>
           <li className="flex items-center gap-2"><Check className="h-4 w-4 text-emerald-400" /> Instant activation • Cancel anytime</li>
         </ul>
 
@@ -108,7 +130,11 @@ export default function ProCardCheckoutModal({ open, onClose, defaultEmail = '' 
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60"
           >
             <CreditCard className="h-4 w-4" />
-            {loading ? 'Connecting Secure Card Gateway...' : `Continue with Card ($${plan === 'pro_yearly' ? '149' : '19'})`}
+            {loading
+              ? 'Connecting Secure Card Gateway...'
+              : plan === 'free'
+                ? 'Activate Free (Rs 0)'
+                : `Continue with Card (${selectedTier.priceLabel})`}
           </button>
         </form>
 
