@@ -192,3 +192,31 @@ box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129,
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.35) !important;
 }
+
+/* NEXORA Hard Container Lock */
+.nexora-card-still,
+.nexora-card-still *,
+.nexora-card-still:hover,
+.nexora-card-still:hover * {
+  --tw-translate-x: 0 !important;
+  --tw-translate-y: 0 !important;
+  --tw-scale-x: 1 !important;
+  --tw-scale-y: 1 !important;
+  --tw-rotate: 0deg !important;
+}
+
+.nexora-card-still,
+.nexora-card-still:hover,
+.nexora-card-still:focus-within {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 26px -6px rgba(16, 185, 129, 0.28) !important;
+}
+
+.nexora-card-still .nexora-item-motion,
+.nexora-card-still .nexora-item-motion:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.35) !important;
+}
