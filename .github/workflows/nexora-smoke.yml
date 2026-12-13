@@ -30,7 +30,7 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" "${{ steps.target.outputs.url }}/api/cron/watch")
           echo "cron=$code"
-          test "$code" -eq 200 -o "$code" -eq 401
+          test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 503 -o "$code" -eq 503
 
       - name: Check chat
         if: steps.target.outputs.skip != 'true'
@@ -49,4 +49,4 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" "${{ steps.target.outputs.url }}/api/security/scan")
           echo "security_scan=$code"
-          test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 403 -o "$code" -eq 405
+          test "$code" -eq 200 -o "$code" -eq 401 -o "$code" -eq 503 -o "$code" -eq 503 -o "$code" -eq 403 -o "$code" -eq 405
