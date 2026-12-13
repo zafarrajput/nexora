@@ -96,7 +96,7 @@ export default function AskNexoraFloatingPopup() {
       </button>
 
       {open && (
-        <div style={{ position: "fixed", bottom: "84px", right: "20px" }} className="z-50 flex h-[480px] w-[92vw] max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#101014] text-white shadow-2xl">
+        <div style={{ position: "fixed", bottom: "84px", right: "20px" }} className="nexora-card-still z-50 flex h-[480px] w-[92vw] max-w-md flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-[#101014] text-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-emerald-400" />
@@ -157,10 +157,10 @@ export default function AskNexoraFloatingPopup() {
               className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
             />
             <VoiceMicButton onInterim={(t) => setInput(t)} onTranscript={(t) => setInput(t)} />
-            <button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-50"
+            
+    param($m)
+    if ($m.Value -match 'nexora-item-motion') { $m.Value } else { $m.Groups[1].Value + 'nexora-item-motion ' + $m.Groups[2].Value }
+  
             >
               <Send className="h-3.5 w-3.5" /> Send
             </button>
@@ -170,6 +170,7 @@ export default function AskNexoraFloatingPopup() {
     </>
   );
 }
+
 
 
 
