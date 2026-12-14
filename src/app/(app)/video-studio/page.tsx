@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
@@ -133,6 +133,7 @@ export default function VideoStudioPage() {
 
         <canvas ref={canvasRef} className="hidden" />
       </div>
-    </main>
+    <section class='mx-auto mt-6 max-w-6xl rounded-2xl border border-white/10 bg-[#090d18]/90 p-5 text-xs text-slate-200'>02 · Post-Suite Render — LUTs (Drama Warm / Historical / Crisp) · Pacing (0-3s hook, 1-2s cliffhanger) · Audio (-14 LUFS, VO ducking)</section>
+</main>
   );
 }
