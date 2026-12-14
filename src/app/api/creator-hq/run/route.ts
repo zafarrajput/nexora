@@ -1,4 +1,4 @@
-import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
+﻿import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -43,23 +43,23 @@ function getServiceSupabase() {
 
 const NICHE_HOOK_TEMPLATES: Record<string, string[]> = {
   ai: [
-'"AI is replacing [job] — here are 3 prompts that save 10 hours/week."',
-'"I tested 5 AI tools so you don\'t waste money — #3 is free."',
-'"Stop using ChatGPT wrong — this one setting changes everything."',
+'"AI is replacing [job] â€” here are 3 prompts that save 10 hours/week."',
+'"I tested 5 AI tools so you don\'t waste money â€” #3 is free."',
+'"Stop using ChatGPT wrong â€” this one setting changes everything."',
 '"The AI prompt that got me [result] in 48 hours."',
 '"Why 90% of creators fail at AI video editing (and how to fix it)."',
   ],
   marketing: [
 '"This $0 marketing hack got us [X] followers in 30 days."',
 '"The competitor strategy nobody talks about (steal this)."',
-'"Why your reels get 0 views — 3 fixes that actually work."',
-'"I analyzed 100 viral posts — here\'s the pattern."',
+'"Why your reels get 0 views â€” 3 fixes that actually work."',
+'"I analyzed 100 viral posts â€” here\'s the pattern."',
 '"The content formula that converts scrollers into buyers."',
   ],
   finance: [
-'"I started with Rs 0 — here\'s how I built my first income stream."',
+'"I started with Rs 0 â€” here\'s how I built my first income stream."',
 '"The side hustle that pays Rs [X]/month (no experience needed)."',
-'"Stop saving money — do this instead for 10x returns."',
+'"Stop saving money â€” do this instead for 10x returns."',
 '"The financial mistake that costs Pakistani creators Rs 50k/year."',
 '"How I made my first Rs 100k online (step-by-step)."',
   ],
@@ -82,10 +82,10 @@ function getNicheKey(topic: string): string {
 }
 
 const GENERAL_HOOKS = [
-'"This trend is blowing up — here\'s how to ride it."',
+'"This trend is blowing up â€” here\'s how to ride it."',
 '"The #1 mistake everyone makes in [topic]."',
-'"I tried [topic] for 7 days — here\'s what happened."',
-'"Save this before it gets deleted — [topic] secrets."',
+'"I tried [topic] for 7 days â€” here\'s what happened."',
+'"Save this before it gets deleted â€” [topic] secrets."',
 '"Why nobody is talking about [topic] (but they should)."',
 ];
 
@@ -98,20 +98,20 @@ function generateHooks(topic: string): string[] {
 
 function generateReelScript(topic: string, audience: string): string {
   const hooks = generateHooks(topic);
-  return `REEL / SHORTS SCRIPT\n━━━━━━━━━━━━━━━━━━━━\nHook (0-3s): ${hooks[0]}\nBody (3-15s): Break down the core insight — 3 quick points that deliver real value.\nCTA (15-30s): "Save this for later + follow for more [${topic}] tips."\nTarget: ${audience}`;
+  return `REEL / SHORTS SCRIPT\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\nHook (0-3s): ${hooks[0]}\nBody (3-15s): Break down the core insight â€” 3 quick points that deliver real value.\nCTA (15-30s): "Save this for later + follow for more [${topic}] tips."\nTarget: ${audience}`;
 }
 
 function generateLongFormOutline(topic: string, audience: string): string {
-  return `LONG-FORM VIDEO OUTLINE\n━━━━━━━━━━━━━━━━━━━━\nTitle: ${topic} — The Complete Breakdown for ${audience}\nThumbnail: High-contrast split face + 3-word punchline\n0:00 — Hook: "If you\'re doing [${topic}] wrong, this video saves you months."\n0:30 — Context: Why this matters right now\n1:30 — Point 1: The biggest misconception\n4:00 — Point 2: The framework that actually works\n7:00 — Point 3: Real example / case study\n9:30 — CTA: Subscribe + comment your biggest challenge`;
+  return `LONG-FORM VIDEO OUTLINE\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\nTitle: ${topic} â€” The Complete Breakdown for ${audience}\nThumbnail: High-contrast split face + 3-word punchline\n0:00 â€” Hook: "If you\'re doing [${topic}] wrong, this video saves you months."\n0:30 â€” Context: Why this matters right now\n1:30 â€” Point 1: The biggest misconception\n4:00 â€” Point 2: The framework that actually works\n7:00 â€” Point 3: Real example / case study\n9:30 â€” CTA: Subscribe + comment your biggest challenge`;
 }
 
 function generateCarouselSlides(topic: string): string {
-  return `CAROUSEL SLIDES (6-8 slides)\n━━━━━━━━━━━━━━━━━━━━\nSlide 1: "The [${topic}] framework nobody teaches"\nSlide 2: The problem — why most creators fail\nSlide 3: Mistake #1 + the fix\nSlide 4: Mistake #2 + the fix\nSlide 5: The 3-step framework\nSlide 6: Real results / social proof\nSlide 7: Save this + follow for more`;
+  return `CAROUSEL SLIDES (6-8 slides)\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\nSlide 1: "The [${topic}] framework nobody teaches"\nSlide 2: The problem â€” why most creators fail\nSlide 3: Mistake #1 + the fix\nSlide 4: Mistake #2 + the fix\nSlide 5: The 3-step framework\nSlide 6: Real results / social proof\nSlide 7: Save this + follow for more`;
 }
 
 function generateXThread(topic: string): string {
   const hooks = generateHooks(topic);
-  return `X (TWITTER) THREAD\n━━━━━━━━━━━━━━━━━━━━\n1/ ${hooks[0]}\n2/ Here\'s the breakdown:\n• Point 1\n• Point 2\n• Point 3\n3/ Most people miss this — the real secret is...\n4/ Save this thread + follow for daily [${topic}] insights`;
+  return `X (TWITTER) THREAD\nâ”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”\n1/ ${hooks[0]}\n2/ Here\'s the breakdown:\nâ€¢ Point 1\nâ€¢ Point 2\nâ€¢ Point 3\n3/ Most people miss this â€” the real secret is...\n4/ Save this thread + follow for daily [${topic}] insights`;
 }
 
 function computeViralScore(topic: string): { score: number; retention: number; ctr: number } {
@@ -122,28 +122,6 @@ function computeViralScore(topic: string): { score: number; retention: number; c
   const retention = Math.min(95, base + (hasPowerWord ? 8 : 0) + (hasNumber ? 4 : 0));
   const ctr = Math.min(92, base + (hasPowerWord ? 10 : 0) + (len > 20 ? 5 : 0));
   return { score: Math.min(96, Math.round((retention * 0.55 + ctr * 0.45))), retention, ctr };
-}
-
-export async function POST(req: NextRequest) {
-  try {
-
-
-  if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  return (
-    req.headers.get('x-real-ip')?.trim() ||
-    req.headers.get('cf-connecting-ip')?.trim() ||
-    'unknown-ip'
-  );
-}
-
-function getServiceSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
-  return createClient(url, serviceKey, { auth: { persistSession: false } });
 }
 
 export async function POST(req: NextRequest) {
@@ -222,7 +200,7 @@ export async function POST(req: NextRequest) {
             code: 'IP_FREE_LIMIT_REACHED',
             remainingFree: 0,
             error:
-              'Is IP / Device se 5 free Creator HQ runs poore ho chuke hain. Naye account se free trial nahi milega — Pro Plan unlock karein.',
+              'Is IP / Device se 5 free Creator HQ runs poore ho chuke hain. Naye account se free trial nahi milega â€” Pro Plan unlock karein.',
           },
           { status: 402 }
         );
@@ -257,7 +235,7 @@ export async function POST(req: NextRequest) {
       viralScore: Math.min(96, score),
       sources: ['YouTube Trending', 'Instagram Reels', 'Substack & Medium', 'X / News Watch'],
       pack: {
-        reel: `Hook: "${topic} — 90% creators yeh ghalti kar rahe hain." | CTA: Part 2 ke liye save karein.`,
+        reel: `Hook: "${topic} â€” 90% creators yeh ghalti kar rahe hain." | CTA: Part 2 ke liye save karein.`,
         youtubeLong: `Title: ${topic} Breakdown (${audience}) | Thumbnail: High-contrast split face + 3-word punchline.`,
         carousel: `Slide 1 Hook -> Slide 2 Competitor Gap -> Slide 3 Framework -> Slide 4 CTA.`,
         articleAndPost: `Article angle + X thread drafted in bilingual/clean format ($0 external API cost).`,
