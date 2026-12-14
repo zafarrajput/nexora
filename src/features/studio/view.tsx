@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Film, Check } from 'lucide-react';
 import { usePostSuite } from '@/features/studio/engine';
 import { Button } from '@/components/ui';
