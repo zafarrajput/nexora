@@ -116,7 +116,7 @@ export default function ClaudePlaybookHubCard({
       const data = await res.json();
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (typeof window !== 'undefined' && (window.location.href = '/pricing') || data?.code === 'IP_FREE_LIMIT_REACHED') onUpgradeClick?.();
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') onUpgradeClick?.();
         setNote(data?.error || 'فری حد مکمل ہو گئی ہے۔ Pro پلان unlock کریں۔');
         return;
       }

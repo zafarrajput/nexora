@@ -126,7 +126,7 @@ export default function HermesSkillHubCard({
         if (typeof data?.remainingFree === 'number') {
           setRemainingFree(data.remainingFree);
         }
-        if (typeof window !== 'undefined' && (window.location.href = '/pricing') || data?.code === 'IP_FREE_LIMIT_REACHED') {
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') {
           onUpgradeClick?.();
         }
         setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
