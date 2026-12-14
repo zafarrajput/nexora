@@ -193,7 +193,7 @@ export default function LeadAutomationStudioCard({
 
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => { if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing?from=leads'; return; } setIsOpen(true); }}
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-500"
           >
             Open Lead Engine <ExternalLink size={15} />

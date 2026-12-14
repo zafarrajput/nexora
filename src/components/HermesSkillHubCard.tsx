@@ -189,7 +189,7 @@ export default function HermesSkillHubCard({
 
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => { if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing?from=hermes'; return; } setIsOpen(true); }}
             className="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-500"
           >
             Open Skill Hub <ExternalLink size={15} />

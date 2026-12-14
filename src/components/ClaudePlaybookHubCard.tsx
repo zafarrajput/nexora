@@ -170,7 +170,7 @@ export default function ClaudePlaybookHubCard({
 
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => { if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing?from=playbook'; return; } setIsOpen(true); }}
             className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-500"
           >
             Open Playbook <ExternalLink size={15} />

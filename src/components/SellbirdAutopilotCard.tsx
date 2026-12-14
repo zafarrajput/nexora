@@ -176,7 +176,7 @@ export default function SellbirdAutopilotCard({
 
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => { if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing?from=sellbird'; return; } setIsOpen(true); }}
             className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
           >
             Open Sellbird <ExternalLink size={15} />
