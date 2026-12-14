@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Circle, Plus, Trash2 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
@@ -19,11 +19,16 @@ export function ChallengesView() {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<ChallengeCategory>('growth');
   const [severity, setSeverity] = useState<ChallengeSeverity>('medium');
+  const [diagLoading, setDiagLoading] = useState(false);
+  const [diagMap, setDiagMap] = useState<Record<string, { note: string; source: string }>>({});
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
     addChallenge({ title: title.trim(), description: description.trim(), category, severity, status: 'diagnosing' });
+    const key = title.trim().toLowerCase();
+    setDiagLoading(true);
+    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Diagnose creator bottleneck in 2 short lines: ' + title.trim() + ' (' + category + ', ' + severity + ')' }) }).then(r => r.ok ? r.json() : null).then(d => { const txt = typeof d?.reply === 'string' ? d.reply : (typeof d?.text === 'string' ? d.text : 'Check 3s hook retention, thumbnail contrast, and upload cadence.'); setDiagMap(prev => ({ ...prev, [key]: { note: txt.slice(0, 320), source: d ? 'api/chat' : 'local-fallback' } })); }).catch(() => { setDiagMap(prev => ({ ...prev, [key]: { note: 'Check 3s hook retention, thumbnail contrast, and upload cadence.', source: 'local-fallback' } })); }).finally(() => setDiagLoading(false));
     logAudit(`Challenge created: ${title.trim()}`, 'challenges');
     setTitle(''); setDescription('');
   };
@@ -72,14 +77,14 @@ export function ChallengesView() {
                   <div className="flex items-center gap-2">
                     <Badge tone={challenge.severity}>{challenge.severity}</Badge>
                     <Badge tone={challenge.status}>{challenge.status}</Badge>
-                    <button type="button" onClick={() => deleteChallenge(challenge.id)} aria-label={`Delete ${challenge.title}`} className="text-muted hover:text-red-300"><Trash2 size={17} /></button>
+                    <button type="button" onClick={() => deleteChallenge(challenge.id)} disabled={diagLoading} aria-label={`Delete ${challenge.title}`} className="text-muted hover:text-red-300"><Trash2 size={17} /></button>
                   </div>
                 </div>
                 <div className="mt-4 flex items-center gap-3">
                   <div className="flex-1"><ProgressBar value={pct} /></div>
                   <span className="text-sm font-medium text-accent">{doneSteps}/{challenge.steps.length} steps</span>
                 </div>
-                <ol className="mt-4 space-y-2">
+                {diagMap[challenge.title.trim().toLowerCase()] && (<div className="mt-3 rounded-xl border border-white/10 bg-black/40 p-3 text-xs text-slate-200"><span className="font-semibold text-accent">Diagnosis ({diagMap[challenge.title.trim().toLowerCase()].source}):</span> {diagMap[challenge.title.trim().toLowerCase()].note}</div>)}`n                <ol className="mt-4 space-y-2">
                   {challenge.steps.map((step, i) => (
                     <li key={step.id} className="flex items-center gap-2.5 text-sm">
                       <button type="button" aria-label={step.completed ? 'Mark step not done' : 'Mark step done'} onClick={() => toggleStep(challenge.id, step.id)} className="shrink-0 text-accent">
