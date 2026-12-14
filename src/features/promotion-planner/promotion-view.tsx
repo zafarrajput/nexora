@@ -29,6 +29,7 @@ export function PromotionView() {
   const [endDate, setEndDate] = useState(todayISO());
   const [notes, setNotes] = useState('');
   const [guardMessage, setGuardMessage] = useState('');
+  const [promoBrief, setPromoBrief] = useState('');
 
   const totals = useMemo(() => promotions.reduce(
     (acc, p) => ({ budget: acc.budget + p.budget, spent: acc.spent + p.spent }),
@@ -56,6 +57,7 @@ export function PromotionView() {
       notes: notes.trim(),
     });
     logAudit(`Campaign scheduled: ${name.trim()}`, 'promotions');
+    fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'2-line funnel tip for '+name.trim()+' on '+channel})}).then(r=>r.ok?r.json():null).then(d=>setPromoBrief(String(d?.reply||d?.text||'Lead with 3s hook, retarget 50% viewers, cap CPA.').slice(0,260))).catch(()=>setPromoBrief('Lead with 3s hook, retarget 50% viewers, cap CPA.'));
     setName('');
     setNotes('');
   };
@@ -73,7 +75,8 @@ export function PromotionView() {
           value={money(totals.spent)}
           hint={totals.budget ? `${Math.round((totals.spent / totals.budget) * 100)}% of planned budget` : 'No spend recorded yet'}
         />
-        <StatCard label="Active campaigns" value={String(activeCount)} hint="Running right now" />
+        {promoBrief && <div className="mt-4 rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-slate-200"><span className="font-semibold text-accent">Funnel brief:</span> {promoBrief}</div>}
+      <StatCard label="Active campaigns" value={String(activeCount)} hint="Running right now" />
       </div>
 
       <form onSubmit={onSubmit} className="card mt-6 grid gap-3 md:grid-cols-2">

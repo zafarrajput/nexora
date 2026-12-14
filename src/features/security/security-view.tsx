@@ -1,4 +1,5 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { LiveSystemsPanel } from '@/components/system/LiveSystemsPanel';
 import { Activity, Clock3, KeyRound, ShieldCheck, Siren } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
@@ -16,6 +17,8 @@ const RULES = [
 export function SecurityView() {
   const auditLogs = useAppStore((s) => s.auditLogs);
   const user = useAppStore((s) => s.user);
+  const [liveBridge, setLiveBridge] = useState<'checking' | 'live' | 'local'>('checking');
+  useEffect(() => { fetch('/api/mcn', { cache: 'no-store' }).then(r => setLiveBridge(r.ok ? 'live' : 'local')).catch(() => setLiveBridge('local')); }, []);
   const critical = auditLogs.filter((l) => l.severity === 'critical').length;
   const warnings = auditLogs.filter((l) => l.severity === 'warning').length;
 
@@ -27,7 +30,7 @@ export function SecurityView() {
         <StatCard label="Audit events" value={String(auditLogs.length)} hint="Retained in this workspace" accent />
         <StatCard label="Critical events" value={String(critical)} hint="Needs owner review" />
         <StatCard label="Warnings" value={String(warnings)} hint="Rate-limit or policy signals" />
-        <StatCard label="Your role" value={user?.role ?? 'guest'} hint={isSupabaseConfigured ? 'Supabase connected' : 'Local demo mode'} />
+        <StatCard label="Your role" value={user?.role ?? 'guest'} hint={isSupabaseConfigured ? 'Supabase connected' : 'Local demo mode · Bridge: {liveBridge}'} />
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
