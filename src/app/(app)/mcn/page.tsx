@@ -26,6 +26,12 @@ interface Guardrails {
   autoSafeZoneLock: boolean;
 }
 
+function McnLiveSyncBanner() {
+  const [status, setStatus] = useState<'checking' | 'synced' | 'local'>('checking');
+  useEffect(() => { fetch('/api/mcn', { cache: 'no-store' }).then(r => setStatus(r.ok ? 'synced' : 'local')).catch(() => setStatus('local')); }, []);
+  return <div className="mb-4 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-slate-300">MCN API Sync: <strong>{status}</strong></div>;
+}
+
 export default function McnHubPage() {
   const [channels, setChannels] = useState<ChannelItem[]>([]);
   const [guardrails, setGuardrails] = useState<Guardrails>({
@@ -258,6 +264,7 @@ export default function McnHubPage() {
             </div>
           </div>
         </div>
+      <McnLiveSyncBanner />
       </main>
     </div>
   );
