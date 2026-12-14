@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Activity, Flag, Lock, Plus, Trash2, Users } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { Badge, PageHeader, StatCard } from '@/components/ui';
@@ -22,6 +22,8 @@ export function AdminView() {
   const logAudit = useAppStore((s) => s.logAudit);
   const [ruleTitle, setRuleTitle] = useState('');
   const [ruleBody, setRuleBody] = useState('');
+  const [shieldStatus, setShieldStatus] = useState<'checking' | 'armed' | 'local'>('checking');
+  useEffect(() => { fetch('/api/security/shield', { cache: 'no-store' }).then(r => setShieldStatus(r.ok ? 'armed' : 'local')).catch(() => setShieldStatus('local')); }, []);
 
   if (user?.role !== 'owner') {
     return (<div className="card mx-auto mt-10 max-w-md text-center !py-10"><div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">SAFE_ZONE Alert: Owner account & API routes are guarded by NEXORA Defense Shield middleware.</div>
@@ -45,7 +47,7 @@ export function AdminView() {
         <StatCard label="Platform users" value={String(platformUsers.length)} hint="Demo roster (local mode)" accent />
         <StatCard label="Feature flags on" value={String(featureFlags.filter((f) => f.enabled).length)} hint={`of ${featureFlags.length} flags`} />
         <StatCard label="Audit events" value={String(auditLogs.length)} hint="Latest activity below" />
-        <StatCard label="System health" value={isSupabaseConfigured ? 'Connected' : 'Local mode'} hint={isSupabaseConfigured ? 'Supabase Auth + DB live' : 'Add Supabase keys in .env.local'} />
+        <StatCard label="System health" value={isSupabaseConfigured ? 'Connected' : 'Local mode'} hint={`${isSupabaseConfigured ? 'Supabase Auth + DB live' : 'Add Supabase keys in .env.local'} · Shield: ${shieldStatus}`} />
       </div>
       <section className="card mt-6">
         <h2 className="flex items-center gap-2 font-semibold"><Users size={18} className="text-accent" /> User management</h2>
