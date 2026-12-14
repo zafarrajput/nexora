@@ -133,9 +133,7 @@ export default function LeadAutomationStudioCard({
         if (typeof data?.remainingFree === 'number') {
           setRemainingFree(data.remainingFree);
         }
-        if (data?.code === 'IP_FREE_LIMIT_REACHED') {
-          onUpgradeClick?.();
-        }
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (typeof window !== 'undefined') { window.location.href = '/pricing?from=leads'; return; } onUpgradeClick?.(); }
         setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
         return;
       }

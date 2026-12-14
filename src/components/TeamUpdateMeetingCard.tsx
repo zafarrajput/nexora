@@ -114,6 +114,7 @@ export default function TeamUpdateMeetingCard({
 
   const handleToggleMeeting = () => {
     if (!canUseTool) {
+      if (typeof window !== 'undefined') { window.location.href = '/pricing?from=ai-agent-studio'; return; }
       onUpgradeClick?.();
       setNote('Live AI Agent Meeting users ke liye Paid feature hai.');
       return;
@@ -207,7 +208,7 @@ export default function TeamUpdateMeetingCard({
 
             {/* Create Your Agent For Any Work Form */}
             <form
-              onSubmit={handleCreateAgent}
+              onSubmit={(e) => { if (!canUseTool && typeof window !== 'undefined') { e.preventDefault(); window.location.href = '/pricing?from=ai-agent-studio'; return; } (handleCreateAgent)(e); }}
               className="mt-5 rounded-xl border border-slate-800 bg-[#121726] p-4"
             >
               <div className="flex items-center justify-between">

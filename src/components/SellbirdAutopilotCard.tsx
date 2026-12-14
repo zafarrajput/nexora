@@ -122,7 +122,7 @@ export default function SellbirdAutopilotCard({
       const data = await res.json();
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (data?.code === 'IP_FREE_LIMIT_REACHED') onUpgradeClick?.();
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (typeof window !== 'undefined') { window.location.href = '/pricing?from=sellbird'; return; } onUpgradeClick?.(); }
         setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
         return;
       }
