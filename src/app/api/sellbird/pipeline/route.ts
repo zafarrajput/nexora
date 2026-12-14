@@ -137,7 +137,7 @@ export async function POST(request: Request) {
   if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   const result = approveLead(lead, body.reviewer ?? "system", body.notes ?? "");
   leadsStore = leadsStore.map((l) => (l.id === lead.id ? result.lead : l));
-  await persistAllLeads();
+  await upsertLeadToSupabase(result.lead);
   return NextResponse.json(result);
   }
 
@@ -147,7 +147,7 @@ export async function POST(request: Request) {
   if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   const result = rejectLead(lead, body.reviewer ?? "system", body.notes ?? "");
   leadsStore = leadsStore.map((l) => (l.id === lead.id ? result.lead : l));
-  await persistAllLeads();
+  await upsertLeadToSupabase(result.lead);
   return NextResponse.json(result);
   }
 
@@ -157,7 +157,7 @@ export async function POST(request: Request) {
   if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   const result = flagLead(lead, body.reviewer ?? "system", body.notes ?? "");
   leadsStore = leadsStore.map((l) => (l.id === lead.id ? result.lead : l));
-  await persistAllLeads();
+  await upsertLeadToSupabase(result.lead);
   return NextResponse.json(result);
   }
 
@@ -167,7 +167,7 @@ export async function POST(request: Request) {
   if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
   const updated = advanceOutreach(lead);
   leadsStore = leadsStore.map((l) => (l.id === lead.id ? updated : l));
-  await persistAllLeads();
+  await upsertLeadToSupabase(updated);
   return NextResponse.json({ lead: updated });
   }
 
