@@ -113,7 +113,7 @@ export default function VideoStudioPage() {
               <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setPhotoUrl(URL.createObjectURL(f)); }} className="mt-1 block w-full text-xs text-slate-400" />
             </label>
             <button type="button" onClick={renderThumbnailPng} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-500 to-emerald-500 px-5 py-2.5 text-xs font-semibold text-slate-950">
-              <Download className="h-4 w-4" /> Render &amp; Download 1280×720 PNG
+              <Download className="h-4 w-4" /> Render &amp; Download 1280Ã—720 PNG
             </button>
           </div>
 
@@ -133,7 +133,7 @@ export default function VideoStudioPage() {
 
         <canvas ref={canvasRef} className="hidden" />
       </div>
-    <section class='mx-auto mt-6 max-w-6xl rounded-2xl border border-white/10 bg-[#090d18]/90 p-5 text-xs text-slate-200'>02 · Post-Suite Render — LUTs (Drama Warm / Historical / Crisp) · Pacing (0-3s hook, 1-2s cliffhanger) · Audio (-14 LUFS, VO ducking)</section>
+    <section className='mx-auto mt-6 max-w-6xl rounded-2xl border border-white/10 bg-[#090d18]/90 p-5 text-xs text-slate-200'>02 Â· Post-Suite Render â€” LUTs (Drama Warm / Historical / Crisp) Â· Pacing (0-3s hook, 1-2s cliffhanger) Â· Audio (-14 LUFS, VO ducking)</section>
 </main>
   );
 }
