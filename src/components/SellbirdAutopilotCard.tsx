@@ -164,7 +164,7 @@ export default function SellbirdAutopilotCard({
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                    <Lock size={11} /> 1 Trial / IP ({FREE_RUN_LIMIT} Runs) · Pro Paid
+                    <Lock size={11} /> Daily Free Trial ({FREE_RUN_LIMIT} Runs) · Upgrade After Limit
                   </span>
                 )}
               </div>

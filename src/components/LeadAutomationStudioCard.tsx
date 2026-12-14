@@ -181,7 +181,7 @@ export default function LeadAutomationStudioCard({
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                    <Lock size={11} /> 1 Free Trial / IP (25 Leads) · Pro Paid
+                    <Lock size={11} /> Daily Free Trial (25 Leads) · Upgrade After Limit
                   </span>
                 )}
               </div>
