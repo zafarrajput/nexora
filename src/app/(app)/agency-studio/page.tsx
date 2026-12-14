@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -10,7 +10,7 @@ type LeadRow = {
   city: string;
   website: string;
   phone: string;
-  signals: string[];
+  signals?: string[];
   priority: string;
 };
 
@@ -21,18 +21,26 @@ export default function AgencyStudioPage() {
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [source, setSource] = useState('Ready');
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const discoverLeads = async () => {
     setLoading(true);
+    setErrorMsg('');
     try {
       const res = await fetch('/api/leads/discover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ niche, city, apifyToken }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErrorMsg(data?.error || `Lead discovery failed (HTTP ${res.status}).`);
+        return;
+      }
       setSource(data?.source || 'done');
       setLeads(Array.isArray(data?.leads) ? data.leads : []);
+    } catch {
+      setErrorMsg('Network error while contacting /api/leads/discover.');
     } finally {
       setLoading(false);
     }
@@ -42,8 +50,8 @@ export default function AgencyStudioPage() {
     const header = 'Name,City,Website,Phone,Priority,Signals\n';
     const rows = leads
       .map((l) =>
-        [l.name, l.city, l.website, l.phone, l.priority, l.signals.join(' | ')]
-          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+        [l.name, l.city, l.website, l.phone, l.priority, (l.signals ?? []).join(' | ')]
+          .map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`)
           .join(',')
       )
       .join('\n');
@@ -88,6 +96,12 @@ export default function AgencyStudioPage() {
           </div>
         </div>
 
+        {errorMsg && (
+          <div className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs text-rose-200" role="alert">
+            {errorMsg}
+          </div>
+        )}
+
         {leads.length > 0 && (
           <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#090d18]/90">
             <table className="w-full text-left text-xs">
@@ -106,7 +120,7 @@ export default function AgencyStudioPage() {
                     <td className="p-3 font-medium text-white">{l.name}</td>
                     <td className="p-3 text-slate-300">{l.website}</td>
                     <td className="p-3 text-slate-300">{l.phone}</td>
-                    <td className="p-3 text-amber-200">{l.signals.join(', ')}</td>
+                    <td className="p-3 text-amber-200">{(l.signals ?? []).join(', ')}</td>
                     <td className="p-3 text-emerald-300">{l.priority}</td>
                   </tr>
                 ))}
