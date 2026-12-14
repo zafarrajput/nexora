@@ -38,7 +38,7 @@ function normalizeLive(raw: any, seed: SeedAnalysis): SeedAnalysis | null {
     visual: String(s?.visual || seed.scenes[i]?.visual || ""),
     voiceover: String(s?.voiceover || seed.scenes[i]?.voiceover || ""),
     overlay: String(s?.overlay || seed.scenes[i]?.overlay || ""),
-  })).filter((s) => s.visual || s.voiceover);
+  })).filter((s: { visual: string; voiceover: string }) => s.visual || s.voiceover);
   if (scenes.length === 0) return null;
   const competitorsRaw = Array.isArray(raw.competitors) ? raw.competitors : [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -284,4 +284,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid request payload" }, { status: 400 });
   }
 }
+
 
