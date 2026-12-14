@@ -25,8 +25,14 @@ function parseLooseJson(text: string): any {
   }
 }
 
+function cleanHandle(raw?: string): string {
+  const v = String(raw || "").trim();
+  if (!v) return "@creator-channel";
+  return v.startsWith("@") ? v : `@${v.replace(/\s+/g, "")}`;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function normalizeLive(raw: any, seed: SeedAnalysis): SeedAnalysis | null {
+function normalizeLive(raw: any, channelHandle: string, seed: SeedAnalysis): SeedAnalysis | null {
   if (!raw || typeof raw !== "object") return null;
   const wb = raw.winningBook;
   if (!wb || typeof wb.title !== "string" || !wb.title.trim() || typeof wb.hook !== "string" || !wb.hook.trim()) return null;
@@ -34,32 +40,33 @@ function normalizeLive(raw: any, seed: SeedAnalysis): SeedAnalysis | null {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const scenes = scenesRaw.map((s: any, i: number) => ({
     scene: Number(s?.scene || i + 1),
-    timecode: typeof s?.timecode === "string" && s.timecode.trim() ? s.timecode : seed.scenes[i]?.timecode || `00:00:${String(i * 15).padStart(2, "0")}`,
-    visual: String(s?.visual || seed.scenes[i]?.visual || ""),
-    voiceover: String(s?.voiceover || seed.scenes[i]?.voiceover || ""),
-    overlay: String(s?.overlay || seed.scenes[i]?.overlay || ""),
+    timecode: typeof s?.timecode === "string" && s.timecode.trim() ? s.timecode : seed.scenes[i]?.timecode || `00:00:${String(i * 15).padStart(2, "0")}:00`,
+    visual: String(s?.visual || ""),
+    voiceover: String(s?.voiceover || ""),
+    overlay: String(s?.overlay || ""),
   })).filter((s: { visual: string; voiceover: string }) => s.visual || s.voiceover);
   if (scenes.length === 0) return null;
   const competitorsRaw = Array.isArray(raw.competitors) ? raw.competitors : [];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const competitors = competitorsRaw.slice(0, 5).map((c: any, i: number) => ({
-    title: String(c?.title || seed.competitors[i]?.title || `Competitor #${i + 1}`),
-    views: Number(c?.views || seed.competitors[i]?.views || 0),
-    hookType: String(c?.hookType || seed.competitors[i]?.hookType || "Curiosity gap"),
-    durationSec: Number(c?.durationSec || seed.competitors[i]?.durationSec || 40),
-    retentionScore: Number(c?.retentionScore || seed.competitors[i]?.retentionScore || 85),
+    title: String(c?.title || `Competitor Idea #${i + 1}`),
+    views: Number(c?.views || 250000),
+    hookType: String(c?.hookType || "Curiosity gap"),
+    durationSec: Number(c?.durationSec || 40),
+    retentionScore: Number(c?.retentionScore || 85),
   }));
+  const niche = typeof raw.niche === "string" && raw.niche.trim() ? raw.niche.trim() : "Creator Channel Niche";
   return {
-    channelHandle: seed.channelHandle,
-    niche: typeof raw.niche === "string" && raw.niche.trim() ? raw.niche : seed.niche,
-    detectedStyle: typeof raw.detectedStyle === "string" && raw.detectedStyle.trim() ? raw.detectedStyle : seed.detectedStyle,
+    channelHandle,
+    niche,
+    detectedStyle: typeof raw.detectedStyle === "string" && raw.detectedStyle.trim() ? raw.detectedStyle.trim() : "Native format matching the channel handle and audience",
     competitors: competitors.length ? competitors : seed.competitors,
     winningBook: {
-      title: String(wb.title),
-      hook: String(wb.hook),
-      angle: String(wb.angle || seed.winningBook.angle),
-      payoutEstimate: String(wb.payoutEstimate || seed.winningBook.payoutEstimate),
-      whyItWins: String(wb.whyItWins || seed.winningBook.whyItWins),
+      title: String(wb.title).trim(),
+      hook: String(wb.hook).trim(),
+      angle: String(wb.angle || `Tailored for ${channelHandle} (${niche})`).trim(),
+      payoutEstimate: String(wb.payoutEstimate || `Estimated RPM tier for ${niche}`).trim(),
+      whyItWins: String(wb.whyItWins || "Matches audience intent and opening retention.").trim(),
     },
     scenes,
     dataSource: "live-harvest",
@@ -67,22 +74,21 @@ function normalizeLive(raw: any, seed: SeedAnalysis): SeedAnalysis | null {
 }
 
 async function generateLiveAnalysis(input: {
-  channelHandle?: string;
+  channelHandle: string;
   topic?: string;
   duration?: string;
   seed: SeedAnalysis;
 }): Promise<{ analysis: SeedAnalysis; provider: string; model: string } | null> {
   liveError = null;
-  const seed = input.seed;
   const prompt = [
     "You are NEXORA Auto Channel & Competitor Studio.",
-    `Channel: ${input.channelHandle || seed.channelHandle}`,
-    `Topic override: ${input.topic?.trim() || "(auto-pick from niche)"}`,
+    "Infer the user's channel niche strictly from their channel handle and topic override. Do NOT force historical or desert-fortress themes unless the channel is actually about history/warfare.",
+    `Channel Handle: ${input.channelHandle}`,
+    `Topic / Niche override: ${input.topic?.trim() || "(infer strictly from channel handle)"}`,
     `Duration: ${input.duration || "45s"}`,
     "Return ONLY a JSON object (no markdown) with shape:",
     '{"niche":string,"detectedStyle":string,"competitors":[{"title":string,"views":number,"hookType":string,"durationSec":number,"retentionScore":number}],"winningBook":{"title":string,"hook":string,"angle":string,"payoutEstimate":string,"whyItWins":string},"scenes":[{"scene":number,"timecode":string,"visual":string,"voiceover":string,"overlay":string}]}',
-    `Context seed (niche/style reference, improve it): ${JSON.stringify({ niche: seed.niche, detectedStyle: seed.detectedStyle, winningBook: seed.winningBook, competitors: seed.competitors })}`,
-    "Make hooks, views and retention realistic and specific. Exactly 3 scenes matching the duration.",
+    "Make hooks, competitor titles, views, retention, and all 3 scenes 100% specific to this user's niche.",
   ].join("\n");
   const errors: string[] = [];
   const controller = new AbortController();
@@ -111,14 +117,14 @@ async function generateLiveAnalysis(input: {
           const data = await res.json().catch(() => ({} as any));
           const text = typeof data?.choices?.[0]?.message?.content === "string" ? data.choices[0].message.content.trim() : "";
           if (res.ok && text) {
-            const normalized = normalizeLive(parseLooseJson(text), seed);
+            const normalized = normalizeLive(parseLooseJson(text), input.channelHandle, input.seed);
             if (normalized) return { analysis: normalized, provider: "groq", model };
             errors.push(`groq:${model}:bad-json-shape`);
           } else {
             errors.push(`groq:${res.status}:${model}`);
             const msg = String(data?.error?.message || "").toLowerCase();
             const modelOnly = res.status === 404 || /(decommission|deprecat|does not exist|not found|no access|model_permission|permission)/.test(msg) || String(data?.error?.code || "").toLowerCase().includes("model");
-            if (!modelOnly) break; // auth/quota errors apply to every model
+            if (!modelOnly) break;
           }
         } catch (err) {
           errors.push(`groq:error:${err instanceof Error ? err.message : "fetch_failed"}`);
@@ -148,7 +154,7 @@ async function generateLiveAnalysis(input: {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const text = Array.isArray(d?.candidates?.[0]?.content?.parts) ? d.candidates[0].content.parts.map((p: any) => p?.text || "").join("").trim() : "";
         if (r.ok && text) {
-          const normalized = normalizeLive(parseLooseJson(text), seed);
+          const normalized = normalizeLive(parseLooseJson(text), input.channelHandle, input.seed);
           if (normalized) return { analysis: normalized, provider: "gemini", model: "gemini-2.5-flash" };
           errors.push("gemini:bad-json-shape");
         } else {
@@ -199,22 +205,21 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const channelHandle = body?.channelHandle || body?.preset;
+    const channelHandle = cleanHandle(body?.channelHandle || body?.preset);
     const topic = body?.topic;
     const duration = body?.duration || "45s";
 
-    // Live LLM generation first (same provider order as /api/chat: Groq -> Gemini).
-    // source: "live" only when AI succeeds; "seed-fallback" on missing key / error / bad JSON.
-    let analysis = await analyzeChannelAndCompetitors({
+    const seed = await analyzeChannelAndCompetitors({
       channelHandle,
       topic,
       duration,
     });
+    let analysis = seed;
     let source: "live" | "seed-fallback" = "seed-fallback";
     let llmProvider: string | null = null;
     let llmDetail = "no live provider key configured (GROQ_API_KEY/GEMINI_API_KEY)";
 
-    const live = await generateLiveAnalysis({ channelHandle, topic, duration, seed: analysis });
+    const live = await generateLiveAnalysis({ channelHandle, topic, duration, seed });
     if (live) {
       analysis = live.analysis;
       source = "live";
@@ -272,7 +277,7 @@ export async function POST(req: NextRequest) {
       source,
       analysis,
       llmProvider,
-      llmStatus: source, // "live" | "seed-fallback"
+      llmStatus: source,
       llmDetail,
       workerStatus,
       workerDetail,
@@ -284,5 +289,3 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid request payload" }, { status: 400 });
   }
 }
-
-
