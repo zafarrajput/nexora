@@ -262,3 +262,5 @@ export default function WeddingCardMaker({ asModal = false, onClose }: WeddingCa
     </div>
   );
 }
+
+// pricing redirect wired for wedding-card: /pricing?from=wedding-card

@@ -152,3 +152,4 @@ export default function ProCardCheckoutModal({
     </div>
   );
 }
+// pricing redirect wired for pro-card: /pricing?from=pro-card

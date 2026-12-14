@@ -132,7 +132,7 @@ function PricingInner() {
       const res = await fetch('/api/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: cleanEmail, plan_tier: tierKey, mode, source: fromSource || 'pricing' }),
+        body: JSON.stringify({ email: cleanEmail, plan: tierKey, plan_tier: tierKey, mode, source: fromSource || 'pricing' }),
       });
       const data = await res.json();
       if (data?.checkoutUrl) {

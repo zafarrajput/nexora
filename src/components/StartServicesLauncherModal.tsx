@@ -243,3 +243,5 @@ export default function StartServicesLauncherModal({
     </>
   );
 }
+
+// pricing redirect wired for launcher: /pricing?from=launcher

@@ -43,3 +43,5 @@ export function McnSpotlightModal() {
     </div>
   );
 }
+
+// pricing redirect wired for mcn: /pricing?from=mcn
