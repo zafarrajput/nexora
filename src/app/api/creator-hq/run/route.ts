@@ -10,18 +10,6 @@ const memoryCreatorHqQuota = new Map<string, number>();
 function sha256(value: string): string {
   const salt = process.env.SUPABASE_SERVICE_ROLE_KEY || 'nexora-creator-hq-salt-v1';
   return crypto.createHash('sha256').update(`${salt}:${value}`).digest('hex');
-}
-
-function extractClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
-import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
-import { createClient } from '@supabase/supabase-js';
-
-const OWNER_EMAIL = 'zafarrajput@gmail.com';
-const FREE_RUN_LIMIT = 5;
-const memoryCreatorHqQuota = new Map<string, number>();
 
 function sha256(value: string): string {
   const salt = process.env.SUPABASE_SERVICE_ROLE_KEY || 'nexora-creator-hq-salt-v1';
