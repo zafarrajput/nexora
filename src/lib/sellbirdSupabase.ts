@@ -14,7 +14,7 @@ export async function loadLeadsFromSupabase(): Promise<Lead[] | null> {
  * Upsert a single lead into Supabase. Returns false if Supabase is not configured.
  */
 export async function upsertLeadToSupabase(lead: Lead): Promise<boolean> {
-  return sbUpsert(TABLE, [lead], "id").catch(() => false);
+  return sbUpsert(TABLE, [lead as unknown as Record<string, unknown>], "id").catch(() => false);
 }
 
 /**
@@ -50,7 +50,7 @@ export async function deleteLeadFromSupabase(leadId: string): Promise<boolean> {
  * Upsert multiple leads into Supabase. Returns false if Supabase is not configured.
  */
 export async function upsertLeadsToSupabase(leads: Lead[]): Promise<boolean> {
-  return sbUpsert(TABLE, leads, "id").catch(() => false);
+  return sbUpsert(TABLE, leads as unknown as Record<string, unknown>[], "id").catch(() => false);
 }
 
 
