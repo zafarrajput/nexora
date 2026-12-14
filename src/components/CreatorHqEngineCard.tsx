@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Newspaper,
   Sparkles,
@@ -32,8 +33,7 @@ function getOrCreateDeviceId(): string {
   if (typeof window === 'undefined') return '';
   const key = 'nexora_device_fp_v1';
   let existing = window.localStorage.getItem(key);
-  if (!existing) {
-    const raw = [
+  if (!existing) {    const raw = [
       navigator.userAgent,
       navigator.language,
       screen.width,
@@ -53,6 +53,7 @@ export default function CreatorHqEngineCard({
   isPaidUser = false,
   onUpgradeClick,
 }: CreatorHqEngineCardProps) {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [topic, setTopic] = useState('');
   const [audience, setAudience] = useState('Pakistan, India & Global Creators');
@@ -170,7 +171,7 @@ export default function CreatorHqEngineCard({
 
           <button
             type="button"
-            onClick={() => { if (remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing'; return; } setIsOpen(true); }}
+            onClick={() => { if (remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing'; return; } router.push('/content-hq'); }}
             className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500"
           >
             Open Creator HQ <ExternalLink size={15} />
