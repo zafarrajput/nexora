@@ -115,7 +115,7 @@ export default function CreatorHqEngineCard({
       const data = await res.json();
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (data?.code === 'IP_FREE_LIMIT_REACHED') onUpgradeClick?.();
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (onUpgradeClick) { onUpgradeClick(); } else if (typeof window !== 'undefined') { window.location.href = '/pricing'; } }
         setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
         return;
       }
@@ -170,7 +170,7 @@ export default function CreatorHqEngineCard({
 
           <button
             type="button"
-            onClick={() => setIsOpen(true)}
+            onClick={() => { if (remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing'; return; } setIsOpen(true); }}
             className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-500"
           >
             Open Creator HQ <ExternalLink size={15} />
