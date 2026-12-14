@@ -24,6 +24,7 @@ export default function Page() { return (
       <ClaudePlaybookHubCard role="owner" />
       <SellbirdAutopilotCard role="owner" />
       <CreatorHqEngineCard role="owner" />
+      <OwnerAuthenticatorCard role="owner" />
     </>
   ); }
 
