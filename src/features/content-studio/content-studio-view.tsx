@@ -44,7 +44,7 @@ export function ContentStudioView() {
     `HOOK (EN + UR): "${t}" — Wait till the 0:08 twist | Aakhri 5 second miss mat karna.`,
     `TITLE: ${t} | Bilingual Shorts Pack`,
     `SHOTS: 00:00-00:04 Hook | 00:04-00:22 Escalation | 00:22-00:35 Payoff + CTA`,
-  ].join('\n');
+  ].join('\n\n');
 
   const generatePack = async () => {
     const t =
@@ -131,7 +131,7 @@ export function ContentStudioView() {
         <select
           value={selectedId}
           onChange={(e) => setSelectedId(e.target.value)}
-          className="rounded-xl border border-white/10 bg-[#0A0D12] px-3 py-2 text-xs text-white"
+          className="rounded-xl border border-white/10 bg-[H0A0D12] px-3 py-2 text-xs text-white"
         >
           {channels.map((c) => (
             <option key={c.id} value={c.id}>{c.name} ({c.handle})</option>
