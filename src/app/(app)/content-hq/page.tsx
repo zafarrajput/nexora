@@ -28,7 +28,7 @@ interface SolverPayload {
 }
 
 export default function ContentHQPage() {
-  const [channelHandle, setChannelHandle] = useState("@dastaan-e-fatah");
+  const [channelHandle, setChannelHandle] = useState("");
   const [topic, setTopic] = useState("");
   const [duration, setDuration] = useState("45s");
   const [loading, setLoading] = useState(false);
@@ -119,13 +119,13 @@ export default function ContentHQPage() {
           <input
             value={channelHandle}
             onChange={(e) => setChannelHandle(e.target.value)}
-            placeholder="@dastaan-e-fatah or V Toon"
+            placeholder="@yourchannel (any niche: tech, news, vlog, history)"
             className="rounded-xl bg-zinc-950 border border-zinc-700 px-3 py-2.5 text-sm"
           />
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder="Optional override (leave blank for auto)"
+            placeholder="Niche / topic / language hint (leave blank to auto-detect)"
             className="rounded-xl bg-zinc-950 border border-zinc-700 px-3 py-2.5 text-sm"
           />
           <select
@@ -260,3 +260,4 @@ export default function ContentHQPage() {
     </div>
   );
 }
+
