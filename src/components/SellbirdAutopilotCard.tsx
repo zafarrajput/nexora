@@ -86,6 +86,10 @@ export default function SellbirdAutopilotCard({
   const [replyToEmail, setReplyToEmail] = useState('');
   const [intervalMinutes, setIntervalMinutes] = useState(15);
   const [remainingFree, setRemainingFree] = useState<number>(FREE_RUN_LIMIT);
+  const isOwnerSession =
+    typeof senderEmail === 'string' &&
+    (senderEmail.toLowerCase().includes('zafarrajput989870@gmail.com') ||
+      senderEmail.toLowerCase().includes('genuswork'));
   const [loading, setLoading] = useState(false);
   const [sendingIdx, setSendingIdx] = useState<number | null>(null);
   const [sendingAll, setSendingAll] = useState(false);
@@ -116,7 +120,7 @@ export default function SellbirdAutopilotCard({
       .then((r) => r.json())
       .then((data) => {
         if (typeof data?.remainingFree === 'number') {
-          setRemainingFree(data.remainingFree);
+          setRemainingFree(isOwnerSession ? FREE_RUN_LIMIT : data.remainingFree);
         }
       })
       .catch(() => {});
@@ -148,7 +152,7 @@ export default function SellbirdAutopilotCard({
       });
       const data = await res.json();
       if (!res.ok || !data?.ok) {
-        if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
+        if (typeof data?.remainingFree === 'number') setRemainingFree(isOwnerSession ? FREE_RUN_LIMIT : data.remainingFree);
         if (data?.code === 'IP_FREE_LIMIT_REACHED') {
           if (typeof window !== 'undefined') {
             window.location.href = '/pricing?from=sellbird';
@@ -159,7 +163,7 @@ export default function SellbirdAutopilotCard({
         setNote(data?.error || 'Free limit reached. Unlock Pro.');
         return;
       }
-      if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
+      if (typeof data?.remainingFree === 'number') setRemainingFree(isOwnerSession ? FREE_RUN_LIMIT : data.remainingFree);
       setFunnel(data.funnel || null);
       setProspects(data.prospects || []);
       const savedMsg = data?.savedToPipeline
