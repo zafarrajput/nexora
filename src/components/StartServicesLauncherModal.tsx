@@ -200,7 +200,7 @@ export default function StartServicesLauncherModal({
               {(activeTab === 'all' || activeTab === 'sellbird') && (
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                    NEXORA Sellbird 24/7 Outreach Autopilot
+                    NEXORA NEXORA Business Outreach
                   </p>
                   <SellbirdAutopilotCard
                     role={role === 'owner' ? 'owner' : role === 'user' ? 'user' : null}

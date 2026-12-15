@@ -152,7 +152,7 @@ export default function SellbirdAutopilotCard({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-semibold tracking-tight">
-                  Sellbird 24/7 Outreach Autopilot
+                  NEXORA Business Outreach
                 </h3>
                 {isOwner ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
@@ -179,7 +179,7 @@ export default function SellbirdAutopilotCard({
             onClick={() => { if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing?from=sellbird'; return; } setIsOpen(true); }}
             className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
           >
-            Open Sellbird <ExternalLink size={15} />
+            Open Outreach <ExternalLink size={15} />
           </button>
         </div>
       </section>
@@ -193,7 +193,7 @@ export default function SellbirdAutopilotCard({
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0d111d] p-6 text-white shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
-                <h2 className="text-lg font-bold">Sellbird 24/7 Outreach Autopilot</h2>
+                <h2 className="text-lg font-bold">NEXORA Business Outreach</h2>
                 <p className="mt-1 text-xs text-slate-400">
                   Zero external API bill — IP/Device par 1 baar 10 free runs, us ke baad Pro Plan.
                 </p>
