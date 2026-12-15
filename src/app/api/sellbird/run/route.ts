@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { upsertLeadsToSupabase } from '@/lib/sellbirdSupabase';
 import type { Lead, Niche } from '@/lib/sellbirdEngine';
-import { findYoutubeMicroCreators } from '@/lib/youtubeMicroCreators';
+import { findYouTubeMicroCreators, type MicroCreatorLead } from '@/lib/youtubeMicroCreators';
 
 const OWNER_EMAIL = 'zafarrajput989870@gmail.com';
 const FREE_RUN_LIMIT = 10;
@@ -403,7 +403,7 @@ export async function POST(req: NextRequest) {
 
     const audienceMode = body?.audienceMode === 'yt_micro_0_2k' ? 'yt_micro_0_2k' : 'agencies';
     let prospects = audienceMode === 'yt_micro_0_2k'
-      ? (await findYoutubeMicroCreators({ query: idealCustomer, maxSubscribers: 2000, maxResults: 15 })).map((m, idx) => ({
+      ? (await findYouTubeMicroCreators({ niche: String(idealCustomer || 'youtube creator business inquiries gmail'), apiKey: (process.env.YOUTUBE_API_KEY || ''), minSubs: 0, maxSubs: 2000, maxResults: 15 })).map((m: any, idx: number) => ({
           company: m.channelTitle,
           website: m.channelUrl,
           email: m.email,
@@ -420,8 +420,8 @@ export async function POST(req: NextRequest) {
 
     // Save only prospects with real verified public emails to CRM pipeline
     const pipelineLeads: Lead[] = prospects
-      .filter((p) => p.emailVerified && p.email)
-      .map((p, idx) => ({
+      .filter((p: any) => p.emailVerified && p.email)
+      .map((p: any, idx: number) => ({
         id: `lead-${Date.now()}-${idx}`,
         name: p.company,
         email: p.email,
@@ -457,7 +457,7 @@ export async function POST(req: NextRequest) {
       savedToPipeline: verifiedCount,
       funnel: {
         found: prospects.length,
-        fit: prospects.filter((p) => p.score >= 75).length,
+        fit: prospects.filter((p: any) => (p.score ?? p.fitScore ?? 0) >= 75).length,
         emailed: verifiedCount,
         replied: 0,
         meetings: 0,

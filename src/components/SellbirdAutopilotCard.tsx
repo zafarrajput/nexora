@@ -109,6 +109,8 @@ role,
   const [loading, setLoading] = useState(false);
   const [sendingIdx, setSendingIdx] = useState<number | null>(null);
   const [sendingAll, setSendingAll] = useState(false);
+  const [altSenderGmail, setAltSenderGmail] = useState('zafarrajput989870@gmail.com');
+  const [spamRiskCount, setSpamRiskCount] = useState(0);
   const [queueIndices, setQueueIndices] = useState<number[]>([]);
   const [sentMap, setSentMap] = useState<Record<number, string>>({});
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
@@ -123,7 +125,8 @@ role,
       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
     >
       <option value="agencies">Agencies & Brands (Web Search)</option>
-      <option value="yt_micro_0_2k">YouTube Creators (0?2K Subs ? Description Email)</option>
+      <option value="yt_micro_0_2k">YouTube Creators (0?2K Subs ? Active Last 10M)</option>
+                  <option value="yt_growing_2k_25k">YouTube Creators (2K?25K Subs ? Growing Channels)</option>
     </select>
   );
 
@@ -301,6 +304,7 @@ role,
         `Opened 1st in Gmail. Pop-up blockers stop bulk tabs ? ${rest.length} queued. Click "Open Next in Gmail" below.`
       );
     }
+    setSpamRiskCount((c) => c + 1);
     setSendingAll(false);
   };
 
@@ -313,6 +317,37 @@ role,
       await handleSendEmail(target, nextIdx);
     }
   };
+
+  const handleDownloadLeadsPdf = () => {
+    if (!prospects || prospects.length === 0) return;
+    const win = window.open('', '_blank');
+    if (!win) {
+      setNote('Allow pop-ups to download/save the PDF file.');
+      return;
+    }
+    const cards = prospects
+      .map((raw, i) => {
+        const item = raw as any;
+        const title = item.name || item.title || item.channelTitle || 'Creator';
+        const email = item.email || 'N/A';
+        const link = item.website || item.channelUrl || '';
+        const summary = item.summary || item.role || item.snippet || '';
+        const subject = item.subject || '';
+        const body = item.body || item.draft || item.message || '';
+        return `
+        <div style="border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px;page-break-inside:avoid;">
+          <div style="font-weight:700;font-size:14px;">${i + 1}. ${title}</div>
+          <div style="font-size:12px;color:#047857;">Email: <strong>${email}</strong></div>
+          <div style="font-size:11px;color:#475569;">Channel: ${link}</div>
+          <div style="font-size:11px;color:#334155;">${summary}</div>
+          <pre style="font-size:11px;background:#f8fafc;padding:8px;border-radius:6px;white-space:pre-wrap;">Subject: ${subject}\n\n${body}</pre>
+        </div>`;
+      })
+      .join('');
+
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"/><title>NEXORA Creator Leads</title></head><body style="font-family:Arial,sans-serif;padding:20px;"><h2>NEXORA Verified Creator Leads (Sender: ${altSenderGmail})</h2>${cards}<script>window.onload=()=>window.print();</script></body></html>`);
+    win.document.close();
+  }
 
   const handleCopyDraft = async (text: string, idx: number) => {
     try {
@@ -503,6 +538,13 @@ role,
                     >
                       <Send size={13} />
                       {sendingAll ? 'Starting Queue...' : 'Send All (Queue Gmail)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadLeadsPdf}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-700"
+                    >
+                      Download / Save PDF
                     </button>
                   </div>
                 )}
