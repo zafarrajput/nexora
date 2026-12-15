@@ -163,6 +163,7 @@ role,
     setLoading(true);
     setNote('');
     setSentMap({});
+    setQueueIndices([]);
     setCopiedIdx(null);
     try {
       const res = await fetch('/api/sellbird/run', {
@@ -554,9 +555,18 @@ role,
 
                       {p.emailVerified && p.email && (
                         sentMap[idx] ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
-                            <CheckCircle2 size={13} /> {sentMap[idx]}
-                          </span>
+                          <div className="inline-flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
+                              <CheckCircle2 size={13} /> {sentMap[idx]}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleSendEmail(p, idx)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-500/20"
+                            >
+                              <ExternalLink size={11} /> Open Gmail
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"

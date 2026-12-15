@@ -310,7 +310,8 @@ export async function POST(req: NextRequest) {
       outputPayload: { topic: __topic, timestamp: new Date().toISOString() },
     });
 
-    const offer = String(body?.offer || '').trim().slice(0, 120);
+    const rawOffer = String(body?.offer || '').trim().slice(0, 120);
+    const offer = rawOffer.replace(/^user\s*offer\s*:\s*/i, '').trim();
     const idealCustomer = String(body?.idealCustomer || '').trim().slice(0, 120);
     const senderName = String(body?.senderName || '').trim().slice(0, 80);
     const intervalMinutes = [15, 30, 60].includes(Number(body?.intervalMinutes))
