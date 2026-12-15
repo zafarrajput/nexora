@@ -318,9 +318,7 @@ export default function HermesSkillHubCard({
         const msg = data?.error || 'Skill execution failed.';
         setError(msg);
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (data?.code === 'IP_FREE_LIMIT_REACHED') { (onRequireUpgrade || onUpgradeClick)?.(); } {
-          (onRequireUpgrade || onUpgradeClick)?.();
-        }
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') { (onRequireUpgrade || onUpgradeClick)?.(); }
         return;
       }
       setSteps(Array.isArray(data.steps) ? data.steps : []);
