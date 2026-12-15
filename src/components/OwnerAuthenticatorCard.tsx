@@ -28,7 +28,7 @@ export default function OwnerAuthenticatorCard({
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     if (code.trim().length < 6) {
-      setStatus('6-digit authenticator code darj karein.');
+      setStatus('Enter the 6-digit authenticator code.');
       return;
     }
     setVerified(true);

@@ -79,7 +79,7 @@ export default function InstallAppButton({
     const promptEvent = deferredPrompt || window.__nexoraDeferredPrompt;
     if (!promptEvent) {
       const hasSw = 'serviceWorker' in navigator ? 'SW:ok' : 'SW:no';
-      setHint(`Browser prompt not fired (${hasSw}). Address bar ka Install icon ya Chrome Menu > Cast, save, and share > Install page as app use karein.`);
+      setHint(`Browser prompt not fired (${hasSw}). Use the Install icon in the address bar or Chrome Menu > Cast, save, and share > Install page as app.`);
       return;
     }
 

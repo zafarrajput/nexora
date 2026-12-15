@@ -249,7 +249,7 @@ export async function POST(req: NextRequest) {
 
     if (!niche || !city) {
       return NextResponse.json(
-        { ok: false, error: 'Niche aur City darj karein.' },
+        { ok: false, error: 'Enter a niche and city.' },
         { status: 400 }
       );
     }
@@ -274,7 +274,7 @@ export async function POST(req: NextRequest) {
             ok: false,
             code: 'QUOTA_EXCEEDED',
             remainingFree,
-            error: `Is IP par sirf ${remainingFree} free leads baqi hain. Quantity kam karein ya Pro upgrade karein.`,
+            error: `Only ${remainingFree} free leads remain on this IP. Lower the quantity or upgrade to Pro.`,
           },
           { status: 402 }
         );

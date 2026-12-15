@@ -71,7 +71,7 @@ export default function LocalFolderEditorModule() {
 
   const buildPackage = () => {
     if (!isPcLinked) {
-      setStatusMsg('Access Blocked: Pehle is PC ko apne NEXORA account se link karein.');
+      setStatusMsg('Access Blocked: Link this PC to your NEXORA account first.');
       return;
     }
 

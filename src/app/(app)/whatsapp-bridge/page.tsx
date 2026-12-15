@@ -316,14 +316,14 @@ export default function WhatsAppBridgePage() {
               onClick={() => handleSendTest('reject')}
               className="rounded-xl bg-rose-600 px-3 py-3 text-xs font-bold text-white shadow transition hover:bg-rose-500"
             >
-              3. Roko / Cancel Karo
+              3. Stop / Cancel
             </button>
             <button
               type="button"
               onClick={() => handleSendTest('status')}
               className="rounded-xl bg-sky-600 px-3 py-3 text-xs font-bold text-white shadow transition hover:bg-sky-500"
             >
-              4. Channels Check Karo
+              4. Check Channels
             </button>
           </div>
 

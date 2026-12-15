@@ -95,7 +95,7 @@ export default function CreatorHqEngineCard({
   const handleRun = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!topic.trim()) {
-      setNote('Pehle topic ya competitor trend likhein.');
+      setNote('Enter a topic or competitor trend first.');
       return;
     }
     setLoading(true);
@@ -117,7 +117,7 @@ export default function CreatorHqEngineCard({
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
         if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (onUpgradeClick) { onUpgradeClick(); } else if (typeof window !== 'undefined') { window.location.href = '/pricing'; } }
-        setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
+        setNote(data?.error || 'Free limit reached. Unlock Pro.');
         return;
       }
       if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);

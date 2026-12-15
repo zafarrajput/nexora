@@ -106,7 +106,7 @@ export default function LeadAutomationStudioCard({
   const handleRunScraper = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!niche.trim() || !city.trim()) {
-      setNote('Niche/Keyword aur City darj karein (e.g. Wedding Studios, Lahore).');
+      setNote('Enter a niche/keyword and city (e.g. Wedding Studios, Lahore).');
       return;
     }
 
@@ -134,7 +134,7 @@ export default function LeadAutomationStudioCard({
           setRemainingFree(data.remainingFree);
         }
         if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (typeof window !== 'undefined') { window.location.href = '/pricing?from=leads'; return; } onUpgradeClick?.(); }
-        setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
+        setNote(data?.error || 'Free limit reached. Unlock Pro.');
         return;
       }
 

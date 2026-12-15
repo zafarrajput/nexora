@@ -101,7 +101,7 @@ export default function SellbirdAutopilotCard({
   const handleRun = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!offer.trim() || !idealCustomer.trim()) {
-      setNote('Offer aur Ideal Customer dono darj karein.');
+      setNote('Enter both an offer and an ideal customer.');
       return;
     }
     setLoading(true);
@@ -123,7 +123,7 @@ export default function SellbirdAutopilotCard({
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
         if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (typeof window !== 'undefined') { window.location.href = '/pricing?from=sellbird'; return; } onUpgradeClick?.(); }
-        setNote(data?.error || 'Free limit poori ho gayi hai. Pro unlock karein.');
+        setNote(data?.error || 'Free limit reached. Unlock Pro.');
         return;
       }
       if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);

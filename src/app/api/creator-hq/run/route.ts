@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
 
     if (!topic) {
       return NextResponse.json(
-        { ok: false, error: 'Trending topic ya niche darj karein.' },
+        { ok: false, error: 'Enter a trending topic or niche.' },
         { status: 400 }
       );
     }

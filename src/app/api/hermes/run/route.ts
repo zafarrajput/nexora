@@ -190,7 +190,7 @@ export async function POST(req: NextRequest) {
             code: 'IP_FREE_LIMIT_REACHED',
             remainingFree: 0,
             error:
-              'Is IP / Device se 5 free agent runs ki limit poori ho chuki hai. Naye account se free trial nahi milega - Pro Plan unlock karein.',
+              'All 5 free agent runs for this IP/Device have been used. New accounts do not receive another free trial - unlock a Pro Plan.',
           },
           { status: 402 }
         );

@@ -78,7 +78,7 @@ export default function TeamUpdateMeetingCard({
   const handleOpenPopup = () => {
     setIsOpen(true);
     if (!canUseTool) {
-      setNote('Users ke liye yeh Paid Pro feature hai. Owner ke liye 100% free hai.');
+      setNote('This is a Paid Pro feature for users. 100% free for the owner.');
     } else {
       setNote('');
     }
@@ -88,11 +88,11 @@ export default function TeamUpdateMeetingCard({
     e.preventDefault();
     if (!canUseTool) {
       onUpgradeClick?.();
-      setNote('Custom agent banane ke liye Pro plan unlock karein.');
+      setNote('Unlock a Pro plan to create a custom agent.');
       return;
     }
     if (!newName.trim() || !newWorkRole.trim()) {
-      setNote('Agent ka naam aur kaam (work role) darj karein.');
+      setNote('Enter the agent name and work role.');
       return;
     }
 
@@ -116,7 +116,7 @@ export default function TeamUpdateMeetingCard({
     if (!canUseTool) {
       if (typeof window !== 'undefined') { window.location.href = '/pricing?from=ai-agent-studio'; return; }
       onUpgradeClick?.();
-      setNote('Live AI Agent Meeting users ke liye Paid feature hai.');
+      setNote('Live AI Agent Meeting is a Paid feature for users.');
       return;
     }
     setLive((prev) => !prev);

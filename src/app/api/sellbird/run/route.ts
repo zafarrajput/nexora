@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
 
     if (!offer || !idealCustomer) {
       return NextResponse.json(
-        { ok: false, error: 'Offer aur Ideal Customer dono darj karein.' },
+        { ok: false, error: 'Enter both an offer and an ideal customer.' },
         { status: 400 }
       );
     }
