@@ -319,7 +319,7 @@ export default function HermesSkillHubCard({
         setError(msg);
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
         if (data?.code === 'IP_FREE_LIMIT_REACHED') { (onRequireUpgrade || onUpgradeClick)?.(); } {
-          onRequireUpgrade();
+          (onRequireUpgrade || onUpgradeClick)?.();
         }
         return;
       }
