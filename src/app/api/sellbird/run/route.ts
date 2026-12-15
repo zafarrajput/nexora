@@ -151,6 +151,40 @@ async function fallbackSearchProspects(offer: string, idealCustomer: string) {
   return out;
 }
 
+
+const BLOCKED_EMAIL_PREFIXES = [
+  "noreply", "no-reply", "donotreply", "do-not-reply", "mailer-daemon",
+  "postmaster", "bounce", "notifications", "automated", "bot", "system",
+  "unsubscribe", "privacy", "abuse", "webmaster", "hostmaster", "billing"
+];
+const BLOCKED_EMAIL_DOMAINS = [
+  "example.com", "example.org", "test.com", "sentry.io", "wixpress.com",
+  "cloudflare.com", "amazonaws.com", "googleusercontent.com", "resend.dev",
+  "mailinator.com", "tempmail.com", "guerrillamail.com"
+];
+
+async function hasLiveMailServer(domain: string): Promise<boolean> {
+  try {
+    const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`);
+    if (!r.ok) return false;
+    const j = await r.json();
+    return Array.isArray(j?.Answer) && j.Answer.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function isRealHumanOutreachEmail(email: string): Promise<boolean> {
+  const clean = email.trim().toLowerCase();
+  const parts = clean.split("@");
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (!local || !domain || !domain.includes(".")) return false;
+  if (BLOCKED_EMAIL_PREFIXES.some((p) => local === p || local.startsWith(p + "+") || local.startsWith(p + "."))) return false;
+  if (BLOCKED_EMAIL_DOMAINS.some((d) => domain === d || domain.endsWith("." + d))) return false;
+  return await hasLiveMailServer(domain);
+}
+
 async function discoverLiveProspects(offer: string, idealCustomer: string, senderName: string) {
   const query = `"${idealCustomer}" email OR contact OR "@"`;
   const results: Array<{ title: string; url: string; snippet: string; emails: string[] }> = [];
