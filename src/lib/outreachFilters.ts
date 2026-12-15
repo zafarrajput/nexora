@@ -15,27 +15,126 @@ export interface CreatorLeadCheckInput {
 
 export function isEligibleCreatorLead(input: CreatorLeadCheckInput): boolean {
   if (input.hiddenSubscriberCount) return false;
+
   const rawSubs = input.subscribers ?? input.subscriberCount;
   const subs = Number(rawSubs);
-  if (!Number.isFinite(subs) || subs < MIN_SUBSCRIBERS || subs > MAX_SUBSCRIBERS) return false;
+  if (!Number.isFinite(subs) || subs < MIN_SUBSCRIBERS || subs > MAX_SUBSCRIBERS) {
+    return false;
+  }
+
   const rawDate = input.lastUploadAt ?? input.publishedAt;
   if (!rawDate) return false;
+
   const ts = new Date(rawDate).getTime();
   if (!Number.isFinite(ts)) return false;
+
   const cutoff = new Date();
   cutoff.setMonth(cutoff.getMonth() - MAX_UPLOAD_AGE_MONTHS);
   if (ts < cutoff.getTime()) return false;
+
   return Boolean(
     (input.channelUrl && String(input.channelUrl).trim()) ||
     (input.channelHandle && String(input.channelHandle).trim())
   );
 }
 
-export function formatChannelMention(channelTitle?: string | null, channelHandle?: string | null, channelUrl?: string | null): string {
-  const title = (channelTitle || "").trim();
-  const handle = (channelHandle || "").trim();
-  const url = (channelUrl || "").trim();
-  const handlePart = handle ? (handle.startsWith("@") ? handle : "@" + handle) : "";
-  const label = [title, handlePart].filter(Boolean).join(" ") || "YouTube Channel";
-  return url ? `${label} (${url})` : label;
+export function formatChannelMention(
+  channelTitle?: string | null,
+  channelHandle?: string | null,
+  channelUrl?: string | null
+): string {
+  const title = (channelTitle || '').trim();
+  const handle = (channelHandle || '').trim().replace(/^@+/, '');
+  const url = (channelUrl || '').trim();
+  const handlePart = handle ? '@' + handle : '';
+  const label = [title, handlePart].filter(Boolean).join(' ') || 'YouTube Channel';
+  return url ? label + ' (' + url + ')' : label;
+}
+
+export function extractCreatorName(input: {
+  creatorName?: string | null;
+  ownerName?: string | null;
+  channelOwner?: string | null;
+  description?: string | null;
+}): string {
+  const blocked = /^(youtube|channel|official|hq|clips|shorts|media|studio|network|tv|podcast|gaming|edits|hub|archive)$/i;
+  const direct = (input.creatorName || input.ownerName || input.channelOwner || '').trim();
+  if (direct && !blocked.test(direct)) {
+    return direct;
+  }
+
+  const desc = (input.description || '').trim();
+  const patterns = [
+    /(?:hosted by|created by|founded by|produced by|edited by|my name is|i'm|i am)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)/,
+    /\bby\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\b/
+  ];
+  for (const re of patterns) {
+    const match = desc.match(re);
+    if (match && match[1] && !blocked.test(match[1].trim())) {
+      return match[1].trim();
+    }
+  }
+
+  return 'there';
+}
+
+export function buildFastGrowthPitch(params: {
+  creatorName?: string | null;
+  ownerName?: string | null;
+  channelOwner?: string | null;
+  description?: string | null;
+  channelTitle?: string | null;
+  channelHandle?: string | null;
+  channelUrl?: string | null;
+  subscribers?: unknown;
+  offer?: string | null;
+  senderName?: string | null;
+}): string {
+  const greetingName = extractCreatorName({
+    creatorName: params.creatorName,
+    ownerName: params.ownerName,
+    channelOwner: params.channelOwner,
+    description: params.description
+  });
+
+  const channelTitle = (params.channelTitle || '').trim() || 'your YouTube channel';
+  const handleRaw = (params.channelHandle || '').trim().replace(/^@+/, '');
+  const handlePart = handleRaw ? ' @' + handleRaw : '';
+  const channelLabel = channelTitle + handlePart;
+
+  const subsNum = Number(params.subscribers);
+  const subsPart =
+    Number.isFinite(subsNum) && subsNum > 0
+      ? ' (' + subsNum.toLocaleString('en-US') + ' subscribers)'
+      : '';
+
+  const offerText = (
+    params.offer || 'high-retention editing (Shorts, Reels, podcasts, and thumbnails)'
+  ).trim();
+
+  const channelUrl =
+    (params.channelUrl || '').trim() ||
+    (handleRaw ? 'https://www.youtube.com/@' + handleRaw : '');
+
+  const linkLine = channelUrl ? 'Channel link: ' + channelUrl : '';
+  const signOff = (params.senderName || 'Muhammad Usman').trim();
+
+  return [
+    'Hi ' + greetingName + ',',
+    '',
+    'I came across ' +
+      channelLabel +
+      subsPart +
+      ' and really see strong potential to turn it into a fast-growing channel with best-in-class, high-impact editing — tighter pacing, stronger hooks, and ' +
+      offerText +
+      '.',
+    '',
+    'Open to a quick free sample edit on one of your recent clips?',
+    linkLine,
+    '',
+    'Best,',
+    signOff
+  ]
+    .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
+    .join('\n');
 }

@@ -1,4 +1,4 @@
-import { isEligibleCreatorLead, formatChannelMention } from '@/lib/outreachFilters';
+import { isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch } from '@/lib/outreachFilters';
 import { resolveCreatorGreetingName, resolveCreatorSubjectLabel, sanitizeEmailAddress, cleanOutreachCopy } from '@/lib/outreachName';
 const OWNER_EMAILS = new Set([
   'zafarrajput989870@gmail.com',
