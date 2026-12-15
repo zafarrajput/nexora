@@ -236,3 +236,21 @@ box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129,
   transition: none !important;
   transform: none !important;
 }
+
+/* NEXORA_LOCK_HOVER_STATIC */
+[data-outreach-card],
+[data-outreach-card]:hover,
+[data-outreach-card] *,
+[data-outreach-card] *:hover,
+.sellbird-card,
+.sellbird-card:hover,
+.sellbird-card *,
+.sellbird-card *:hover,
+[role="dialog"],
+[role="dialog"]:hover {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  transition: none !important;
+  animation: none !important;
+}

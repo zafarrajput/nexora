@@ -206,7 +206,9 @@ export default function SellbirdAutopilotCard({
         const openMailto = () => {
         if (typeof window === 'undefined' || !p.email) return;
         const mailtoUrl = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject || `Quick idea for ${p.company}`)}&body=${encodeURIComponent(p.draft || '')}`;
-        window.open(mailtoUrl, '_blank', 'noopener,noreferrer');
+        const gmailUrl = mailtoUrl
+    .replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3');
+  window.open(gmailUrl, '_blank', 'noopener,noreferrer');
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
         setNote('Opened in your email app so you can send directly from your Genus Work account.');
       };
@@ -216,7 +218,9 @@ export default function SellbirdAutopilotCard({
       const openMailto = () => {
         if (typeof window === 'undefined' || !p.email) return;
         const mailtoUrl = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject || `Quick idea for ${p.company || ''}`)}&body=${encodeURIComponent(p.draft || '')}`;
-        window.open(mailtoUrl, '_blank', 'noopener,noreferrer');
+        const gmailUrl = mailtoUrl
+    .replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3');
+  window.open(gmailUrl, '_blank', 'noopener,noreferrer');
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
         setNote('Opened in your email app so you can send directly from your Genus Work account.');
       };
