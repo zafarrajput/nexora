@@ -43,3 +43,20 @@ export function resolveCreatorSubjectLabel(input: {
   const greeting = resolveCreatorGreetingName(input);
   return greeting === 'there' ? 'your channel' : greeting;
 }
+export function sanitizeEmailAddress(email?: string | null): string {
+  if (!email) return '';
+  let v = String(email).trim();
+  try { v = decodeURIComponent(v); } catch {}
+  v = v.replace(/["'<>\s]+/g, '').toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)) return '';
+  return v;
+}
+
+export function cleanOutreachCopy(text?: string | null): string {
+  if (!text) return '';
+  return String(text)
+    .replace(/\bundefined\b|\bnull\b/gi, '')
+    .replace(/\s+\?/g, '?')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}

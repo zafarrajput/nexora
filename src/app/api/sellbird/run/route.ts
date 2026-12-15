@@ -1,4 +1,4 @@
-import { resolveCreatorGreetingName, resolveCreatorSubjectLabel } from '@/lib/outreachName';
+import { resolveCreatorGreetingName, resolveCreatorSubjectLabel, sanitizeEmailAddress, cleanOutreachCopy } from '@/lib/outreachName';
 const OWNER_EMAILS = new Set([
   'zafarrajput989870@gmail.com',
   'usamaali567654567@gmail.com',
@@ -191,7 +191,7 @@ async function hasLiveMailServer(domain: string): Promise<boolean> {
 }
 
 async function isRealHumanOutreachEmail(email: string): Promise<boolean> {
-  const clean = email.trim().toLowerCase();
+  const decoded = (() => { try { return decodeURIComponent(email); } catch { return email; } })(); if (/["'<>\s]/.test(decoded)) return false; const clean = decoded.trim().toLowerCase();
   const parts = clean.split("@");
   if (parts.length !== 2) return false;
   const [local, domain] = parts;
@@ -413,11 +413,11 @@ export async function POST(req: NextRequest) {
       ? (await findYouTubeMicroCreators({ niche: String(idealCustomer || 'youtube creator business inquiries gmail'), apiKey: (process.env.YOUTUBE_API_KEY || ''), minSubs: 0, maxSubs: 2000, maxResults: 15 })).map((m: any, idx: number) => ({
           company: m.channelTitle,
           website: m.channelUrl,
-          email: m.email,
+          email: sanitizeEmailAddress(m.email) || m.email,
           emailVerified: true,
           score: 94 - idx * 2,
           signal: `${m.subscribers} subs ? ${m.descriptionSnippet || 'Public channel email'}`,
-          subject: `Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })} ? ${offer}`,
+          subject: cleanOutreachCopy(`Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })} - ${offer}`),
           draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
           replyStatus: 'Verified Public Email',
         }))

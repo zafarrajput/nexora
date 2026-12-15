@@ -1,5 +1,5 @@
 'use client';
-import { resolveCreatorGreetingName, resolveCreatorSubjectLabel } from '@/lib/outreachName';
+import { resolveCreatorGreetingName, resolveCreatorSubjectLabel, sanitizeEmailAddress, cleanOutreachCopy } from '@/lib/outreachName';
 import React, { useEffect, useState } from 'react';
 import {
   Send,
@@ -245,7 +245,7 @@ role,
       return;
     }
     window.open(
-      buildGmailComposeUrl(fallback.email || '', subject, fallback.draft || ''),
+      buildGmailComposeUrl(sanitizeEmailAddress(fallback.email), cleanOutreachCopy(subject), cleanOutreachCopy(fallback.draft)),
       '_blank',
       'noopener,noreferrer'
     );
@@ -274,7 +274,7 @@ role,
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Gmail' }));
         setNote('Opened in Gmail compose so you can send directly from your Genus Work account.');
       } else if (typeof window !== 'undefined') {
-        window.open(buildGmailComposeUrl(p.email, subject, p.draft || ''), '_blank', 'noopener,noreferrer');
+        window.open(buildGmailComposeUrl(sanitizeEmailAddress(p.email), cleanOutreachCopy(subject), cleanOutreachCopy(p.draft)), '_blank', 'noopener,noreferrer');
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Gmail' }));
         setNote('Opened in Gmail compose so you can send directly from your Genus Work account.');
       }
