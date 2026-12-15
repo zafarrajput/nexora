@@ -65,6 +65,21 @@ function getOrCreateDeviceId(): string {
 }
 
 export default function SellbirdAutopilotCard({
+  const toGmailComposeUrl = (rawUrl: string) => {
+    if (!rawUrl.startsWith('mailto:')) return rawUrl;
+    const withoutScheme = rawUrl.slice(7);
+    const qIdx = withoutScheme.indexOf('?');
+    const addr = qIdx === -1 ? withoutScheme : withoutScheme.slice(0, qIdx);
+    const params = new URLSearchParams(qIdx === -1 ? '' : withoutScheme.slice(qIdx + 1));
+    const u = new URL('https://mail.google.com/mail/?view=cm&fs=1');
+    if (addr) u.searchParams.set('to', decodeURIComponent(addr));
+    const su = params.get('subject');
+    const body = params.get('body');
+    if (su) u.searchParams.set('su', su);
+    if (body) u.searchParams.set('body', body);
+    return u.toString();
+  };
+
   role,
   userEmail,
   isPaidUser = false,
@@ -201,20 +216,7 @@ export default function SellbirdAutopilotCard({
         setSentMap((prev) => ({ ...prev, [idx]: 'Sent via NEXORA Mail' }));
       } else if (data?.ok && data?.mailtoUrl && typeof window !== 'undefined') {
         {
-      const raw = String(data.mailtoUrl || '');
-      const url = raw.startsWith('mailto:')
-        ? raw.replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3')
-        : raw;
-      if (url) window.open(url, '_blank', 'noopener,noreferrer');
-    }
-        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
-      } else {
-        const openMailto = () => {
-        if (typeof window === 'undefined' || !p.email) return;
-        const mailtoUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(p.subject || `Quick idea for ${p.company}`)}&body=${encodeURIComponent(p.draft || '')}`;
-        const gmailUrl = mailtoUrl
-    .replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3');
-  window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+      const raw = String(data;
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
         setNote('Opened in your email app so you can send directly from your Genus Work account.');
       };
@@ -223,10 +225,7 @@ export default function SellbirdAutopilotCard({
     } catch {
       const openMailto = () => {
         if (typeof window === 'undefined' || !p.email) return;
-        const mailtoUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(p.subject || `Quick idea for ${p.company || ''}`)}&body=${encodeURIComponent(p.draft || '')}`;
-        const gmailUrl = mailtoUrl
-    .replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3');
-  window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+        const mailtoUrl = `https://mail;
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
         setNote('Opened in your email app so you can send directly from your Genus Work account.');
       };
