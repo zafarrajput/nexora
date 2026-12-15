@@ -125,7 +125,7 @@ role,
       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
     >
       <option value="agencies">Agencies & Brands (Web Search)</option>
-      <option value="yt_micro_0_2k">YouTube Creators (0-2K Subs | Active 10M)</option>
+      <option value="yt_micro_0_2k">YouTube Creators (100-2K Subs | Active 10M)</option>
                   <option value="yt_growing_2k_25k">YouTube Creators (2K-25K Subs | Growing)</option>
     </select>
   );

@@ -272,3 +272,42 @@ box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129,
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+
+/* NEXORA_CLICK_SHAKE_LOCK_START */
+html,
+body {
+  scrollbar-gutter: stable;
+  overflow-x: hidden;
+  scroll-behavior: auto !important;
+}
+
+/* Stop click-triggered jitter on modals, drawers, popups, and their inner pages */
+[role="dialog"],
+[role="dialog"] *,
+[aria-modal="true"],
+[aria-modal="true"] *,
+[data-state="open"],
+.fixed.inset-0,
+.fixed.inset-0 * {
+  overscroll-behavior: contain;
+}
+
+[role="dialog"],
+[aria-modal="true"],
+.fixed.inset-0 > div {
+  transform: translate3d(0, 0, 0) !important;
+  animation: none !important;
+  transition: opacity 120ms linear, background-color 120ms linear !important;
+  will-change: auto !important;
+}
+
+/* Prevent active/hover scale or bounce from shifting layout on click */
+[role="dialog"] button:active,
+[role="dialog"] [role="button"]:active,
+[aria-modal="true"] button:active,
+.fixed.inset-0 button:active,
+.fixed.inset-0 a:active {
+  transform: none !important;
+}
+/* NEXORA_CLICK_SHAKE_LOCK_END */

@@ -251,7 +251,7 @@ function NexoraPricingContent() {
               <article
                 key={tier.key}
                 style={{ animationDelay: `${index * 80}ms` }}
-                className={`nexora-card-anim group relative flex flex-col justify-between rounded-2xl border bg-gradient-to-b p-6 transition-all duration-300 hover:-translate-y-1.5 ${tier.glowClass} ${tier.accentRing} ${
+                className={`nexora-card-anim group relative flex flex-col justify-between rounded-2xl border bg-gradient-to-b p-6 transition-all duration-300  ${tier.glowClass} ${tier.accentRing} ${
                   tier.featured ? 'ring-1 ring-indigo-400/40 shadow-[0_20px_60px_-15px_rgba(79,70,229,0.35)]' : ''
                 }`}
               >
@@ -287,7 +287,7 @@ function NexoraPricingContent() {
                     type="button"
                     disabled={loadingTier === tier.key}
                     onClick={() => handleSelectPlan(tier.key)}
-                    className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98] ${
+                    className={`mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ] ${
                       tier.key === 'free'
                         ? 'border border-slate-700 bg-slate-900/80 text-slate-300 hover:bg-slate-800'
                         : isHighlighted
@@ -296,7 +296,7 @@ function NexoraPricingContent() {
                     }`}
                   >
                     <span>{loadingTier === tier.key ? 'Connecting...' : tier.cta}</span>
-                    <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-" />
                   </button>
 
                   <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-xs text-slate-200">
