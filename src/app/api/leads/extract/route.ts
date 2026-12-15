@@ -1,4 +1,4 @@
-import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
+﻿import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -6,7 +6,6 @@ import { createClient } from '@supabase/supabase-js';
 const OWNER_EMAIL = 'zafarrajput@gmail.com';
 const FREE_TRIAL_LIMIT = 25;
 
-// In-memory fallback ledger if Supabase service key is not yet configured
 const memoryIpQuota = new Map<string, number>();
 
 function sha256(value: string): string {
@@ -34,6 +33,119 @@ function getServiceSupabase() {
   return createClient(url, serviceKey, { auth: { persistSession: false } });
 }
 
+type OsmElement = {
+  id?: number | string;
+  tags?: Record<string, string | undefined>;
+};
+
+async function geocodeCity(city: string): Promise<{ lat: number; lon: number } | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(city)}`;
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'NEXORA-LeadEngine/1.0 (contact@nexora.app)',
+        'Accept-Language': 'en',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const arr = (await res.json()) as Array<{ lat?: string; lon?: string }>;
+    if (!Array.isArray(arr) || arr.length === 0) return null;
+    const lat = Number(arr[0].lat);
+    const lon = Number(arr[0].lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+    return { lat, lon };
+  } catch {
+    return null;
+  }
+}
+
+async function fetchLiveOsmLeads(params: {
+  niche: string;
+  city: string;
+  sourceLabel: string;
+  limit: number;
+}): Promise<{
+  leads: Array<{ id: string; business: string; source: string; contact: string; city: string }>;
+  dataSource: 'openstreetmap-live' | 'openstreetmap-timeout' | 'city-not-found';
+}> {
+  const coords = await geocodeCity(params.city);
+  if (!coords) {
+    return { leads: [], dataSource: 'city-not-found' };
+  }
+
+  const safeNiche = params.niche.replace(/["\\]/g, '').trim();
+  const maxItems = Math.min(Math.max(params.limit * 2, 15), 40);
+  const query = `
+    [out:json][timeout:16];
+    (
+      node["name"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
+      way["name"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
+      node["amenity"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
+      node["shop"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
+      node["office"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
+    );
+    out center ${maxItems};
+  `;
+
+  try {
+    const osmRes = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8',
+        'User-Agent': 'NEXORA-LeadEngine/1.0 (contact@nexora.app)',
+      },
+      body: query,
+      signal: AbortSignal.timeout(17000),
+    });
+
+    if (!osmRes.ok) {
+      return { leads: [], dataSource: 'openstreetmap-timeout' };
+    }
+
+    const data = (await osmRes.json()) as { elements?: OsmElement[] };
+    const elements = Array.isArray(data?.elements) ? data.elements : [];
+
+    const seen = new Set<string>();
+    const leads: Array<{ id: string; business: string; source: string; contact: string; city: string }> = [];
+
+    for (let i = 0; i < elements.length; i++) {
+      const el = elements[i];
+      const tags = el?.tags ?? {};
+      const name = String(tags.name || tags['name:en'] || '').trim();
+      if (!name) continue;
+      const dedupeKey = name.toLowerCase();
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const phone = String(tags.phone || tags['contact:phone'] || tags['contact:mobile'] || '').trim();
+      const website = String(tags.website || tags['contact:website'] || '').trim();
+      const email = String(tags.email || tags['contact:email'] || '').trim();
+      const street = String(tags['addr:street'] || tags['addr:full'] || tags['addr:suburb'] || '').trim();
+
+      const contact =
+        phone ||
+        email ||
+        website ||
+        (street ? `${street}, ${params.city}` : `Listed on Map (${params.city})`);
+
+      leads.push({
+        id: String(el?.id ?? `${Date.now()}-${i}`),
+        business: name,
+        source: `${params.sourceLabel} (Live Map)`,
+        contact,
+        city: params.city,
+      });
+
+      if (leads.length >= params.limit) break;
+    }
+
+    return { leads, dataSource: 'openstreetmap-live' };
+  } catch {
+    return { leads: [], dataSource: 'openstreetmap-timeout' };
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -45,10 +157,11 @@ export async function POST(req: NextRequest) {
       summary: `Auto-learned from user search: ${__topic} (hits: ${__recalled.totalLearnedCount})`,
       outputPayload: { topic: __topic, timestamp: new Date().toISOString() },
     });
+
     const source = String(body?.source || 'Google Maps').slice(0, 60);
     const niche = String(body?.niche || '').trim().slice(0, 80);
     const city = String(body?.city || '').trim().slice(0, 60);
-    const requested = Math.min(Math.max(1, Number(body?.count) || 5), 100);
+    const requested = Math.min(Math.max(1, Number(body?.count ?? body?.limit) || 5), 100);
     const userEmail = String(body?.userEmail || '').trim().toLowerCase();
     const deviceId = String(body?.deviceId || '').trim().slice(0, 120);
     const isPaidUser = Boolean(body?.isPaidUser);
@@ -63,7 +176,6 @@ export async function POST(req: NextRequest) {
 
     const supabase = getServiceSupabase();
 
-    // Check existing usage by IP hash OR Device hash (blocks multi-account abuse on same IP/device)
     let alreadyUsed = memoryIpQuota.get(ipHash) || 0;
     if (deviceHash) {
       alreadyUsed = Math.max(alreadyUsed, memoryIpQuota.get(`dev:${deviceHash}`) || 0);
@@ -131,8 +243,19 @@ export async function POST(req: NextRequest) {
           { status: 402 }
         );
       }
+    }
 
-      const newTotal = alreadyUsed + requested;
+    const liveResult = await fetchLiveOsmLeads({
+      niche,
+      city,
+      sourceLabel: source.split(' ')[0],
+      limit: requested,
+    });
+
+    const consumed = liveResult.leads.length;
+
+    if (!isUnlimited && consumed > 0) {
+      const newTotal = alreadyUsed + consumed;
       memoryIpQuota.set(ipHash, newTotal);
       if (deviceHash) memoryIpQuota.set(`dev:${deviceHash}`, newTotal);
 
@@ -151,20 +274,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Generate structured preview leads (ready to swap with live Apify Actor call when APIFY_TOKEN is set)
-    const leads = Array.from({ length: requested }, (_, idx) => ({
-      id: `${Date.now()}-${idx}`,
-      business: `${niche} #${idx + 1}`,
-      source: source.split(' ')[0],
-      contact: `+92-300-${String(1000000 + Math.floor(Math.random() * 8999999))}`,
-      city,
-    }));
-
     return NextResponse.json({
       ok: true,
+      dataSource: liveResult.dataSource,
       isUnlimited,
-      remainingFree: isUnlimited ? null : Math.max(0, remainingFree - requested),
-      leads,
+      remainingFree: isUnlimited ? null : Math.max(0, remainingFree - consumed),
+      leads: liveResult.leads,
     });
   } catch {
     return NextResponse.json(
