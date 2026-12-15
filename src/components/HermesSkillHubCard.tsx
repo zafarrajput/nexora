@@ -438,7 +438,7 @@ export default function HermesSkillHubCard({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setSelectedSkill(item)}
+                      onClick={() => { setSelectedSkill(item); void runSkill(item); }}
                       className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                         isSelected
                           ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200'
@@ -520,6 +520,7 @@ export default function HermesSkillHubCard({
     </>
   );
 }
+
 
 
 
