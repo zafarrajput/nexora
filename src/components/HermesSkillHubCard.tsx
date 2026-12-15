@@ -291,8 +291,8 @@ export default function HermesSkillHubCard({
       .catch(() => {});
   }, [userEmail, isPaidUser, role]);
 
-  const handleRunSkill = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runHermesSkill = async (skillOverride?: HermesSkillItem, e?: React.FormEvent) => {
+    e?.preventDefault?.();
     setError('');
     setQuotaNote('');
     setSteps([]);
@@ -304,8 +304,8 @@ export default function HermesSkillHubCard({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          skillId: selectedSkill.id,
-          skill: selectedSkill.name,
+          skillId: (skillOverride ?? selectedSkill).id,
+          skill: (skillOverride ?? selectedSkill).name,
           gateway,
           prompt,
           userEmail: userEmail || '',
@@ -339,6 +339,7 @@ export default function HermesSkillHubCard({
       setLoading(false);
     }
   };
+  const handleRunSkill = (e: React.FormEvent) => { void runHermesSkill(undefined, e); };
 
   return (
     <>
@@ -438,7 +439,7 @@ export default function HermesSkillHubCard({
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => { setSelectedSkill(item); void handleRunSkill({ preventDefault: () => {} } as React.FormEvent); }}
+                      onClick={() => { setSelectedSkill(item); void runHermesSkill(item); }}
                       className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition ${
                         isSelected
                           ? 'border-cyan-400 bg-cyan-500/15 text-cyan-200'
@@ -452,6 +453,8 @@ export default function HermesSkillHubCard({
                 })}
               </div>
             </div>
+
+
 
             <form onSubmit={handleRunSkill} className="mt-4 space-y-3">
               <div>
