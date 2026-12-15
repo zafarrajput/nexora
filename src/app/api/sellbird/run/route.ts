@@ -1,3 +1,9 @@
+const OWNER_EMAILS = new Set([
+  'zafarrajput989870@gmail.com',
+  'usamaali567654567@gmail.com',
+  'team.geniusworkagency@gmail.com',
+]);
+
 import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
