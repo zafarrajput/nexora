@@ -69,7 +69,16 @@ export default function SellbirdAutopilotCard({
   userEmail,
   isPaidUser = false,
   onUpgradeClick,
-}: SellbirdAutopilotCardProps) {
+  onClose,
+  fullPage,
+}: {
+  role?: 'owner' | 'admin' | 'user' | string | null;
+  userEmail?: string | null;
+  isPaidUser?: boolean;
+  onUpgradeClick?: () => void;
+  onClose?: () => void;
+  fullPage?: boolean;
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [offer, setOffer] = useState('');
   const [idealCustomer, setIdealCustomer] = useState('');
@@ -275,7 +284,7 @@ export default function SellbirdAutopilotCard({
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0d111d] p-6 text-white shadow-2xl">
+          <div className="{fullPage ? 'w-full max-w-5xl' : 'max-h-[90vh] w-full max-w-3xl overflow-y-auto'} rounded-2xl border border-slate-700/80 bg-[#0d111d] p-6 text-white shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
               <div>
                 <h2 className="text-lg font-bold">NEXORA Business Outreach</h2>
