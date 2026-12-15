@@ -86,10 +86,10 @@ export default function SellbirdAutopilotCard({
   const [replyToEmail, setReplyToEmail] = useState('');
   const [intervalMinutes, setIntervalMinutes] = useState(15);
   const [remainingFree, setRemainingFree] = useState<number>(FREE_RUN_LIMIT);
+  const ownerSource = typeof replyToEmail === 'string' ? replyToEmail : '';
   const isOwnerSession =
-    typeof senderEmail === 'string' &&
-    (senderEmail.toLowerCase().includes('zafarrajput989870@gmail.com') ||
-      senderEmail.toLowerCase().includes('genuswork'));
+    ownerSource.toLowerCase().includes('zafarrajput989870@gmail.com') ||
+    ownerSource.toLowerCase().includes('genuswork');
   const [loading, setLoading] = useState(false);
   const [sendingIdx, setSendingIdx] = useState<number | null>(null);
   const [sendingAll, setSendingAll] = useState(false);
