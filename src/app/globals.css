@@ -220,3 +220,6 @@ box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129,
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 16px -6px rgba(16, 185, 129, 0.35) !important;
 }
+
+/* NEXORA_NO_OUTREACH_MOTION */
+[data-outreach-card], [data-outreach-card] *, .sellbird-card, .sellbird-card * { animation: none !important; transition: none !important; transform: none !important; }
