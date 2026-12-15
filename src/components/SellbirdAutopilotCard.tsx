@@ -171,7 +171,7 @@ export default function SellbirdAutopilotCard({
           : `Live scan complete${savedMsg}. ${data.remainingFree} free runs remaining on this IP.`
       );
     } catch {
-      setNote('Network error ? please try again.');
+      setNote('Network error - please try again.');
     } finally {
       setLoading(false);
     }
@@ -199,10 +199,24 @@ export default function SellbirdAutopilotCard({
         window.open(data.mailtoUrl, '_blank', 'noopener,noreferrer');
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
       } else {
-        setNote(data?.error || 'Could not dispatch email.');
+        const openMailto = () => {
+        if (typeof window === 'undefined' || !p.email) return;
+        const mailtoUrl = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject || `Quick idea for ${p.company}`)}&body=${encodeURIComponent(p.draft || '')}`;
+        window.open(mailtoUrl, '_blank', 'noopener,noreferrer');
+        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
+        setNote('Opened in your email app so you can send directly from your Genus Work account.');
+      };
+      openMailto();
       }
     } catch {
-      setNote('Failed to send outreach email.');
+      const openMailto = () => {
+        if (typeof window === 'undefined' || !p.email) return;
+        const mailtoUrl = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject || `Quick idea for ${p.company || ''}`)}&body=${encodeURIComponent(p.draft || '')}`;
+        window.open(mailtoUrl, '_blank', 'noopener,noreferrer');
+        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
+        setNote('Opened in your email app so you can send directly from your Genus Work account.');
+      };
+      openMailto();
     } finally {
       setSendingIdx(null);
     }
@@ -225,7 +239,7 @@ export default function SellbirdAutopilotCard({
       await navigator.clipboard.writeText(text);
       setCopiedIdx(idx);
     } catch {
-      setNote('Copy failed ? select and copy manually.');
+      setNote('Copy failed - select and copy manually.');
     }
   };
 

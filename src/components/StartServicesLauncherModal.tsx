@@ -200,14 +200,15 @@ export default function StartServicesLauncherModal({
               {(activeTab === 'all' || activeTab === 'sellbird') && (
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-                    NEXORA NEXORA Business Outreach
+                    NEXORA Business Outreach
                   </p>
-                  <SellbirdAutopilotCard
-                    role={role === 'owner' ? 'owner' : role === 'user' ? 'user' : null}
-                    userEmail={userEmail}
-                    isPaidUser={isPaidUser}
-                    onUpgradeClick={onUpgradeClick}
-                  />
+                  <button
+      type="button"
+      onClick={() => window.open('/outreach', '_blank', 'noopener,noreferrer')}
+      className="w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-semibold text-slate-950 hover:bg-amber-400"
+    >
+      Open NEXORA Business Outreach in New Window
+    </button>
                 </div>
               )}
               {(activeTab === 'all' || activeTab === 'hq') && (
