@@ -125,8 +125,8 @@ role,
       className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
     >
       <option value="agencies">Agencies & Brands (Web Search)</option>
-      <option value="yt_micro_0_2k">YouTube Creators (0?2K Subs ? Active Last 10M)</option>
-                  <option value="yt_growing_2k_25k">YouTube Creators (2K?25K Subs ? Growing Channels)</option>
+      <option value="yt_micro_0_2k">YouTube Creators (0-2K Subs | Active 10M)</option>
+                  <option value="yt_growing_2k_25k">YouTube Creators (2K-25K Subs | Growing)</option>
     </select>
   );
 
@@ -400,7 +400,7 @@ role,
               }
               setIsOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950  hover:bg-amber-400"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 px-3.5 py-2 shrink-0.5 text-sm font-semibold text-slate-950  hover:bg-amber-400"
           >
             Open Outreach <ExternalLink size={15} />
           </button>
@@ -424,7 +424,7 @@ role,
               <div className="flex items-center gap-2">
                 <a
                   href="/sellbird"
-                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
+                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-2 shrink-0 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
                 >
                   Open CRM Pipeline
                 </a>
