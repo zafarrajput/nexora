@@ -152,7 +152,6 @@ async function fetchHtmlSnippet(url: string, timeoutMs = 3000): Promise<string> 
   }
 }
 
-// Layer 3: Crawl Linktree / Beacons / Carrd / Personal Website & /contact page
 async function extractEmailFromCreatorWebsites(text: string): Promise<string | null> {
   const bioHubs: string[] = [];
   const personalSites: string[] = [];
@@ -177,7 +176,6 @@ async function extractEmailFromCreatorWebsites(text: string): Promise<string | n
     const found = extractBestPublicEmail(html);
     if (found) return found;
 
-    // Also try /contact on personal domain root
     try {
       const parsed = new URL(url);
       if (parsed.pathname === '/' || parsed.pathname === '') {
@@ -192,7 +190,6 @@ async function extractEmailFromCreatorWebsites(text: string): Promise<string | n
   return null;
 }
 
-// Layer 4: Search Instagram / X / TikTok Bio & Google/Bing/DuckDuckGo Index for public email
 async function findEmailViaSocialAndSearchIndex(params: {
   title: string;
   ytHandle: string;
@@ -203,7 +200,6 @@ async function findEmailViaSocialAndSearchIndex(params: {
   const socialHandles = extractSocialHandles(combinedText);
   const primaryHandle = socialHandles[0] || cleanYt;
 
-  // 4A: Instagram / X / TikTok bio index queries
   const socialQueries = [
     `site:instagram.com "${primaryHandle}" "@gmail.com"`,
     `site:tiktok.com "@${primaryHandle}" "@gmail.com"`,
@@ -219,7 +215,6 @@ async function findEmailViaSocialAndSearchIndex(params: {
     if (found) return { email: found, source: 'social_bio_index' };
   }
 
-  // 4B: General Google/Bing/DuckDuckGo index lookup by handle & channel title
   const webQueries = [
     `"${cleanYt}" "@gmail.com"`,
     `"${title}" "youtube" "@gmail.com"`,
@@ -341,7 +336,6 @@ export async function findYouTubeMicroCreators(params: {
     return subs >= minSubs && subs <= maxSubs;
   });
 
-  // Balanced Low / Mid / High subscriber brackets so every tier gets fair representation
   const span = Math.max(1, maxSubs - minSubs);
   const lowBucket: any[] = [];
   const midBucket: any[] = [];
