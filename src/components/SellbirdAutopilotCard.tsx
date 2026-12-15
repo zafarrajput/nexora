@@ -109,6 +109,7 @@ role,
   const [loading, setLoading] = useState(false);
   const [sendingIdx, setSendingIdx] = useState<number | null>(null);
   const [sendingAll, setSendingAll] = useState(false);
+  const [queueIndices, setQueueIndices] = useState<number[]>([]);
   const [sentMap, setSentMap] = useState<Record<number, string>>({});
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [funnel, setFunnel] = useState<FunnelStats | null>(null);
@@ -290,10 +291,26 @@ role,
       .filter(({ p, idx }) => p.emailVerified && p.email && !sentMap[idx]);
     if (targets.length === 0) return;
     setSendingAll(true);
-    for (const { p, idx } of targets) {
-      await handleSendEmail(p, idx);
+    const first = targets[0];
+    const rest = targets.slice(1).map((t) => t.idx);
+    setQueueIndices(rest);
+    await handleSendEmail(first.p, first.idx);
+    if (rest.length > 0) {
+      setNote(
+        `Opened 1st in Gmail. Pop-up blockers stop bulk tabs ? ${rest.length} queued. Click "Open Next in Gmail" below.`
+      );
     }
     setSendingAll(false);
+  };
+
+  const handleOpenNextQueued = async () => {
+    if (queueIndices.length === 0) return;
+    const [nextIdx, ...remaining] = queueIndices;
+    setQueueIndices(remaining);
+    const target = prospects[nextIdx];
+    if (target) {
+      await handleSendEmail(target, nextIdx);
+    }
   };
 
   const handleCopyDraft = async (text: string, idx: number) => {
@@ -484,7 +501,7 @@ role,
                       className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
                     >
                       <Send size={13} />
-                      {sendingAll ? 'Dispatching All...' : 'Send All Verified Now'}
+                      {sendingAll ? 'Starting Queue...' : 'Send All (Queue Gmail)'}
                     </button>
                   </div>
                 )}
