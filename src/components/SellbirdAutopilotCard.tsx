@@ -211,7 +211,7 @@ export default function SellbirdAutopilotCard({
       } else {
         const openMailto = () => {
         if (typeof window === 'undefined' || !p.email) return;
-        const mailtoUrl = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject || `Quick idea for ${p.company}`)}&body=${encodeURIComponent(p.draft || '')}`;
+        const mailtoUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(p.subject || `Quick idea for ${p.company}`)}&body=${encodeURIComponent(p.draft || '')}`;
         const gmailUrl = mailtoUrl
     .replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3');
   window.open(gmailUrl, '_blank', 'noopener,noreferrer');
@@ -223,7 +223,7 @@ export default function SellbirdAutopilotCard({
     } catch {
       const openMailto = () => {
         if (typeof window === 'undefined' || !p.email) return;
-        const mailtoUrl = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(p.subject || `Quick idea for ${p.company || ''}`)}&body=${encodeURIComponent(p.draft || '')}`;
+        const mailtoUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(p.subject || `Quick idea for ${p.company || ''}`)}&body=${encodeURIComponent(p.draft || '')}`;
         const gmailUrl = mailtoUrl
     .replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3');
   window.open(gmailUrl, '_blank', 'noopener,noreferrer');
