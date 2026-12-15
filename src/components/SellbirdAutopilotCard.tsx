@@ -189,7 +189,6 @@ role,
           ? `Live scan complete (${intervalMinutes}m loop${savedMsg}).`
           : `Live scan complete${savedMsg}. ${data.remainingFree} free runs remaining on this IP.`
       );
-      }
     } catch {
       setNote('Network error - please try again.');
     } finally {
@@ -197,11 +196,48 @@ role,
     }
   };
 
+  const buildGmailComposeUrl = (to: string, subject: string, body: string) => {
+    const u = new URL('https://mail.google.com/mail/?view=cm&fs=1');
+    u.searchParams.set('to', to);
+    u.searchParams.set('su', subject);
+    u.searchParams.set('body', body);
+    return u.toString();
+  };
+
+  const openGmailFromRaw = (rawUrl: string, fallback: ProspectItem, subject: string) => {
+    if (typeof window === 'undefined') return;
+    if (rawUrl.startsWith('https://mail.google.com/')) {
+      window.open(rawUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (rawUrl.startsWith('mailto:')) {
+      const withoutScheme = rawUrl.slice(7);
+      const qIdx = withoutScheme.indexOf('?');
+      const addr = decodeURIComponent(qIdx === -1 ? withoutScheme : withoutScheme.slice(0, qIdx));
+      const params = new URLSearchParams(qIdx === -1 ? '' : withoutScheme.slice(qIdx + 1));
+      window.open(
+        buildGmailComposeUrl(
+          addr || fallback.email || '',
+          params.get('subject') || subject,
+          params.get('body') || fallback.draft || ''
+        ),
+        '_blank',
+        'noopener,noreferrer'
+      );
+      return;
+    }
+    window.open(
+      buildGmailComposeUrl(fallback.email || '', subject, fallback.draft || ''),
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
   const handleSendEmail = async (p: ProspectItem, idx: number) => {
     if (!p.emailVerified || !p.email) return;
     setSendingIdx(idx);
+    const subject = p.subject || `Quick idea for ${p.company}`;
     try {
-      const subject = p.subject || `Quick idea for ${p.company}`;
       const res = await fetch('/api/sellbird/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -216,21 +252,20 @@ role,
       if (data?.ok && data?.mode === 'resend') {
         setSentMap((prev) => ({ ...prev, [idx]: 'Sent via NEXORA Mail' }));
       } else if (data?.ok && data?.mailtoUrl && typeof window !== 'undefined') {
-        {
-      const raw = String((data as { mailtoUrl?: string })?.mailtoUrl || '');
-        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
-        setNote('Opened in your email app so you can send directly from your Genus Work account.');
-      };
-      openMailto();
+        openGmailFromRaw(String(data.mailtoUrl), p, subject);
+        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Gmail' }));
+        setNote('Opened in Gmail compose so you can send directly from your Genus Work account.');
+      } else if (typeof window !== 'undefined') {
+        window.open(buildGmailComposeUrl(p.email, subject, p.draft || ''), '_blank', 'noopener,noreferrer');
+        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Gmail' }));
+        setNote('Opened in Gmail compose so you can send directly from your Genus Work account.');
       }
     } catch {
-      const openMailto = () => {
-        if (typeof window === 'undefined' || !p.email) return;
-        const mailtoUrl = `https://mail;
-        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
-        setNote('Opened in your email app so you can send directly from your Genus Work account.');
-      };
-      openMailto();
+      if (typeof window !== 'undefined') {
+        window.open(buildGmailComposeUrl(p.email, subject, p.draft || ''), '_blank', 'noopener,noreferrer');
+        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Gmail' }));
+        setNote('Opened in Gmail compose so you can send directly from your Genus Work account.');
+      }
     } finally {
       setSendingIdx(null);
     }
