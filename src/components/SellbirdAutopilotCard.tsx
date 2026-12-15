@@ -95,6 +95,7 @@ role,
   fullPage?: boolean;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [audienceMode, setAudienceMode] = useState<'agencies' | 'yt_micro_0_2k'>('agencies');
   const [offer, setOffer] = useState('');
   const [idealCustomer, setIdealCustomer] = useState('');
   const [senderName, setSenderName] = useState('');
@@ -113,6 +114,18 @@ role,
   const [funnel, setFunnel] = useState<FunnelStats | null>(null);
   const [prospects, setProspects] = useState<ProspectItem[]>([]);
   const [note, setNote] = useState('');
+
+  const modeSelect = (
+    <select
+      value={audienceMode}
+      onChange={(e) => setAudienceMode(e.target.value === 'yt_micro_0_2k' ? 'yt_micro_0_2k' : 'agencies')}
+      className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
+    >
+      <option value="agencies">Agencies & Brands (Web Search)</option>
+      <option value="yt_micro_0_2k">YouTube Creators (0?2K Subs ? Description Email)</option>
+    </select>
+  );
+  void modeSelect;
 
   const isOwner =
     role === 'owner' ||
@@ -156,6 +169,7 @@ role,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          audienceMode,
           offer: offer.trim(),
           idealCustomer: idealCustomer.trim(),
           senderName: senderName.trim(),

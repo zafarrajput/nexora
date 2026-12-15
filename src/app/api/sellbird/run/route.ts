@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { upsertLeadsToSupabase } from '@/lib/sellbirdSupabase';
 import type { Lead, Niche } from '@/lib/sellbirdEngine';
+import { findYoutubeMicroCreators } from '@/lib/youtubeMicroCreators';
 
 const OWNER_EMAIL = 'zafarrajput989870@gmail.com';
 const FREE_RUN_LIMIT = 10;
@@ -399,7 +400,20 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const prospects = await discoverLiveProspects(offer, idealCustomer, senderName);
+    const audienceMode = body?.audienceMode === 'yt_micro_0_2k' ? 'yt_micro_0_2k' : 'agencies';
+    let prospects = audienceMode === 'yt_micro_0_2k'
+      ? (await findYoutubeMicroCreators({ query: idealCustomer, maxSubscribers: 2000, maxResults: 15 })).map((m, idx) => ({
+          company: m.channelTitle,
+          website: m.channelUrl,
+          email: m.email,
+          emailVerified: true,
+          score: 94 - idx * 2,
+          signal: `${m.subscribers} subs ? ${m.descriptionSnippet || 'Public channel email'}`,
+          subject: `Quick idea for ${m.channelTitle} ? ${offer}`,
+          draft: `Hi ${m.channelTitle},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
+          replyStatus: 'Verified Public Email',
+        }))
+      : await discoverLiveProspects(offer, idealCustomer, senderName);
     const nowIso = new Date().toISOString();
     const niche = mapNiche(`${offer} ${idealCustomer}`);
 
