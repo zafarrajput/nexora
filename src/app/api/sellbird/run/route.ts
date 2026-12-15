@@ -1,4 +1,4 @@
-import { isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch, canAutoSendLead, normalizeAndValidateEmail } from '@/lib/outreachFilters';
+import { isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch, canAutoSendLead, normalizeAndValidateEmail, MIN_SUBSCRIBERS, MAX_SUBSCRIBERS, isBlockedEditorChannel, isBlockedLowIncomeRegion } from '@/lib/outreachFilters';
 import { resolveCreatorGreetingName, resolveCreatorSubjectLabel, sanitizeEmailAddress, cleanOutreachCopy } from '@/lib/outreachName';
 const OWNER_EMAILS = new Set([
   'zafarrajput989870@gmail.com',
@@ -449,7 +449,7 @@ export async function POST(req: NextRequest) {
 
     const audienceMode = body?.audienceMode === 'yt_micro_0_2k' ? 'yt_micro_0_2k' : 'agencies';
     let prospects = audienceMode === 'yt_micro_0_2k'
-      ? (await findYouTubeMicroCreators({ niche: String(idealCustomer || 'youtube creator business inquiries gmail'), apiKey: (process.env.YOUTUBE_API_KEY || ''), minSubs: 0, maxSubs: 2000, maxResults: 15 })).map((m: any, idx: number) => ({
+      ? (await findYouTubeMicroCreators({ niche: String(idealCustomer || 'youtube creator business inquiries gmail'), apiKey: (process.env.YOUTUBE_API_KEY || ''), minSubs: MIN_SUBSCRIBERS, maxSubs: MAX_SUBSCRIBERS, maxResults: 15 })).map((m: any, idx: number) => ({
           company: m.channelTitle,
           website: m.channelUrl,
           email: sanitizeEmailAddress(m.email) || m.email,

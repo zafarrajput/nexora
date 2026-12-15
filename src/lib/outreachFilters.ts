@@ -2,6 +2,19 @@ export const MIN_SUBSCRIBERS = 100;
 export const MAX_SUBSCRIBERS = 2000;
 export const MAX_UPLOAD_AGE_MONTHS = 10;
 
+const EDITOR_BLOCK_RE = /\b(video editor|editing agency|freelance editor|editor for hire|thumbnail designer|motion graphics|gfx|vfx|capcut|premiere pro|after effects|davinci|shorts editor|reels editor|clipping agency)\b/i;
+
+const LOW_INCOME_COUNTRY_CODES = new Set([
+  'PK', 'IN', 'BD', 'NP', 'LK', 'NG', 'KE', 'PH', 'GH', 'EG', 'ID', 'VN', 'MM', 'KH', 'ET', 'TZ', 'UG', 'ZW', 'AF'
+]);
+
+const LOW_INCOME_EMAIL_TLDS_OR_PATTERNS = [
+  /\.pk$/i, /\.in$/i, /\.bd$/i, /\.np$/i, /\.lk$/i, /\.ng$/i, /\.ke$/i, /\.ph$/i,
+  /(pakistan|lahore|karachi|islamabad|india|mumbai|delhi|bangalore|bengaluru|hyderabad|chennai|dhaka|lagos|nairobi|manila)/i
+];
+
+const LOW_INCOME_TEXT_RE = /\b(pakistan|pakistani|lahore|karachi|islamabad|india|indian|mumbai|delhi|bangalore|bengaluru|hyderabad|chennai|kolkata|bangladesh|dhaka|nepal|sri lanka|nigeria|nigerian|lagos|kenya|nairobi|philippines|manila|\+92|\+91|\+880|\+977|\+94|\+234|\+254|\+63)\b/i;
+
 export interface CreatorLeadCheckInput {
   subscribers?: unknown;
   subscriberCount?: unknown;
@@ -11,6 +24,34 @@ export interface CreatorLeadCheckInput {
   channelUrl?: string | null;
   channelHandle?: string | null;
   channelTitle?: string | null;
+  description?: string | null;
+  country?: string | null;
+  email?: string | null;
+}
+
+export function isBlockedEditorChannel(input: {
+  channelTitle?: string | null;
+  channelHandle?: string | null;
+  description?: string | null;
+}): boolean {
+  const hay = [input.channelTitle, input.channelHandle, input.description].filter(Boolean).join(' ');
+  return EDITOR_BLOCK_RE.test(hay);
+}
+
+export function isBlockedLowIncomeRegion(input: {
+  country?: string | null;
+  channelTitle?: string | null;
+  description?: string | null;
+  email?: string | null;
+}): boolean {
+  const code = String(input.country || '').trim().toUpperCase();
+  if (code && LOW_INCOME_COUNTRY_CODES.has(code)) return true;
+
+  const email = String(input.email || '').trim().toLowerCase();
+  if (email && LOW_INCOME_EMAIL_TLDS_OR_PATTERNS.some((re) => re.test(email))) return true;
+
+  const hay = [input.channelTitle, input.description, email].filter(Boolean).join(' ');
+  return LOW_INCOME_TEXT_RE.test(hay);
 }
 
 export function isEligibleCreatorLead(input: CreatorLeadCheckInput): boolean {
@@ -21,6 +62,9 @@ export function isEligibleCreatorLead(input: CreatorLeadCheckInput): boolean {
   if (!Number.isFinite(subs) || subs < MIN_SUBSCRIBERS || subs > MAX_SUBSCRIBERS) {
     return false;
   }
+
+  if (isBlockedEditorChannel(input)) return false;
+  if (isBlockedLowIncomeRegion(input)) return false;
 
   const rawDate = input.lastUploadAt ?? input.publishedAt;
   if (!rawDate) return false;
@@ -57,7 +101,7 @@ export function extractCreatorName(input: {
   channelOwner?: string | null;
   description?: string | null;
 }): string {
-  const blocked = /^(youtube|channel|official|hq|clips|shorts|media|studio|network|tv|podcast|gaming|edits|hub|archive)$/i;
+  const blocked = /^(youtube|channel|official|hq|clips|shorts|media|studio|network|tv|podcast|gaming|edits|hub|archive|agency|management)$/i;
   const direct = (input.creatorName || input.ownerName || input.channelOwner || '').trim();
   if (direct && !blocked.test(direct)) {
     return direct;
@@ -104,7 +148,7 @@ export function buildFastGrowthPitch(params: {
 
   const subsNum = Number(params.subscribers);
   const subsPart =
-    Number.isFinite(subsNum) && subsNum > 0
+    Number.isFinite(subsNum) && subsNum >= MIN_SUBSCRIBERS && subsNum <= MAX_SUBSCRIBERS
       ? ' (' + subsNum.toLocaleString('en-US') + ' subscribers)'
       : '';
 
@@ -125,7 +169,7 @@ export function buildFastGrowthPitch(params: {
     'I came across ' +
       channelLabel +
       subsPart +
-      ' and really see strong potential to turn it into a fast-growing channel with best-in-class, high-impact editing — tighter pacing, stronger hooks, and ' +
+      ' and really see strong potential to turn it into a fast-growing channel with best-in-class, high-impact editing \u2014 tighter pacing, stronger hooks, and ' +
       offerText +
       '.',
     '',
@@ -147,10 +191,11 @@ export function normalizeAndValidateEmail(raw?: string | null): string | null {
   } catch {
     // keep raw cleaned value if malformed percent encoding exists
   }
-  cleaned = cleaned.replace(/^mailto:/i, '').replace(/["'<>\s]/g, '').toLowerCase();
+  cleaned = cleaned.replace(/^mailto:/i, '').replace(/["'<>s]/g, '').toLowerCase();
   const valid = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleaned);
   if (!valid) return null;
   if (/^(noreply|no-reply|donotreply|mailer-daemon|postmaster)@/i.test(cleaned)) return null;
+  if (LOW_INCOME_EMAIL_TLDS_OR_PATTERNS.some((re) => re.test(cleaned))) return null;
   return cleaned;
 }
 
@@ -164,6 +209,7 @@ export function canAutoSendLead(input: {
 }): boolean {
   const email = (input.email || '').trim();
   if (!email || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) return false;
+  if (LOW_INCOME_EMAIL_TLDS_OR_PATTERNS.some((re) => re.test(email))) return false;
   if (input.verified === false) return false;
   const hasChannel = Boolean((input.channelUrl && input.channelUrl.trim()) || (input.channelHandle && input.channelHandle.trim()));
   if (!hasChannel) return false;
@@ -189,51 +235,6 @@ export async function resolvePlatformEmailFinderLead(params: {
   const normalized = normalizeAndValidateEmail(params.email);
   if (!normalized) {
     return { email: null, verified: false, source: 'none' };
-  }
-
-  const apiKey = (process.env.NEXORA_EMAIL_FINDER_KEY || process.env.HUNTER_API_KEY || '').trim();
-  const baseAppUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL || '').trim();
-  const internalUrl = baseAppUrl
-    ? (baseAppUrl.startsWith('http') ? baseAppUrl : 'https://' + baseAppUrl).replace(/\/$/, '') + '/api/email-finder'
-    : '';
-  const endpoint = (process.env.NEXORA_EMAIL_FINDER_URL || internalUrl).trim();
-
-  if (endpoint) {
-    try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          email: normalized,
-          channelTitle: params.channelTitle || '',
-          channelHandle: params.channelHandle || '',
-          channelUrl: params.channelUrl || '',
-          description: params.description || ''
-        })
-      });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          email?: string;
-          verified?: boolean;
-          source?: 'platform_finder' | 'normalized_fallback' | 'none';
-          ownerName?: string;
-        };
-        const resolved = normalizeAndValidateEmail(data.email || normalized);
-        if (resolved) {
-          return {
-            email: resolved,
-            verified: Boolean(data.verified),
-            source: data.verified ? 'platform_finder' : 'normalized_fallback',
-            ownerName: data.ownerName
-          };
-        }
-      }
-    } catch {
-      // fall back safely below
-    }
   }
 
   const extractedName = extractCreatorName({ description: params.description || '' });
