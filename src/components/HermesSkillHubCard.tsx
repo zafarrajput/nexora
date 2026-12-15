@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   Cpu,
-  type LucideIcon,
   ExternalLink,
   Layers,
   Lock,
@@ -30,6 +29,7 @@ import {
   FileText,
   Layers3,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 interface HermesSkillHubCardProps {
   role?: 'owner' | 'user' | null;
@@ -75,7 +75,6 @@ const SKILL_ICONS = [
   FileText,
   Layers3,
   Cpu,
-  type LucideIcon,
 ] as const;
 
 const CATEGORY_META: Array<{
@@ -522,4 +521,5 @@ export default function HermesSkillHubCard({
     </>
   );
 }
+
 
