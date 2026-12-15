@@ -459,7 +459,7 @@ export async function POST(req: NextRequest) {
           subject: cleanOutreachCopy(`Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })} - ${offer}`),
           draft: sanitizeOutreachDraftBody({ body: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}
 
-${buildDraftChannelLine(m)}`, channelName: typeof ch !== 'undefined' ? (ch.title || ch.channelTitle) : undefined, handle: typeof ch !== 'undefined' ? (ch.handle || ch.channelHandle) : undefined, channelUrl: typeof ch !== 'undefined' ? (ch.url || ch.channelUrl) : undefined, subscribers: typeof ch !== 'undefined' ? Number(ch.subscribers || ch.subscriberCount || 0) : undefined }),
+${buildDraftChannelLine(m)}`, channelName: m.channelTitle || m.title, handle: m.channelHandle || m.handle, channelUrl: m.channelUrl || m.url, subscribers: Number(m.subscribers || m.subscriberCount || 0) }),
           replyStatus: 'Verified Public Email',
         }))
       : await discoverLiveProspects(offer, idealCustomer, senderName);
