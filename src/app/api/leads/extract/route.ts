@@ -46,7 +46,7 @@ async function geocodeCity(city: string): Promise<{ lat: number; lon: number } |
         'User-Agent': 'NEXORA-LeadEngine/1.0 (contact@nexora.app)',
         'Accept-Language': 'en',
       },
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(7000),
     });
     if (!res.ok) return null;
     const arr = (await res.json()) as Array<{ lat?: string; lon?: string }>;
@@ -67,7 +67,7 @@ async function fetchLiveOsmLeads(params: {
   limit: number;
 }): Promise<{
   leads: Array<{ id: string; business: string; source: string; contact: string; city: string }>;
-  dataSource: 'openstreetmap-live' | 'openstreetmap-timeout' | 'city-not-found';
+  dataSource: 'openstreetmap-live' | 'openstreetmap-nominatim' | 'openstreetmap-timeout' | 'city-not-found';
 }> {
   const coords = await geocodeCity(params.city);
   if (!coords) {
@@ -75,75 +75,111 @@ async function fetchLiveOsmLeads(params: {
   }
 
   const safeNiche = params.niche.replace(/["\\]/g, '').trim();
-  const maxItems = Math.min(Math.max(params.limit * 2, 15), 40);
-  const query = `
-    [out:json][timeout:16];
-    (
-      node["name"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
-      way["name"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
-      node["amenity"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
-      node["shop"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
-      node["office"~"${safeNiche}",i](around:15000,${coords.lat},${coords.lon});
-    );
-    out center ${maxItems};
-  `;
+  const maxItems = Math.min(Math.max(params.limit * 2, 12), 30);
+  const query = `[out:json][timeout:10];(node["name"~"${safeNiche}",i](around:9000,${coords.lat},${coords.lon});way["name"~"${safeNiche}",i](around:9000,${coords.lat},${coords.lon}););out center ${maxItems};`;
 
-  try {
-    const osmRes = await fetch('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=UTF-8',
-        'User-Agent': 'NEXORA-LeadEngine/1.0 (contact@nexora.app)',
-      },
-      body: query,
-      signal: AbortSignal.timeout(17000),
-    });
+  const endpoints = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+  ];
 
-    if (!osmRes.ok) {
-      return { leads: [], dataSource: 'openstreetmap-timeout' };
-    }
-
-    const data = (await osmRes.json()) as { elements?: OsmElement[] };
-    const elements = Array.isArray(data?.elements) ? data.elements : [];
-
-    const seen = new Set<string>();
-    const leads: Array<{ id: string; business: string; source: string; contact: string; city: string }> = [];
-
-    for (let i = 0; i < elements.length; i++) {
-      const el = elements[i];
-      const tags = el?.tags ?? {};
-      const name = String(tags.name || tags['name:en'] || '').trim();
-      if (!name) continue;
-      const dedupeKey = name.toLowerCase();
-      if (seen.has(dedupeKey)) continue;
-      seen.add(dedupeKey);
-
-      const phone = String(tags.phone || tags['contact:phone'] || tags['contact:mobile'] || '').trim();
-      const website = String(tags.website || tags['contact:website'] || '').trim();
-      const email = String(tags.email || tags['contact:email'] || '').trim();
-      const street = String(tags['addr:street'] || tags['addr:full'] || tags['addr:suburb'] || '').trim();
-
-      const contact =
-        phone ||
-        email ||
-        website ||
-        (street ? `${street}, ${params.city}` : `Listed on Map (${params.city})`);
-
-      leads.push({
-        id: String(el?.id ?? `${Date.now()}-${i}`),
-        business: name,
-        source: `${params.sourceLabel} (Live Map)`,
-        contact,
-        city: params.city,
+  for (const endpoint of endpoints) {
+    try {
+      const osmRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=UTF-8',
+          'User-Agent': 'NEXORA-LeadEngine/1.0 (contact@nexora.app)',
+        },
+        body: query,
+        signal: AbortSignal.timeout(11000),
       });
 
-      if (leads.length >= params.limit) break;
-    }
+      if (!osmRes.ok) continue;
 
-    return { leads, dataSource: 'openstreetmap-live' };
-  } catch {
-    return { leads: [], dataSource: 'openstreetmap-timeout' };
+      const data = (await osmRes.json()) as { elements?: OsmElement[] };
+      const elements = Array.isArray(data?.elements) ? data.elements : [];
+
+      const seen = new Set<string>();
+      const leads: Array<{ id: string; business: string; source: string; contact: string; city: string }> = [];
+
+      for (let i = 0; i < elements.length; i++) {
+        const el = elements[i];
+        const tags = el?.tags ?? {};
+        const name = String(tags.name || tags['name:en'] || '').trim();
+        if (!name) continue;
+        const dedupeKey = name.toLowerCase();
+        if (seen.has(dedupeKey)) continue;
+        seen.add(dedupeKey);
+
+        const phone = String(tags.phone || tags['contact:phone'] || tags['contact:mobile'] || '').trim();
+        const website = String(tags.website || tags['contact:website'] || '').trim();
+        const email = String(tags.email || tags['contact:email'] || '').trim();
+        const street = String(tags['addr:street'] || tags['addr:full'] || tags['addr:suburb'] || '').trim();
+
+        const contact =
+          phone ||
+          email ||
+          website ||
+          (street ? `${street}, ${params.city}` : `Listed on Map (${params.city})`);
+
+        leads.push({
+          id: String(el?.id ?? `${Date.now()}-${i}`),
+          business: name,
+          source: `${params.sourceLabel} (Live Map)`,
+          contact,
+          city: params.city,
+        });
+
+        if (leads.length >= params.limit) break;
+      }
+
+      if (leads.length > 0) {
+        return { leads, dataSource: 'openstreetmap-live' };
+      }
+    } catch {
+      // try next mirror
+    }
   }
+
+  // Fast Nominatim POI fallback if Overpass is busy
+  try {
+    const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=${Math.min(params.limit, 25)}&q=${encodeURIComponent(`${safeNiche} in ${params.city}`)}`;
+    const nomRes = await fetch(nomUrl, {
+      headers: {
+        'User-Agent': 'NEXORA-LeadEngine/1.0 (contact@nexora.app)',
+        'Accept-Language': 'en',
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (nomRes.ok) {
+      const items = (await nomRes.json()) as Array<{
+        place_id?: number | string;
+        name?: string;
+        display_name?: string;
+      }>;
+      if (Array.isArray(items) && items.length > 0) {
+        const leads = items.slice(0, params.limit).map((item, idx) => {
+          const display = String(item.display_name || '');
+          const parts = display.split(',').map((p) => p.trim()).filter(Boolean);
+          const business = String(item.name || parts[0] || `${safeNiche} #${idx + 1}`).trim();
+          const addr = parts.slice(1, 4).join(', ') || params.city;
+          return {
+            id: String(item.place_id ?? `${Date.now()}-${idx}`),
+            business,
+            source: `${params.sourceLabel} (Live Map)`,
+            contact: addr,
+            city: params.city,
+          };
+        });
+        return { leads, dataSource: 'openstreetmap-nominatim' };
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  return { leads: [], dataSource: 'openstreetmap-timeout' };
 }
 
 export async function POST(req: NextRequest) {
