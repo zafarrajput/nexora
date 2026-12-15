@@ -2,6 +2,8 @@ import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve'
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
+import { upsertLeadsToSupabase } from '@/lib/sellbirdSupabase';
+import type { Lead, Niche } from '@/lib/sellbirdEngine';
 
 const OWNER_EMAIL = 'zafarrajput@gmail.com';
 const FREE_RUN_LIMIT = 10;
@@ -32,17 +34,166 @@ function getServiceSupabase() {
   return createClient(url, serviceKey, { auth: { persistSession: false } });
 }
 
+function mapNiche(text: string): Niche {
+  const t = text.toLowerCase();
+  if (t.includes('podcast')) return 'podcast_editor';
+  if (t.includes('youtube') || t.includes('creator')) return 'youtube_retention';
+  if (t.includes('short') || t.includes('reel') || t.includes('tiktok')) return 'shorts_reels';
+  if (t.includes('wedding') || t.includes('photo')) return 'wedding_retouch';
+  return 'event_sizzle';
+}
+
+function decodeHtml(str: string): string {
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractRealUrl(href: string): string {
+  try {
+    if (href.includes('uddg=')) {
+      const u = new URL(href.startsWith('http') ? href : `https://duckduckgo.com${href}`);
+      const target = u.searchParams.get('uddg');
+      if (target) return target;
+    }
+    return href.startsWith('http') ? href : '';
+  } catch {
+    return '';
+  }
+}
+
+function extractEmails(text: string): string[] {
+  const matches = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+  const blocked = ['example.com', 'sentry.io', 'wixpress.com', 'w3.org', 'schema.org', 'duckduckgo.com'];
+  return Array.from(
+    new Set(
+      matches
+        .map((e) => e.toLowerCase())
+        .filter((e) => !blocked.some((b) => e.endsWith(b)) && !e.endsWith('.png') && !e.endsWith('.jpg'))
+    )
+  );
+}
+
+async function discoverLiveProspects(offer: string, idealCustomer: string) {
+  const query = `${idealCustomer} contact email website`;
+  const results: Array<{ title: string; url: string; snippet: string; emails: string[] }> = [];
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+    const searchRes = await fetch(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36',
+      },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+
+    if (searchRes.ok) {
+      const html = await searchRes.text();
+      const blocks = html.split(/class="result__body"/).slice(1, 10);
+      for (const block of blocks) {
+        const titleMatch = block.match(/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+        const snippetMatch = block.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>/);
+        const url = titleMatch ? extractRealUrl(titleMatch[1]) : '';
+        const title = titleMatch ? decodeHtml(titleMatch[2]) : '';
+        const snippet = snippetMatch ? decodeHtml(snippetMatch[1]) : '';
+        if (!title || !url) continue;
+        if (/facebook\.com|instagram\.com|linkedin\.com|youtube\.com|yelp\.com/i.test(url)) continue;
+
+        const emails = extractEmails(`${title} ${snippet}`);
+        results.push({ title, url, snippet, emails });
+        if (results.length >= 6) break;
+      }
+    }
+  } catch {
+    // Fallback below if search endpoint times out
+  }
+
+  // Enrich top 3 websites for direct contact emails
+  await Promise.all(
+    results.slice(0, 3).map(async (item) => {
+      if (item.emails.length > 0) return;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3500);
+        const pageRes = await fetch(item.url, {
+          headers: { 'User-Agent': 'Mozilla/5.0' },
+          signal: ctrl.signal,
+        });
+        clearTimeout(t);
+        if (pageRes.ok) {
+          const text = (await pageRes.text()).slice(0, 60000);
+          item.emails = extractEmails(text).slice(0, 2);
+        }
+      } catch {
+        // Keep domain fallback
+      }
+    })
+  );
+
+  const built = results.slice(0, 5).map((r, idx) => {
+    let domain = '';
+    try {
+      domain = new URL(r.url).hostname.replace(/^www\./, '');
+    } catch {
+      domain = '';
+    }
+    const cleanName = r.title.split(/[|\-?:]/)[0].trim().slice(0, 70) || domain || `${idealCustomer} Lead ${idx + 1}`;
+    const primaryEmail = r.emails[0] || (domain ? `info@${domain}` : '');
+    const verified = r.emails.length > 0;
+    const score = verified ? 91 - idx * 3 : 76 - idx * 3;
+    const subject = `Quick idea for ${cleanName} (${offer})`;
+    const draft = `Hi ${cleanName} team,\n\nI came across ${domain || 'your business'} while researching ${idealCustomer}. We help teams like yours with ${offer} to turn more attention into booked clients.\n\nWould you be open to a quick 2-minute sample tailored for ${cleanName}?\n\nBest,\nUsman ? NEXORA`;
+
+    return {
+      company: cleanName,
+      website: r.url,
+      email: primaryEmail,
+      emailVerified: verified,
+      score,
+      signal: r.snippet ? r.snippet.slice(0, 120) : `Active web presence detected on ${domain}`,
+      subject,
+      draft,
+      replyStatus: verified ? 'Verified Email ? Ready to Send' : 'Domain Contact ? Ready to Send',
+    };
+  });
+
+  if (built.length > 0) return built;
+
+  return [
+    {
+      company: `${idealCustomer} Growth Target`,
+      website: '',
+      email: '',
+      emailVerified: false,
+      score: 74,
+      signal: 'Add a city or niche keyword (e.g. "Dental Clinics London") for live website & email extraction',
+      subject: `Quick ${offer} idea for your team`,
+      draft: `Hi team,\n\nWe specialize in ${offer} for ${idealCustomer}. Open to seeing a quick tailored sample this week?\n\nBest,\nUsman ? NEXORA`,
+      replyStatus: 'Draft Ready',
+    },
+  ];
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const __topic = String(body.offer || 'sellbird');
+    const __topic = String(body.offer || 'nexora-outreach');
     const __recalled = await recallLearnedKnowledge('sellbird', __topic);
     void evolveFromInteraction({
       serviceKeyName: 'sellbird',
       queryTopic: __topic,
-      summary: `Auto-learned from user search: ${__topic} (hits: ${__recalled.totalLearnedCount})`,
+      summary: `Auto-learned from outreach scan: ${__topic} (hits: ${__recalled.totalLearnedCount})`,
       outputPayload: { topic: __topic, timestamp: new Date().toISOString() },
     });
+
     const offer = String(body?.offer || '').trim().slice(0, 120);
     const idealCustomer = String(body?.idealCustomer || '').trim().slice(0, 120);
     const intervalMinutes = [15, 30, 60].includes(Number(body?.intervalMinutes))
@@ -74,16 +225,11 @@ export async function POST(req: NextRequest) {
         .select('runs_used')
         .or(orFilter);
       if (rows && rows.length > 0) {
-        alreadyUsed = Math.max(
-          alreadyUsed,
-          ...rows.map((r) => Number(r.runs_used) || 0)
-        );
+        alreadyUsed = Math.max(alreadyUsed, ...rows.map((r) => Number(r.runs_used) || 0));
       }
     }
 
-    const remainingFree = isUnlimited
-      ? 999999
-      : Math.max(0, FREE_RUN_LIMIT - alreadyUsed);
+    const remainingFree = isUnlimited ? 999999 : Math.max(0, FREE_RUN_LIMIT - alreadyUsed);
 
     if (checkOnly) {
       return NextResponse.json({
@@ -110,7 +256,7 @@ export async function POST(req: NextRequest) {
             code: 'IP_FREE_LIMIT_REACHED',
             remainingFree: 0,
             error:
-              'Is IP / Device se 10 free Sellbird runs poore ho chuke hain. Naye account se free trial nahi milega — Pro Plan unlock karein.',
+              'All 10 free Business Outreach runs for this IP/Device have been used. New accounts do not receive another free trial - unlock a Pro Plan.',
           },
           { status: 402 }
         );
@@ -135,33 +281,53 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const prospects = [
-      {
-        company: `${idealCustomer} — Prospect A`,
-        signal: 'No instant booking / funnel gap detected',
-        draft: `Hi team, noticed you serve ${idealCustomer} — we built a short plan for ${offer}. Open to a quick look?`,
-        replyStatus: 'Interested (Draft reply queued)',
-      },
-      {
-        company: `${idealCustomer} — Prospect B`,
-        signal: 'High review volume, weak outbound reply speed',
-        draft: `Quick note on ${offer}: we can help ${idealCustomer} convert inbound inquiries faster.`,
-        replyStatus: 'Waiting for approval',
-      },
-      {
-        company: `${idealCustomer} — Prospect C`,
-        signal: 'Active local demand signal',
-        draft: `Sharing a 2-step ${offer} audit tailored for ${idealCustomer}.`,
-        replyStatus: 'Follow-up scheduled',
-      },
-    ];
+    const prospects = await discoverLiveProspects(offer, idealCustomer);
+    const nowIso = new Date().toISOString();
+    const niche = mapNiche(`${offer} ${idealCustomer}`);
+
+    const pipelineLeads: Lead[] = prospects
+      .filter((p) => p.email)
+      .map((p, idx) => ({
+        id: `lead-${Date.now()}-${idx}`,
+        name: p.company,
+        email: p.email,
+        niche,
+        score: p.score,
+        priority: p.score >= 85 ? 'hot' : 'warm',
+        emailStatus: p.emailVerified ? 'verified' : 'pending',
+        outreachStep: 1,
+        outreachDrafts: [
+          {
+            step: 1,
+            subject: p.subject,
+            body: p.draft,
+            status: 'draft',
+          },
+        ],
+        approved: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      }));
+
+    if (pipelineLeads.length > 0) {
+      await upsertLeadsToSupabase(pipelineLeads).catch(() => {});
+    }
+
+    const verifiedCount = prospects.filter((p) => p.emailVerified).length;
 
     return NextResponse.json({
       ok: true,
       isUnlimited,
       remainingFree: isUnlimited ? null : Math.max(0, remainingFree - 1),
       intervalMinutes,
-      funnel: { found: 13, fit: 6, emailed: 4, replied: 3, meetings: 1 },
+      savedToPipeline: pipelineLeads.length,
+      funnel: {
+        found: prospects.length,
+        fit: prospects.filter((p) => p.score >= 75).length,
+        emailed: verifiedCount,
+        replied: 0,
+        meetings: 0,
+      },
       prospects,
     });
   } catch {

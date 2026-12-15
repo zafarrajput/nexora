@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -10,6 +10,9 @@ import {
   ExternalLink,
   Radar,
   ShieldAlert,
+  Globe,
+  Mail,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface SellbirdAutopilotCardProps {
@@ -21,7 +24,12 @@ interface SellbirdAutopilotCardProps {
 
 interface ProspectItem {
   company: string;
+  website?: string;
+  email?: string;
+  emailVerified?: boolean;
+  score?: number;
   signal: string;
+  subject?: string;
   draft: string;
   replyStatus: string;
 }
@@ -67,6 +75,8 @@ export default function SellbirdAutopilotCard({
   const [intervalMinutes, setIntervalMinutes] = useState(15);
   const [remainingFree, setRemainingFree] = useState<number>(FREE_RUN_LIMIT);
   const [loading, setLoading] = useState(false);
+  const [sendingIdx, setSendingIdx] = useState<number | null>(null);
+  const [sentMap, setSentMap] = useState<Record<number, string>>({});
   const [funnel, setFunnel] = useState<FunnelStats | null>(null);
   const [prospects, setProspects] = useState<ProspectItem[]>([]);
   const [note, setNote] = useState('');
@@ -106,6 +116,7 @@ export default function SellbirdAutopilotCard({
     }
     setLoading(true);
     setNote('');
+    setSentMap({});
     try {
       const res = await fetch('/api/sellbird/run', {
         method: 'POST',
@@ -122,22 +133,55 @@ export default function SellbirdAutopilotCard({
       const data = await res.json();
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (typeof window !== 'undefined') { window.location.href = '/pricing?from=sellbird'; return; } onUpgradeClick?.(); }
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') {
+          if (typeof window !== 'undefined') {
+            window.location.href = '/pricing?from=sellbird';
+            return;
+          }
+          onUpgradeClick?.();
+        }
         setNote(data?.error || 'Free limit reached. Unlock Pro.');
         return;
       }
       if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
       setFunnel(data.funnel || null);
       setProspects(data.prospects || []);
+      const savedMsg = data?.savedToPipeline ? ` ? ${data.savedToPipeline} saved to CRM Pipeline` : '';
       setNote(
         isUnlimited
-          ? `Autopilot active (${intervalMinutes}m loop, $0 external API bill).`
-          : `Autopilot draft ready. Is IP par ${data.remainingFree} free runs baqi hain.`
+          ? `Live scan complete (${intervalMinutes}m loop${savedMsg}).`
+          : `Live scan complete${savedMsg}. ${data.remainingFree} free runs remaining on this IP.`
       );
     } catch {
-      setNote('Network error — dobara try karein.');
+      setNote('Network error ? please try again.');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSendEmail = async (p: ProspectItem, idx: number) => {
+    if (!p.email) return;
+    setSendingIdx(idx);
+    try {
+      const subject = p.subject || `Quick idea for ${p.company}`;
+      const res = await fetch('/api/sellbird/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: p.email, subject, body: p.draft }),
+      });
+      const data = await res.json();
+      if (data?.ok && data?.mode === 'resend') {
+        setSentMap((prev) => ({ ...prev, [idx]: 'Sent via NEXORA Mail' }));
+      } else if (data?.ok && data?.mailtoUrl && typeof window !== 'undefined') {
+        window.open(data.mailtoUrl, '_blank', 'noopener,noreferrer');
+        setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
+      } else {
+        setNote(data?.error || 'Could not dispatch email.');
+      }
+    } catch {
+      setNote('Failed to send outreach email.');
+    } finally {
+      setSendingIdx(null);
     }
   };
 
@@ -164,19 +208,25 @@ export default function SellbirdAutopilotCard({
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                    <Lock size={11} /> Daily Free Trial ({FREE_RUN_LIMIT} Runs) · Upgrade After Limit
+                    <Lock size={11} /> Daily Free Trial ({FREE_RUN_LIMIT} Runs) ? Upgrade After Limit
                   </span>
                 )}
               </div>
               <p className="mt-0.5 text-xs text-slate-400">
-                Find buyer businesses, draft personalized outreach, triage replies &amp; track meetings ($0 API bill).
+                Live web client discovery, contact email extraction, personalized outreach &amp; CRM pipeline sync.
               </p>
             </div>
           </div>
 
           <button
             type="button"
-            onClick={() => { if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') { window.location.href = '/pricing?from=sellbird'; return; } setIsOpen(true); }}
+            onClick={() => {
+              if (typeof remainingFree === 'number' && remainingFree <= 0 && typeof window !== 'undefined') {
+                window.location.href = '/pricing?from=sellbird';
+                return;
+              }
+              setIsOpen(true);
+            }}
             className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
           >
             Open Outreach <ExternalLink size={15} />
@@ -195,17 +245,25 @@ export default function SellbirdAutopilotCard({
               <div>
                 <h2 className="text-lg font-bold">NEXORA Business Outreach</h2>
                 <p className="mt-1 text-xs text-slate-400">
-                  Zero external API bill — IP/Device par 1 baar 10 free runs, us ke baad Pro Plan.
+                  Live business discovery, email extraction, CRM pipeline sync &amp; direct email outreach.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close popup"
-                className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:bg-slate-800"
-              >
-                <X size={18} />
-              </button>
+              <div className="flex items-center gap-2">
+                <a
+                  href="/sellbird"
+                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/20"
+                >
+                  Open CRM Pipeline
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close popup"
+                  className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:bg-slate-800"
+                >
+                  <X size={18} />
+                </button>
+              </div>
             </div>
 
             <form
@@ -224,7 +282,7 @@ export default function SellbirdAutopilotCard({
                   type="text"
                   value={idealCustomer}
                   onChange={(e) => setIdealCustomer(e.target.value)}
-                  placeholder="Ideal customer (e.g. Dental clinics, Creators)"
+                  placeholder="Ideal customer & city (e.g. Dental Clinics London)"
                   className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none"
                 />
               </div>
@@ -255,7 +313,7 @@ export default function SellbirdAutopilotCard({
                     className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-400"
                   >
                     <Send size={15} />
-                    {loading ? 'Scanning...' : 'Run Autopilot'}
+                    {loading ? 'Scanning Web...' : 'Find Clients & Draft'}
                   </button>
                 </div>
               </div>
@@ -270,25 +328,71 @@ export default function SellbirdAutopilotCard({
             {funnel && (
               <div className="mt-4 grid grid-cols-5 gap-2 rounded-xl border border-slate-800 bg-[#121726] p-3 text-center text-xs">
                 <div><p className="font-bold text-white">{funnel.found}</p><p className="text-slate-400">Found</p></div>
-                <div><p className="font-bold text-white">{funnel.fit}</p><p className="text-slate-400">Fit</p></div>
-                <div><p className="font-bold text-white">{funnel.emailed}</p><p className="text-slate-400">Emailed</p></div>
+                <div><p className="font-bold text-white">{funnel.fit}</p><p className="text-slate-400">High Fit</p></div>
+                <div><p className="font-bold text-white">{funnel.emailed}</p><p className="text-slate-400">Verified</p></div>
                 <div><p className="font-bold text-white">{funnel.replied}</p><p className="text-slate-400">Replied</p></div>
                 <div><p className="font-bold text-emerald-300">{funnel.meetings}</p><p className="text-slate-400">Booked</p></div>
               </div>
             )}
 
             {prospects.length > 0 && (
-              <div className="mt-3 space-y-2 text-xs">
+              <div className="mt-3 space-y-2.5 text-xs">
                 {prospects.map((p, idx) => (
-                  <div key={idx} className="rounded-xl border border-slate-800 bg-[#121726] p-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-semibold text-white">{p.company}</p>
-                      <span className="text-[11px] text-emerald-300">{p.replyStatus}</span>
+                  <div key={idx} className="rounded-xl border border-slate-800 bg-[#121726] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-white">{p.company}</p>
+                        {typeof p.score === 'number' && (
+                          <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
+                            Fit {p.score}%
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-amber-300">{p.replyStatus}</span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-400">{p.signal}</p>
-                    <p className="mt-1.5 rounded-lg bg-[#0b0e18] p-2 font-mono text-[11px] text-slate-200">
+
+                    <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                      {p.website && (
+                        <a
+                          href={p.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                        >
+                          <Globe size={12} /> {p.website.replace(/^https?:\/\//, '').slice(0, 42)}
+                        </a>
+                      )}
+                      {p.email && (
+                        <span className="inline-flex items-center gap-1 text-emerald-300">
+                          <Mail size={12} /> {p.email}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-1 text-[11px] text-slate-400">{p.signal}</p>
+                    <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-[#0b0e18] p-2.5 font-mono text-[11px] text-slate-200">
                       {p.draft}
-                    </p>
+                    </pre>
+
+                    {p.email && (
+                      <div className="mt-2.5 flex items-center justify-end gap-2">
+                        {sentMap[idx] ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
+                            <CheckCircle2 size={13} /> {sentMap[idx]}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={sendingIdx === idx}
+                            onClick={() => handleSendEmail(p, idx)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-semibold text-slate-950 hover:bg-emerald-400"
+                          >
+                            <Send size={12} />
+                            {sendingIdx === idx ? 'Sending...' : 'Send Outreach Email'}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
