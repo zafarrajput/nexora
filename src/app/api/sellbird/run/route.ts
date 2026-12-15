@@ -1,4 +1,4 @@
-import {isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch, canAutoSendLead, normalizeAndValidateEmail} from '@/lib/outreachFilters';
+import { isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch, canAutoSendLead, normalizeAndValidateEmail } from '@/lib/outreachFilters';
 import { resolveCreatorGreetingName, resolveCreatorSubjectLabel, sanitizeEmailAddress, cleanOutreachCopy } from '@/lib/outreachName';
 const OWNER_EMAILS = new Set([
   'zafarrajput989870@gmail.com',
@@ -315,6 +315,35 @@ async function discoverLiveProspects(offer: string, idealCustomer: string, sende
 }
 
 const AUTO_SEND_DRY_RUN_DEFAULT = true;
+
+function sanitizeOutreachDraftBody(params: {
+  body: string;
+  channelName?: string;
+  handle?: string;
+  channelUrl?: string;
+  subscribers?: number;
+  niche?: string;
+  offer?: string;
+  senderName?: string;
+}): string {
+  const subs = typeof params.subscribers === 'number' ? params.subscribers : 0;
+  const hasBadSubLine = /noticed your YouTube channel \(\d+ subscribers\)|\(0 subscribers\)/i.test(params.body);
+  if (hasBadSubLine && params.channelUrl) {
+    return buildFastGrowthPitch({
+      creatorName: 'there',
+      channelTitle: params.channelName || 'your channel',
+      channelHandle: params.handle || '',
+      channelUrl: params.channelUrl,
+      subscribers: subs >= 100 && subs <= 2000 ? subs : undefined,
+      offer: params.offer || 'high-retention editing (Shorts, Reels, podcasts, and thumbnails)',
+      senderName: params.senderName || 'Muhammad Usman',
+    });
+  }
+  return params.body
+    .replace(/Hi\s+(CreoLance|Creolance)[,!]/gi, 'Hi there,')
+    .replace(/Best,\s*\r?\n\s*([^\r\n]+)\r?\n+\s*Channel:\s*([^\r\n]+)/g, 'Open to a quick free sample edit on one of your recent clips?\nChannel link: $2\n\nBest,\n$1');
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -428,9 +457,9 @@ export async function POST(req: NextRequest) {
           score: 94 - idx * 2,
           signal: `${m.subscribers} subs ? ${m.descriptionSnippet || 'Public channel email'}`,
           subject: cleanOutreachCopy(`Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })} - ${offer}`),
-          draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}
+          draft: sanitizeOutreachDraftBody({ body: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}
 
-${buildDraftChannelLine(m)}`,
+${buildDraftChannelLine(m)}`, channelName: typeof ch !== 'undefined' ? (ch.title || ch.channelTitle) : undefined, handle: typeof ch !== 'undefined' ? (ch.handle || ch.channelHandle) : undefined, channelUrl: typeof ch !== 'undefined' ? (ch.url || ch.channelUrl) : undefined, subscribers: typeof ch !== 'undefined' ? Number(ch.subscribers || ch.subscriberCount || 0) : undefined }),
           replyStatus: 'Verified Public Email',
         }))
       : await discoverLiveProspects(offer, idealCustomer, senderName);
