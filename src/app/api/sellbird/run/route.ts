@@ -417,8 +417,8 @@ export async function POST(req: NextRequest) {
           emailVerified: true,
           score: 94 - idx * 2,
           signal: `${m.subscribers} subs ? ${m.descriptionSnippet || 'Public channel email'}`,
-          subject: `Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: m.ownerName, email: m.email })} ? ${offer}`,
-          draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: m.ownerName, email: m.email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
+          subject: `Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })} ? ${offer}`,
+          draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
           replyStatus: 'Verified Public Email',
         }))
       : await discoverLiveProspects(offer, idealCustomer, senderName);

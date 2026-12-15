@@ -1,6 +1,5 @@
-import { resolveCreatorGreetingName, resolveCreatorSubjectLabel } from '@/lib/outreachName';
 'use client';
-
+import { resolveCreatorGreetingName, resolveCreatorSubjectLabel } from '@/lib/outreachName';
 import React, { useEffect, useState } from 'react';
 import {
   Send,
