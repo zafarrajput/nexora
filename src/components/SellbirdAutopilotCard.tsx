@@ -1,3 +1,4 @@
+import { resolveCreatorGreetingName, resolveCreatorSubjectLabel } from '@/lib/outreachName';
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -254,7 +255,7 @@ role,
   const handleSendEmail = async (p: ProspectItem, idx: number) => {
     if (!p.emailVerified || !p.email) return;
     setSendingIdx(idx);
-    const subject = p.subject || `Quick idea for ${p.company}`;
+    const subject = p.subject && !/\bundefined\b/i.test(p.subject) ? p.subject : `Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: p.company, email: p.email })}`;
     try {
       const res = await fetch('/api/sellbird/send', {
         method: 'POST',

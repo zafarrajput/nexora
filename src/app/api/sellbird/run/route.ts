@@ -1,3 +1,4 @@
+import { resolveCreatorGreetingName, resolveCreatorSubjectLabel } from '@/lib/outreachName';
 const OWNER_EMAILS = new Set([
   'zafarrajput989870@gmail.com',
   'usamaali567654567@gmail.com',
@@ -287,8 +288,8 @@ async function discoverLiveProspects(offer: string, idealCustomer: string, sende
     const foundEmail = r.emails[0] || '';
     const verified = Boolean(foundEmail);
     const score = verified ? 92 - idx * 3 : 74 - idx * 3;
-    const subject = `Quick idea for ${cleanName} ? ${offer}`;
-    const draft = `Hi ${cleanName} team,\n\nI found ${domain || 'your business'} while researching ${idealCustomer}. We help teams like yours with ${offer} to convert more inquiries into clients.\n\nWould you be open to a quick tailored sample?\n\nBest,\n${signOff}`;
+    const subject = `Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: cleanName, email: domain })} ? ${offer}`;
+    const draft = `Hi ${resolveCreatorGreetingName({ ownerName: cleanName, email: domain })} team,\n\nI found ${domain || 'your business'} while researching ${idealCustomer}. We help teams like yours with ${offer} to convert more inquiries into clients.\n\nWould you be open to a quick tailored sample?\n\nBest,\n${signOff}`;
 
     return {
       company: cleanName,
@@ -416,8 +417,8 @@ export async function POST(req: NextRequest) {
           emailVerified: true,
           score: 94 - idx * 2,
           signal: `${m.subscribers} subs ? ${m.descriptionSnippet || 'Public channel email'}`,
-          subject: `Quick idea for ${m.channelTitle} ? ${offer}`,
-          draft: `Hi ${m.channelTitle},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
+          subject: `Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: m.ownerName, email: m.email })} ? ${offer}`,
+          draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: m.ownerName, email: m.email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
           replyStatus: 'Verified Public Email',
         }))
       : await discoverLiveProspects(offer, idealCustomer, senderName);
