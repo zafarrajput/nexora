@@ -1,4 +1,4 @@
-import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
+﻿import { recallLearnedKnowledge, evolveFromInteraction } from '@/lib/selfEvolve';
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -33,13 +33,88 @@ function getServiceSupabase() {
   return createClient(url, serviceKey, { auth: { persistSession: false } });
 }
 
-function buildZeroCostSkillPlan(skill: string, prompt: string, gateway: string) {
+function buildFallbackSkillPlan(skill: string, prompt: string, gateway: string): string[] {
   return [
-    `[Sandbox Skill Loaded]: ${skill} (Verified Built-in Pack — 0 External Token Cost)`,
-    `[Task Parsed]: "${prompt}"`,
-    `[Execution Blueprint]: 1) Input guardrails & safe sandbox verified -> 2) Structured workflow & hook/script checklist compiled -> 3) Output formatted for ${gateway} delivery.`,
-    `[Status]: Ready to apply inside NEXORA workspace without VPS or external LLM billing.`,
+    `[Skill Loaded]: ${skill} (Built-in Pack - Sandbox Fallback)`,
+    `[Task]: "${prompt}"`,
+    `[Step 1 - Scope]: Define target niche, audience, and measurable outcome.`,
+    `[Step 2 - Execution]: Draft 3 high-retention hooks, competitor gaps, and CTA checklist.`,
+    `[Step 3 - Delivery]: Format output for ${gateway} (external WhatsApp/Telegram bridges deferred).`,
   ];
+}
+
+async function generateLiveSkillPlan(
+  skill: string,
+  prompt: string,
+  gateway: string
+): Promise<{ steps: string[]; source: 'groq-live' | 'sandbox-fallback' }> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return { steps: buildFallbackSkillPlan(skill, prompt, gateway), source: 'sandbox-fallback' };
+  }
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: 'openai/gpt-oss-120b',
+        temperature: 0.5,
+        max_tokens: 450,
+        messages: [
+          {
+            role: 'system',
+            content:
+              'You are NEXORA Hermes Autonomous Skill Engine. Return ONLY a JSON array of 4 to 5 concise, actionable execution steps tailored to ANY user niche or prompt. No markdown fences.',
+          },
+          {
+            role: 'user',
+            content: `Skill: ${skill}\nGateway: ${gateway}\nCommand: ${prompt}`,
+          },
+        ],
+      }),
+      signal: AbortSignal.timeout(14000),
+    });
+
+    if (!res.ok) {
+      return { steps: buildFallbackSkillPlan(skill, prompt, gateway), source: 'sandbox-fallback' };
+    }
+
+    const data = (await res.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const raw = String(data?.choices?.[0]?.message?.content || '').trim();
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      const lines = cleaned
+        .split('\n')
+        .map((l) => l.replace(/^[-*\d.)\s]+/, '').trim())
+        .filter(Boolean)
+        .slice(0, 5);
+      if (lines.length > 0) {
+        return { steps: lines, source: 'groq-live' };
+      }
+      return { steps: buildFallbackSkillPlan(skill, prompt, gateway), source: 'sandbox-fallback' };
+    }
+
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const steps = parsed.map((item) => String(item).trim()).filter(Boolean).slice(0, 6);
+      if (steps.length > 0) {
+        return { steps, source: 'groq-live' };
+      }
+    }
+
+    return { steps: buildFallbackSkillPlan(skill, prompt, gateway), source: 'sandbox-fallback' };
+  } catch {
+    return { steps: buildFallbackSkillPlan(skill, prompt, gateway), source: 'sandbox-fallback' };
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -120,7 +195,7 @@ export async function POST(req: NextRequest) {
             code: 'IP_FREE_LIMIT_REACHED',
             remainingFree: 0,
             error:
-              'Is IP / Device se 5 free agent runs ki limit poori ho chuki hai. Naye account se free trial nahi milega — Pro Plan unlock karein.',
+              'Is IP / Device se 5 free agent runs ki limit poori ho chuki hai. Naye account se free trial nahi milega - Pro Plan unlock karein.',
           },
           { status: 402 }
         );
@@ -145,13 +220,14 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const steps = buildZeroCostSkillPlan(skill, prompt, gateway);
+    const generated = await generateLiveSkillPlan(skill, prompt, gateway);
 
     return NextResponse.json({
       ok: true,
+      source: generated.source,
       isUnlimited,
       remainingFree: isUnlimited ? null : Math.max(0, remainingFree - 1),
-      steps,
+      steps: generated.steps,
     });
   } catch {
     return NextResponse.json(
