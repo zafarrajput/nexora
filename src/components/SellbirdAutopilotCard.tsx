@@ -189,6 +189,7 @@ role,
           ? `Live scan complete (${intervalMinutes}m loop${savedMsg}).`
           : `Live scan complete${savedMsg}. ${data.remainingFree} free runs remaining on this IP.`
       );
+      }
     } catch {
       setNote('Network error - please try again.');
     } finally {
