@@ -64,23 +64,23 @@ function getOrCreateDeviceId(): string {
   return existing;
 }
 
-export default function SellbirdAutopilotCard({
-  const toGmailComposeUrl = (rawUrl: string) => {
-    if (!rawUrl.startsWith('mailto:')) return rawUrl;
-    const withoutScheme = rawUrl.slice(7);
-    const qIdx = withoutScheme.indexOf('?');
-    const addr = qIdx === -1 ? withoutScheme : withoutScheme.slice(0, qIdx);
-    const params = new URLSearchParams(qIdx === -1 ? '' : withoutScheme.slice(qIdx + 1));
-    const u = new URL('https://mail.google.com/mail/?view=cm&fs=1');
-    if (addr) u.searchParams.set('to', decodeURIComponent(addr));
-    const su = params.get('subject');
-    const body = params.get('body');
-    if (su) u.searchParams.set('su', su);
-    if (body) u.searchParams.set('body', body);
-    return u.toString();
-  };
+function toGmailComposeUrl(rawUrl: string): string {
+  if (!rawUrl.startsWith('mailto:')) return rawUrl;
+  const withoutScheme = rawUrl.slice(7);
+  const qIdx = withoutScheme.indexOf('?');
+  const addr = qIdx === -1 ? withoutScheme : withoutScheme.slice(0, qIdx);
+  const params = new URLSearchParams(qIdx === -1 ? '' : withoutScheme.slice(qIdx + 1));
+  const u = new URL('https://mail.google.com/mail/?view=cm&fs=1');
+  if (addr) u.searchParams.set('to', decodeURIComponent(addr));
+  const su = params.get('subject');
+  const body = params.get('body');
+  if (su) u.searchParams.set('su', su);
+  if (body) u.searchParams.set('body', body);
+  return u.toString();
+}
 
-  role,
+export default function SellbirdAutopilotCard({
+role,
   userEmail,
   isPaidUser = false,
   onUpgradeClick,
@@ -216,7 +216,7 @@ export default function SellbirdAutopilotCard({
         setSentMap((prev) => ({ ...prev, [idx]: 'Sent via NEXORA Mail' }));
       } else if (data?.ok && data?.mailtoUrl && typeof window !== 'undefined') {
         {
-      const raw = String(data;
+      const raw = String((data as { mailtoUrl?: string })?.mailtoUrl || '');
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
         setNote('Opened in your email app so you can send directly from your Genus Work account.');
       };
@@ -513,3 +513,4 @@ export default function SellbirdAutopilotCard({
     </>
   );
 }
+
