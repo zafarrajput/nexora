@@ -497,8 +497,14 @@ export default function HermesSkillHubCard({
             </form>
 
             {error && (
-              <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
-                {error}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+                <span>{error}</span>
+                <a
+                  href="/pricing"
+                  className="rounded-lg bg-cyan-400 px-3 py-1.5 font-semibold text-slate-950 hover:bg-cyan-300"
+                >
+                  Upgrade to Pro
+                </a>
               </div>
             )}
 
