@@ -280,7 +280,7 @@ export default function SellbirdAutopilotCard({
               <div>
                 <h2 className="text-lg font-bold">NEXORA Business Outreach</h2>
                 <p className="mt-1 text-xs text-slate-400">
-                  Works for any user, country, and niche ? zero fabricated or guessed emails.
+                  Works for any user, country, and niche - zero fabricated or guessed emails.
                 </p>
               </div>
               <div className="flex items-center gap-2">

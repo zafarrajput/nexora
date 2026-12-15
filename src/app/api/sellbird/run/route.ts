@@ -96,6 +96,61 @@ function extractEmails(text: string): string[] {
   );
 }
 
+
+async function fallbackSearchProspects(offer: string, idealCustomer: string) {
+  const out: Array<{ title: string; url: string; snippet: string; emails: string[] }> = [];
+
+  // Optional Serper API if configured
+  const serperKey = process.env.SERPER_API_KEY;
+  if (serperKey) {
+    try {
+      const r = await fetch("https://google.serper.dev/search", {
+        method: "POST",
+        headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ q: `${idealCustomer} contact email`, num: 6 }),
+      });
+      if (r.ok) {
+        const j = await r.json();
+        for (const item of (j?.organic || []).slice(0, 6)) {
+          if (!item?.link || !item?.title) continue;
+          const text = `${item.title} ${item.snippet || ""}`;
+          out.push({
+            title: String(item.title),
+            url: String(item.link),
+            snippet: String(item.snippet || ""),
+            emails: extractEmails(text),
+          });
+        }
+      }
+    } catch {}
+  }
+  if (out.length > 0) return out;
+
+  // DuckDuckGo Instant Answer API fallback
+  try {
+    const r = await fetch(
+      `https://api.duckduckgo.com/?q=${encodeURIComponent(idealCustomer + " podcast OR agency OR studio")}&format=json&no_html=1`,
+      { headers: { "User-Agent": "Mozilla/5.0" } }
+    );
+    if (r.ok) {
+      const j = await r.json();
+      const topics = Array.isArray(j?.RelatedTopics) ? j.RelatedTopics : [];
+      for (const t of topics.slice(0, 6)) {
+        const text = String(t?.Text || "");
+        const url = String(t?.FirstURL || "");
+        if (!text || !url) continue;
+        out.push({
+          title: text.split(" - ")[0].slice(0, 70),
+          url,
+          snippet: text.slice(0, 130),
+          emails: extractEmails(text),
+        });
+      }
+    }
+  } catch {}
+  return out;
+}
+
 async function discoverLiveProspects(offer: string, idealCustomer: string, senderName: string) {
   const query = `"${idealCustomer}" email OR contact OR "@"`;
   const results: Array<{ title: string; url: string; snippet: string; emails: string[] }> = [];
@@ -130,6 +185,11 @@ async function discoverLiveProspects(offer: string, idealCustomer: string, sende
     }
   } catch {
     // Fallback below if search endpoint times out
+  }
+
+  if (results.length === 0) {
+    const extra = await fallbackSearchProspects(offer, idealCustomer);
+    results.push(...extra);
   }
 
   // Enrich websites + /contact pages for real published emails (never guess/synthesize)
