@@ -126,25 +126,33 @@ async function fallbackSearchProspects(offer: string, idealCustomer: string) {
   }
   if (out.length > 0) return out;
 
-  // DuckDuckGo Instant Answer API fallback
+  // Bing HTML search fallback (works reliably from cloud IPs)
   try {
-    const r = await fetch(
-      `https://api.duckduckgo.com/?q=${encodeURIComponent(idealCustomer + " podcast OR agency OR studio")}&format=json&no_html=1`,
-      { headers: { "User-Agent": "Mozilla/5.0" } }
-    );
+    const q = encodeURIComponent(`${idealCustomer} contact email`);
+    const r = await fetch(`https://www.bing.com/search?q=${q}&count=10`, {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9"
+      }
+    });
     if (r.ok) {
-      const j = await r.json();
-      const topics = Array.isArray(j?.RelatedTopics) ? j.RelatedTopics : [];
-      for (const t of topics.slice(0, 6)) {
-        const text = String(t?.Text || "");
-        const url = String(t?.FirstURL || "");
-        if (!text || !url) continue;
+      const html = await r.text();
+      const liMatches = html.match(/<li class="b_algo"[\s\S]*?<\/li>/gi) || [];
+      for (const block of liMatches) {
+        const linkMatch = block.match(/<h2[^>]*>\s*<a[^>]+href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+        if (!linkMatch) continue;
+        const url = linkMatch[1];
+        if (url.includes("bing.com") || url.includes("microsoft.com") || url.includes("youtube.com") || url.includes("facebook.com") || url.includes("instagram.com")) continue;
+        const title = linkMatch[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        const snippet = block.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180);
+        if (!title) continue;
         out.push({
-          title: text.split(" - ")[0].slice(0, 70),
+          title: title.slice(0, 80),
           url,
-          snippet: text.slice(0, 130),
-          emails: extractEmails(text),
+          snippet,
+          emails: extractEmails(snippet),
         });
+        if (out.length >= 6) break;
       }
     }
   } catch {}
