@@ -36,6 +36,7 @@ interface HermesSkillHubCardProps {
   userEmail?: string | null;
   isPaidUser?: boolean;
   onRequireUpgrade?: () => void;
+  onUpgradeClick?: () => void;
 }
 
 type SkillCategoryKey =
@@ -250,6 +251,7 @@ export default function HermesSkillHubCard({
   userEmail = '',
   isPaidUser = false,
   onRequireUpgrade,
+  onUpgradeClick,
 }: HermesSkillHubCardProps) {
   const [open, setOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<SkillCategoryKey>('video');
@@ -316,7 +318,7 @@ export default function HermesSkillHubCard({
         const msg = data?.error || 'Skill execution failed.';
         setError(msg);
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (data?.code === 'IP_FREE_LIMIT_REACHED' && onRequireUpgrade) {
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') { (onRequireUpgrade || onUpgradeClick)?.(); } {
           onRequireUpgrade();
         }
         return;
@@ -358,10 +360,7 @@ export default function HermesSkillHubCard({
         <button
           type="button"
           onClick={() => {
-            if (typeof remainingFree === 'number' && remainingFree <= 0 && !isUnlimited && onRequireUpgrade) {
-              onRequireUpgrade();
-              return;
-            }
+            if (typeof remainingFree === 'number' && remainingFree <= 0 && !isUnlimited) { const cb = onRequireUpgrade || onUpgradeClick; if (cb) { cb(); return; } }
             setOpen(true);
           }}
           className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-cyan-400"
@@ -521,5 +520,6 @@ export default function HermesSkillHubCard({
     </>
   );
 }
+
 
 
