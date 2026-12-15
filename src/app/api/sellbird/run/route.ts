@@ -218,7 +218,7 @@ async function discoverLiveProspects(offer: string, idealCustomer: string, sende
         const title = titleMatch ? decodeHtml(titleMatch[2]) : '';
         const snippet = snippetMatch ? decodeHtml(snippetMatch[1]) : '';
         if (!title || !url) continue;
-        if (/facebook\.com|instagram\.com|linkedin\.com|youtube\.com|tiktok\.com|pinterest\.com/i.test(url)) continue;
+        if (/facebook\.com|instagram\.com|linkedin\.com|youtube\.com|tiktok\.com|pinterest\.com|wikipedia\.org|\.gov(\/|$)|\.edu(\/|$)/i.test(url)) continue;
 
         const emails = extractEmails(`${title} ${snippet}`);
         results.push({ title, url, snippet, emails });
