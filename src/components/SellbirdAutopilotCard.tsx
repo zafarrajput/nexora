@@ -125,7 +125,6 @@ role,
       <option value="yt_micro_0_2k">YouTube Creators (0?2K Subs ? Description Email)</option>
     </select>
   );
-  void modeSelect;
 
   const isOwner =
     role === 'owner' ||
@@ -392,6 +391,7 @@ role,
               className="mt-4 space-y-3 rounded-xl border border-slate-800 bg-[#121726] p-4"
             >
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">{modeSelect}</div>
                 <input
                   type="text"
                   value={offer}
