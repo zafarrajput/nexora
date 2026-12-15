@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { upsertLeadsToSupabase } from '@/lib/sellbirdSupabase';
 import type { Lead, Niche } from '@/lib/sellbirdEngine';
 
-const OWNER_EMAIL = 'zafarrajput@gmail.com';
+const OWNER_EMAIL = 'zafarrajput989870@gmail.com';
 const FREE_RUN_LIMIT = 10;
 const memorySellbirdQuota = new Map<string, number>();
 
@@ -354,7 +354,7 @@ export async function POST(req: NextRequest) {
         ok: true,
         isUnlimited,
         used: alreadyUsed,
-        remainingFree: isUnlimited ? null : remainingFree,
+        remainingFree: isUnlimited ? FREE_RUN_LIMIT : remainingFree,
         limit: FREE_RUN_LIMIT,
       });
     }
@@ -437,7 +437,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       isUnlimited,
-      remainingFree: isUnlimited ? null : Math.max(0, remainingFree - 1),
+      remainingFree: isUnlimited ? FREE_RUN_LIMIT : Math.max(0, remainingFree - 1),
       intervalMinutes,
       savedToPipeline: verifiedCount,
       funnel: {
