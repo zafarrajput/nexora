@@ -84,7 +84,7 @@ const NEXORA_TIERS: TierConfig[] = [
     accentRing: 'border-indigo-400/50 hover:border-indigo-300/80',
     glowClass: 'from-indigo-950/75 via-[#111936] to-[#090d1a]',
     engines: [
-      { icon: <Bot size={15} />, label: 'Sellbird Autopilot', detail: '24/7 outreach pipelines' },
+      { icon: <Bot size={15} />, label: 'Business Outreach', detail: '24/7 outreach pipelines' },
       { icon: <Radar size={15} />, label: 'Lead Automation', detail: 'Deep extraction & CRM' },
       { icon: <Users size={15} />, label: 'AI Agent Studio', detail: 'Live briefings & agents' },
       { icon: <Cpu size={15} />, label: 'Render Worker', detail: 'Priority FFmpeg queue' },
@@ -209,7 +209,7 @@ function NexoraPricingContent() {
           <p className="mt-2 text-sm text-slate-400">
             {fromSource
               ? `Trial reached on ${fromSource} — pick a NEXORA model tier to continue.`
-              : 'Built for Creator HQ, Sellbird Autopilot, Hermes Skills, Lead Engine, and AI Agent Studio.'}
+              : 'Built for Creator HQ, Business Outreach, Hermes Skills, Lead Engine, and AI Agent Studio.'}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

@@ -44,7 +44,7 @@ const TABS: { id: ServiceTab; label: string; tag: string }[] = [
   { id: 'leads', label: 'NEXORA Lead Engine', tag: 'Leads' },
   { id: 'hermes', label: 'NEXORA Hermes 89 Skills', tag: '$0 Cost' },
   { id: 'playbook', label: 'NEXORA 8-Track Playbook', tag: 'Workflows' },
-  { id: 'sellbird', label: 'NEXORA Sellbird 24/7', tag: 'Outreach' },
+  { id: 'sellbird', label: 'Business Outreach', tag: 'Outreach' },
   { id: 'hq', label: 'NEXORA Creator HQ', tag: 'Daily Brief' },
 ];
 
@@ -232,7 +232,7 @@ export default function StartServicesLauncherModal({
                 <span className="inline-flex items-center gap-1"><Database size={12} /> NEXORA Leads</span>
                 <span className="inline-flex items-center gap-1"><Cpu size={12} /> NEXORA Hermes</span>
                 <span className="inline-flex items-center gap-1"><FolderKanban size={12} /> NEXORA Playbook</span>
-                <span className="inline-flex items-center gap-1"><Send size={12} /> NEXORA Sellbird</span>
+                <span className="inline-flex items-center gap-1"><Send size={12} /> Business Outreach</span>
                 <span className="inline-flex items-center gap-1"><Newspaper size={12} /> NEXORA Creator HQ</span>
               </div>
               <span>NEXORA Zero-Friction Hub</span>

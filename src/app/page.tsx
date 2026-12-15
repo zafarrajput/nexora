@@ -38,7 +38,7 @@ const features = [
   { title: 'PC Folder Studio', description: 'Local folder queue, LUTs, photo presets, and WhatsApp approval packets.', href: '/folder-studio', icon: Layers, tone: 'text-amber-300 bg-amber-500/10 border-amber-400/25' },
   { title: '3-Folder Video & Clip Studio', description: 'Raw + Reference + Export editing, viral clipping, thumbnails, and UGC ads.', href: '/video-studio', icon: Film, tone: 'text-rose-300 bg-rose-500/10 border-rose-400/25' },
   { title: 'Content HQ & Hook Bank', description: 'Competitor transcript patterns, 9 AM daily packs, and saved viral hooks.', href: '/content-hq', icon: Sparkles, tone: 'text-violet-300 bg-violet-500/10 border-violet-400/25' },
-  { title: 'Agency, Leads & HTML5 Studio', description: 'Niche lead scraping blueprints, Sellbird 24/7 outreach, and mini-game packs.', href: '/agency-studio', icon: LineChart, tone: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25' },
+  { title: 'Agency, Leads & HTML5 Studio', description: 'Niche lead scraping blueprints, NEXORA 24/7 business outreach, and mini-game packs.', href: '/agency-studio', icon: LineChart, tone: 'text-emerald-300 bg-emerald-500/10 border-emerald-400/25' },
   { title: 'Hermes 89-Skill & AI Team', description: '89-skill catalog, model fallback routing, and multi-agent creative roster.', href: '/ai-team', icon: Cpu, tone: 'text-cyan-300 bg-cyan-500/10 border-cyan-400/25' },
 ];
 

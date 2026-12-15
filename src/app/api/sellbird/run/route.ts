@@ -166,7 +166,7 @@ export async function POST(req: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { ok: false, error: 'Sellbird autopilot failed.' },
+      { ok: false, error: 'Business Outreach autopilot failed.' },
       { status: 500 }
     );
   }
