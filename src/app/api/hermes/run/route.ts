@@ -180,12 +180,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    if (!prompt) {
-      return NextResponse.json(
-        { ok: false, error: 'Apna kaam ya command likhein (e.g. Competitor video audit ya Reels plan).' },
-        { status: 400 }
-      );
-    }
+    const effectivePrompt = prompt || `Execute ${skill} (${gateway}) with actionable steps for any niche or channel worldwide`;
 
     if (!isUnlimited) {
       if (remainingFree <= 0) {
@@ -220,7 +215,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const generated = await generateLiveSkillPlan(skill, prompt, gateway);
+    const generated = await generateLiveSkillPlan(skill, effectivePrompt, gateway);
 
     return NextResponse.json({
       ok: true,
