@@ -223,3 +223,16 @@ box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45), 0 0 24px -6px rgba(16, 185, 129,
 
 /* NEXORA_NO_OUTREACH_MOTION */
 [data-outreach-card], [data-outreach-card] *, .sellbird-card, .sellbird-card * { animation: none !important; transition: none !important; transform: none !important; }
+
+/* NEXORA_HARD_STATIC_POPUP */
+[role="dialog"],
+[aria-modal="true"],
+[data-state="open"],
+[data-outreach-card],
+[data-outreach-card] *,
+.sellbird-card,
+.sellbird-card * {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
