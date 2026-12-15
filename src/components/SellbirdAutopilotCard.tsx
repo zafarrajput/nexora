@@ -79,6 +79,7 @@ export default function SellbirdAutopilotCard({
   const [remainingFree, setRemainingFree] = useState<number>(FREE_RUN_LIMIT);
   const [loading, setLoading] = useState(false);
   const [sendingIdx, setSendingIdx] = useState<number | null>(null);
+  const [sendingAll, setSendingAll] = useState(false);
   const [sentMap, setSentMap] = useState<Record<number, string>>({});
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [funnel, setFunnel] = useState<FunnelStats | null>(null);
@@ -196,6 +197,18 @@ export default function SellbirdAutopilotCard({
     } finally {
       setSendingIdx(null);
     }
+  };
+
+  const handleSendAll = async () => {
+    const targets = prospects
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p, idx }) => p.emailVerified && p.email && !sentMap[idx]);
+    if (targets.length === 0) return;
+    setSendingAll(true);
+    for (const { p, idx } of targets) {
+      await handleSendEmail(p, idx);
+    }
+    setSendingAll(false);
   };
 
   const handleCopyDraft = async (text: string, idx: number) => {
@@ -373,6 +386,22 @@ export default function SellbirdAutopilotCard({
 
             {prospects.length > 0 && (
               <div className="mt-3 space-y-2.5 text-xs">
+                {prospects.some((p, idx) => p.emailVerified && p.email && !sentMap[idx]) && (
+                  <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5">
+                    <span className="text-xs font-medium text-emerald-200">
+                      {prospects.filter((p) => p.emailVerified && p.email).length} verified client(s) ready for instant dispatch
+                    </span>
+                    <button
+                      type="button"
+                      disabled={sendingAll}
+                      onClick={handleSendAll}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                    >
+                      <Send size={13} />
+                      {sendingAll ? 'Dispatching All...' : 'Send All Verified Now'}
+                    </button>
+                  </div>
+                )}
                 {prospects.map((p, idx) => (
                   <div key={idx} className="rounded-xl border border-slate-800 bg-[#121726] p-3.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
