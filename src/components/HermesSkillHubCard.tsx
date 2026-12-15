@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Cpu,
+  type LucideIcon,
   ExternalLink,
   Layers,
   Lock,
@@ -31,8 +32,8 @@ import {
 } from 'lucide-react';
 
 interface HermesSkillHubCardProps {
-  role?: 'owner' | 'user';
-  userEmail?: string;
+  role?: 'owner' | 'user' | null;
+  userEmail?: string | null;
   isPaidUser?: boolean;
   onRequireUpgrade?: () => void;
 }
@@ -74,12 +75,13 @@ const SKILL_ICONS = [
   FileText,
   Layers3,
   Cpu,
+  type LucideIcon,
 ] as const;
 
 const CATEGORY_META: Array<{
   key: SkillCategoryKey;
   label: string;
-  Icon: React.ComponentType<{ className?: string; size?: number }>;
+  Icon: LucideIcon;
   names: string[];
 }> = [
   {
@@ -271,7 +273,7 @@ export default function HermesSkillHubCard({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         checkOnly: true,
-        userEmail,
+        userEmail: userEmail || '',
         isPaidUser: role === 'owner' || isPaidUser,
         deviceId,
       }),
@@ -305,7 +307,7 @@ export default function HermesSkillHubCard({
           skill: selectedSkill.name,
           gateway,
           prompt,
-          userEmail,
+          userEmail: userEmail || '',
           isPaidUser: role === 'owner' || isPaidUser,
           deviceId,
         }),
@@ -520,3 +522,4 @@ export default function HermesSkillHubCard({
     </>
   );
 }
+
