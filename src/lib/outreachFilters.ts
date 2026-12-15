@@ -171,3 +171,76 @@ export function canAutoSendLead(input: {
   const sent = typeof input.sentToday === 'number' ? input.sentToday : 0;
   return sent < limit;
 }
+
+export interface PlatformEmailFinderResult {
+  email: string | null;
+  verified: boolean;
+  source: 'platform_finder' | 'normalized_fallback' | 'none';
+  ownerName?: string;
+}
+
+export async function resolvePlatformEmailFinderLead(params: {
+  email?: string | null;
+  channelTitle?: string | null;
+  channelHandle?: string | null;
+  channelUrl?: string | null;
+  description?: string | null;
+}): Promise<PlatformEmailFinderResult> {
+  const normalized = normalizeAndValidateEmail(params.email);
+  if (!normalized) {
+    return { email: null, verified: false, source: 'none' };
+  }
+
+  const apiKey = (process.env.NEXORA_EMAIL_FINDER_KEY || process.env.HUNTER_API_KEY || '').trim();
+  const baseAppUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.VERCEL_URL || '').trim();
+  const internalUrl = baseAppUrl
+    ? (baseAppUrl.startsWith('http') ? baseAppUrl : 'https://' + baseAppUrl).replace(/\/$/, '') + '/api/email-finder'
+    : '';
+  const endpoint = (process.env.NEXORA_EMAIL_FINDER_URL || internalUrl).trim();
+
+  if (endpoint) {
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (apiKey) headers['Authorization'] = 'Bearer ' + apiKey;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          email: normalized,
+          channelTitle: params.channelTitle || '',
+          channelHandle: params.channelHandle || '',
+          channelUrl: params.channelUrl || '',
+          description: params.description || ''
+        })
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          email?: string;
+          verified?: boolean;
+          source?: 'platform_finder' | 'normalized_fallback' | 'none';
+          ownerName?: string;
+        };
+        const resolved = normalizeAndValidateEmail(data.email || normalized);
+        if (resolved) {
+          return {
+            email: resolved,
+            verified: Boolean(data.verified),
+            source: data.verified ? 'platform_finder' : 'normalized_fallback',
+            ownerName: data.ownerName
+          };
+        }
+      }
+    } catch {
+      // fall back safely below
+    }
+  }
+
+  const extractedName = extractCreatorName({ description: params.description || '' });
+  return {
+    email: normalized,
+    verified: false,
+    source: 'normalized_fallback',
+    ownerName: extractedName !== 'there' ? extractedName : undefined
+  };
+}
