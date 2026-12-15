@@ -3,13 +3,14 @@ import { NextRequest, NextResponse } from 'next/server';
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const to = String(body?.to || '').trim();
+    const to = String(body?.to || '').trim().toLowerCase();
     const subject = String(body?.subject || '').trim();
     const message = String(body?.body || '').trim();
+    const replyTo = String(body?.replyTo || '').trim().toLowerCase();
 
     if (!to || !to.includes('@') || !subject || !message) {
       return NextResponse.json(
-        { ok: false, error: 'Recipient email, subject, and message are required.' },
+        { ok: false, error: 'Verified recipient email, subject, and message are required.' },
         { status: 400 }
       );
     }
@@ -18,18 +19,22 @@ export async function POST(req: NextRequest) {
     const fromEmail = process.env.OUTREACH_FROM_EMAIL || 'NEXORA Outreach <onboarding@resend.dev>';
 
     if (resendKey) {
+      const payload: Record<string, unknown> = {
+        from: fromEmail,
+        to: [to],
+        subject,
+        text: message,
+      };
+      if (replyTo && replyTo.includes('@')) {
+        payload.reply_to = replyTo;
+      }
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [to],
-          subject,
-          text: message,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {

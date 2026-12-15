@@ -13,6 +13,7 @@ import {
   Globe,
   Mail,
   CheckCircle2,
+  Copy,
 } from 'lucide-react';
 
 interface SellbirdAutopilotCardProps {
@@ -72,11 +73,14 @@ export default function SellbirdAutopilotCard({
   const [isOpen, setIsOpen] = useState(false);
   const [offer, setOffer] = useState('');
   const [idealCustomer, setIdealCustomer] = useState('');
+  const [senderName, setSenderName] = useState('');
+  const [replyToEmail, setReplyToEmail] = useState('');
   const [intervalMinutes, setIntervalMinutes] = useState(15);
   const [remainingFree, setRemainingFree] = useState<number>(FREE_RUN_LIMIT);
   const [loading, setLoading] = useState(false);
   const [sendingIdx, setSendingIdx] = useState<number | null>(null);
   const [sentMap, setSentMap] = useState<Record<number, string>>({});
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [funnel, setFunnel] = useState<FunnelStats | null>(null);
   const [prospects, setProspects] = useState<ProspectItem[]>([]);
   const [note, setNote] = useState('');
@@ -111,12 +115,13 @@ export default function SellbirdAutopilotCard({
   const handleRun = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!offer.trim() || !idealCustomer.trim()) {
-      setNote('Enter both an offer and an ideal customer.');
+      setNote('Enter both an offer and an ideal customer/niche.');
       return;
     }
     setLoading(true);
     setNote('');
     setSentMap({});
+    setCopiedIdx(null);
     try {
       const res = await fetch('/api/sellbird/run', {
         method: 'POST',
@@ -124,6 +129,7 @@ export default function SellbirdAutopilotCard({
         body: JSON.stringify({
           offer: offer.trim(),
           idealCustomer: idealCustomer.trim(),
+          senderName: senderName.trim(),
           intervalMinutes,
           userEmail: isOwner ? 'zafarrajput@gmail.com' : userEmail || '',
           deviceId: getOrCreateDeviceId(),
@@ -146,7 +152,9 @@ export default function SellbirdAutopilotCard({
       if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
       setFunnel(data.funnel || null);
       setProspects(data.prospects || []);
-      const savedMsg = data?.savedToPipeline ? ` ? ${data.savedToPipeline} saved to CRM Pipeline` : '';
+      const savedMsg = data?.savedToPipeline
+        ? ` ? ${data.savedToPipeline} verified email(s) saved to CRM`
+        : ' ? No public email found on scanned pages (drafts ready)';
       setNote(
         isUnlimited
           ? `Live scan complete (${intervalMinutes}m loop${savedMsg}).`
@@ -160,14 +168,19 @@ export default function SellbirdAutopilotCard({
   };
 
   const handleSendEmail = async (p: ProspectItem, idx: number) => {
-    if (!p.email) return;
+    if (!p.emailVerified || !p.email) return;
     setSendingIdx(idx);
     try {
       const subject = p.subject || `Quick idea for ${p.company}`;
       const res = await fetch('/api/sellbird/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ to: p.email, subject, body: p.draft }),
+        body: JSON.stringify({
+          to: p.email,
+          subject,
+          body: p.draft,
+          replyTo: replyToEmail.trim() || userEmail || undefined,
+        }),
       });
       const data = await res.json();
       if (data?.ok && data?.mode === 'resend') {
@@ -182,6 +195,15 @@ export default function SellbirdAutopilotCard({
       setNote('Failed to send outreach email.');
     } finally {
       setSendingIdx(null);
+    }
+  };
+
+  const handleCopyDraft = async (text: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedIdx(idx);
+    } catch {
+      setNote('Copy failed ? select and copy manually.');
     }
   };
 
@@ -213,7 +235,7 @@ export default function SellbirdAutopilotCard({
                 )}
               </div>
               <p className="mt-0.5 text-xs text-slate-400">
-                Live web client discovery, contact email extraction, personalized outreach &amp; CRM pipeline sync.
+                Global niche client discovery, real public email extraction, multi-user reply-to &amp; CRM sync.
               </p>
             </div>
           </div>
@@ -245,7 +267,7 @@ export default function SellbirdAutopilotCard({
               <div>
                 <h2 className="text-lg font-bold">NEXORA Business Outreach</h2>
                 <p className="mt-1 text-xs text-slate-400">
-                  Live business discovery, email extraction, CRM pipeline sync &amp; direct email outreach.
+                  Works for any user, country, and niche ? zero fabricated or guessed emails.
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -275,14 +297,28 @@ export default function SellbirdAutopilotCard({
                   type="text"
                   value={offer}
                   onChange={(e) => setOffer(e.target.value)}
-                  placeholder="What do you sell? (e.g. Video Editing & Reels)"
+                  placeholder="User offer (e.g. SEO Audits, Video Editing)"
                   className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none"
                 />
                 <input
                   type="text"
                   value={idealCustomer}
                   onChange={(e) => setIdealCustomer(e.target.value)}
-                  placeholder="Ideal customer & city (e.g. Dental Clinics London)"
+                  placeholder="Niche & country/city (e.g. Clinics in Dubai)"
+                  className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none"
+                />
+                <input
+                  type="text"
+                  value={senderName}
+                  onChange={(e) => setSenderName(e.target.value)}
+                  placeholder="Your name / agency (optional)"
+                  className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none"
+                />
+                <input
+                  type="email"
+                  value={replyToEmail}
+                  onChange={(e) => setReplyToEmail(e.target.value)}
+                  placeholder="Your Reply-To email (optional)"
                   className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none"
                 />
               </div>
@@ -362,7 +398,7 @@ export default function SellbirdAutopilotCard({
                           <Globe size={12} /> {p.website.replace(/^https?:\/\//, '').slice(0, 42)}
                         </a>
                       )}
-                      {p.email && (
+                      {p.emailVerified && p.email && (
                         <span className="inline-flex items-center gap-1 text-emerald-300">
                           <Mail size={12} /> {p.email}
                         </span>
@@ -374,9 +410,18 @@ export default function SellbirdAutopilotCard({
                       {p.draft}
                     </pre>
 
-                    {p.email && (
-                      <div className="mt-2.5 flex items-center justify-end gap-2">
-                        {sentMap[idx] ? (
+                    <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleCopyDraft(p.draft, idx)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-[#0b0e18] px-3 py-1.5 text-[11px] font-semibold text-slate-200 hover:bg-slate-800"
+                      >
+                        <Copy size={12} />
+                        {copiedIdx === idx ? 'Copied' : 'Copy Draft'}
+                      </button>
+
+                      {p.emailVerified && p.email && (
+                        sentMap[idx] ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-300">
                             <CheckCircle2 size={13} /> {sentMap[idx]}
                           </span>
@@ -390,9 +435,9 @@ export default function SellbirdAutopilotCard({
                             <Send size={12} />
                             {sendingIdx === idx ? 'Sending...' : 'Send Outreach Email'}
                           </button>
-                        )}
-                      </div>
-                    )}
+                        )
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

@@ -70,18 +70,34 @@ function extractRealUrl(href: string): string {
 
 function extractEmails(text: string): string[] {
   const matches = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
-  const blocked = ['example.com', 'sentry.io', 'wixpress.com', 'w3.org', 'schema.org', 'duckduckgo.com'];
+  const blocked = [
+    'example.com',
+    'sentry.io',
+    'wixpress.com',
+    'w3.org',
+    'schema.org',
+    'duckduckgo.com',
+    'noreply',
+    'no-reply',
+  ];
   return Array.from(
     new Set(
       matches
         .map((e) => e.toLowerCase())
-        .filter((e) => !blocked.some((b) => e.endsWith(b)) && !e.endsWith('.png') && !e.endsWith('.jpg'))
+        .filter(
+          (e) =>
+            !blocked.some((b) => e.includes(b)) &&
+            !e.endsWith('.png') &&
+            !e.endsWith('.jpg') &&
+            !e.endsWith('.webp') &&
+            !e.endsWith('.svg')
+        )
     )
   );
 }
 
-async function discoverLiveProspects(offer: string, idealCustomer: string) {
-  const query = `${idealCustomer} contact email website`;
+async function discoverLiveProspects(offer: string, idealCustomer: string, senderName: string) {
+  const query = `"${idealCustomer}" email OR contact OR "@"`;
   const results: Array<{ title: string; url: string; snippet: string; emails: string[] }> = [];
 
   try {
@@ -97,7 +113,7 @@ async function discoverLiveProspects(offer: string, idealCustomer: string) {
 
     if (searchRes.ok) {
       const html = await searchRes.text();
-      const blocks = html.split(/class="result__body"/).slice(1, 10);
+      const blocks = html.split(/class="result__body"/).slice(1, 12);
       for (const block of blocks) {
         const titleMatch = block.match(/class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
         const snippetMatch = block.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/(?:a|div)>/);
@@ -105,7 +121,7 @@ async function discoverLiveProspects(offer: string, idealCustomer: string) {
         const title = titleMatch ? decodeHtml(titleMatch[2]) : '';
         const snippet = snippetMatch ? decodeHtml(snippetMatch[1]) : '';
         if (!title || !url) continue;
-        if (/facebook\.com|instagram\.com|linkedin\.com|youtube\.com|yelp\.com/i.test(url)) continue;
+        if (/facebook\.com|instagram\.com|linkedin\.com|youtube\.com|tiktok\.com|pinterest\.com/i.test(url)) continue;
 
         const emails = extractEmails(`${title} ${snippet}`);
         results.push({ title, url, snippet, emails });
@@ -116,70 +132,67 @@ async function discoverLiveProspects(offer: string, idealCustomer: string) {
     // Fallback below if search endpoint times out
   }
 
-  // Enrich top 3 websites for direct contact emails
+  // Enrich websites + /contact pages for real published emails (never guess/synthesize)
   await Promise.all(
-    results.slice(0, 3).map(async (item) => {
+    results.slice(0, 4).map(async (item) => {
       if (item.emails.length > 0) return;
+      const targets = [item.url];
       try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 3500);
-        const pageRes = await fetch(item.url, {
-          headers: { 'User-Agent': 'Mozilla/5.0' },
-          signal: ctrl.signal,
-        });
-        clearTimeout(t);
-        if (pageRes.ok) {
-          const text = (await pageRes.text()).slice(0, 60000);
-          item.emails = extractEmails(text).slice(0, 2);
-        }
+        const base = new URL(item.url);
+        targets.push(`${base.origin}/contact`, `${base.origin}/contact-us`);
       } catch {
-        // Keep domain fallback
+        // ignore invalid origin
+      }
+
+      for (const target of targets) {
+        if (item.emails.length > 0) break;
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 3000);
+          const pageRes = await fetch(target, {
+            headers: { 'User-Agent': 'Mozilla/5.0' },
+            signal: ctrl.signal,
+          });
+          clearTimeout(t);
+          if (pageRes.ok) {
+            const text = (await pageRes.text()).slice(0, 80000);
+            item.emails = extractEmails(text).slice(0, 2);
+          }
+        } catch {
+          // continue
+        }
       }
     })
   );
 
-  const built = results.slice(0, 5).map((r, idx) => {
+  const signOff = senderName || 'Your Team';
+
+  return results.slice(0, 5).map((r, idx) => {
     let domain = '';
     try {
       domain = new URL(r.url).hostname.replace(/^www\./, '');
     } catch {
       domain = '';
     }
-    const cleanName = r.title.split(/[|\-?:]/)[0].trim().slice(0, 70) || domain || `${idealCustomer} Lead ${idx + 1}`;
-    const primaryEmail = r.emails[0] || (domain ? `info@${domain}` : '');
-    const verified = r.emails.length > 0;
-    const score = verified ? 91 - idx * 3 : 76 - idx * 3;
-    const subject = `Quick idea for ${cleanName} (${offer})`;
-    const draft = `Hi ${cleanName} team,\n\nI came across ${domain || 'your business'} while researching ${idealCustomer}. We help teams like yours with ${offer} to turn more attention into booked clients.\n\nWould you be open to a quick 2-minute sample tailored for ${cleanName}?\n\nBest,\nUsman ? NEXORA`;
+    const cleanName = r.title.split(/[|\-?:]/)[0].trim().slice(0, 70) || domain || `Result ${idx + 1}`;
+    const foundEmail = r.emails[0] || '';
+    const verified = Boolean(foundEmail);
+    const score = verified ? 92 - idx * 3 : 74 - idx * 3;
+    const subject = `Quick idea for ${cleanName} ? ${offer}`;
+    const draft = `Hi ${cleanName} team,\n\nI found ${domain || 'your business'} while researching ${idealCustomer}. We help teams like yours with ${offer} to convert more inquiries into clients.\n\nWould you be open to a quick tailored sample?\n\nBest,\n${signOff}`;
 
     return {
       company: cleanName,
       website: r.url,
-      email: primaryEmail,
+      email: foundEmail,
       emailVerified: verified,
       score,
-      signal: r.snippet ? r.snippet.slice(0, 120) : `Active web presence detected on ${domain}`,
+      signal: r.snippet ? r.snippet.slice(0, 130) : `Public listing found on ${domain}`,
       subject,
       draft,
-      replyStatus: verified ? 'Verified Email ? Ready to Send' : 'Domain Contact ? Ready to Send',
+      replyStatus: verified ? 'Verified Public Email' : 'No Public Email Found (Website Only)',
     };
   });
-
-  if (built.length > 0) return built;
-
-  return [
-    {
-      company: `${idealCustomer} Growth Target`,
-      website: '',
-      email: '',
-      emailVerified: false,
-      score: 74,
-      signal: 'Add a city or niche keyword (e.g. "Dental Clinics London") for live website & email extraction',
-      subject: `Quick ${offer} idea for your team`,
-      draft: `Hi team,\n\nWe specialize in ${offer} for ${idealCustomer}. Open to seeing a quick tailored sample this week?\n\nBest,\nUsman ? NEXORA`,
-      replyStatus: 'Draft Ready',
-    },
-  ];
 }
 
 export async function POST(req: NextRequest) {
@@ -196,6 +209,7 @@ export async function POST(req: NextRequest) {
 
     const offer = String(body?.offer || '').trim().slice(0, 120);
     const idealCustomer = String(body?.idealCustomer || '').trim().slice(0, 120);
+    const senderName = String(body?.senderName || '').trim().slice(0, 80);
     const intervalMinutes = [15, 30, 60].includes(Number(body?.intervalMinutes))
       ? Number(body?.intervalMinutes)
       : 15;
@@ -243,7 +257,7 @@ export async function POST(req: NextRequest) {
 
     if (!offer || !idealCustomer) {
       return NextResponse.json(
-        { ok: false, error: 'Enter both an offer and an ideal customer.' },
+        { ok: false, error: 'Enter both an offer and an ideal customer/niche.' },
         { status: 400 }
       );
     }
@@ -281,12 +295,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const prospects = await discoverLiveProspects(offer, idealCustomer);
+    const prospects = await discoverLiveProspects(offer, idealCustomer, senderName);
     const nowIso = new Date().toISOString();
     const niche = mapNiche(`${offer} ${idealCustomer}`);
 
+    // Save only prospects with real verified public emails to CRM pipeline
     const pipelineLeads: Lead[] = prospects
-      .filter((p) => p.email)
+      .filter((p) => p.emailVerified && p.email)
       .map((p, idx) => ({
         id: `lead-${Date.now()}-${idx}`,
         name: p.company,
@@ -294,7 +309,7 @@ export async function POST(req: NextRequest) {
         niche,
         score: p.score,
         priority: p.score >= 85 ? 'hot' : 'warm',
-        emailStatus: p.emailVerified ? 'verified' : 'pending',
+        emailStatus: 'verified',
         outreachStep: 1,
         outreachDrafts: [
           {
@@ -313,14 +328,14 @@ export async function POST(req: NextRequest) {
       await upsertLeadsToSupabase(pipelineLeads).catch(() => {});
     }
 
-    const verifiedCount = prospects.filter((p) => p.emailVerified).length;
+    const verifiedCount = pipelineLeads.length;
 
     return NextResponse.json({
       ok: true,
       isUnlimited,
       remainingFree: isUnlimited ? null : Math.max(0, remainingFree - 1),
       intervalMinutes,
-      savedToPipeline: pipelineLeads.length,
+      savedToPipeline: verifiedCount,
       funnel: {
         found: prospects.length,
         fit: prospects.filter((p) => p.score >= 75).length,
