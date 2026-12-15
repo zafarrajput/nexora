@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, mode: 'resend', id: data?.id || null });
     }
 
-    const mailtoUrl = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+    const mailtoUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
     return NextResponse.json({ ok: true, mode: 'mailto', mailtoUrl });
   } catch {
     return NextResponse.json(

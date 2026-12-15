@@ -200,7 +200,13 @@ export default function SellbirdAutopilotCard({
       if (data?.ok && data?.mode === 'resend') {
         setSentMap((prev) => ({ ...prev, [idx]: 'Sent via NEXORA Mail' }));
       } else if (data?.ok && data?.mailtoUrl && typeof window !== 'undefined') {
-        window.open(data.mailtoUrl, '_blank', 'noopener,noreferrer');
+        {
+      const raw = String(data.mailtoUrl || '');
+      const url = raw.startsWith('mailto:')
+        ? raw.replace(/^mailto:([^?]+)?subject=([^&]*)&body=(.*)$/, 'https://mail.google.com/mail/?view=cm&fs=1&to=$1&su=$2&body=$3')
+        : raw;
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    }
         setSentMap((prev) => ({ ...prev, [idx]: 'Opened in Email App' }));
       } else {
         const openMailto = () => {
@@ -293,7 +299,7 @@ export default function SellbirdAutopilotCard({
               }
               setIsOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-amber-400"
+            className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-slate-950  hover:bg-amber-400"
           >
             Open Outreach <ExternalLink size={15} />
           </button>
@@ -302,7 +308,7 @@ export default function SellbirdAutopilotCard({
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 "
           role="dialog"
           aria-modal="true"
         >

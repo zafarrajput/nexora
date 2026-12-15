@@ -80,7 +80,7 @@ export default function StartServicesLauncherModal({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:brightness-110"
+        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg  hover:brightness-110"
       >
         <Rocket size={16} />
         {buttonLabel}
@@ -89,7 +89,7 @@ export default function StartServicesLauncherModal({
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 sm:p-5 "
           role="dialog"
           aria-modal="true"
           aria-labelledby="start-launcher-title"
@@ -133,7 +133,7 @@ export default function StartServicesLauncherModal({
                     key={t.id}
                     type="button"
                     onClick={() => setActiveTab(t.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold  ${
                       active
                         ? 'bg-indigo-600 text-white'
                         : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
