@@ -14,6 +14,14 @@ import { upsertLeadsToSupabase } from '@/lib/sellbirdSupabase';
 import type { Lead, Niche } from '@/lib/sellbirdEngine';
 import { findYouTubeMicroCreators, type MicroCreatorLead } from '@/lib/youtubeMicroCreators';
 
+function buildDraftChannelLine(lead: unknown): string {
+  const obj = (lead && typeof lead === 'object') ? (lead as Record<string, unknown>) : {};
+  const title = typeof obj.channelTitle === 'string' ? obj.channelTitle : (typeof obj.title === 'string' ? obj.title : '');
+  const handle = typeof obj.channelHandle === 'string' ? obj.channelHandle : (typeof obj.handle === 'string' ? obj.handle : '');
+  const url = typeof obj.channelUrl === 'string' ? obj.channelUrl : (typeof obj.url === 'string' ? obj.url : '');
+  return 'Channel: ' + formatChannelMention(title, handle, url);
+}
+
 const OWNER_EMAIL = 'zafarrajput989870@gmail.com';
 const FREE_RUN_LIMIT = 10;
 const memorySellbirdQuota = new Map<string, number>();
@@ -419,7 +427,9 @@ export async function POST(req: NextRequest) {
           score: 94 - idx * 2,
           signal: `${m.subscribers} subs ? ${m.descriptionSnippet || 'Public channel email'}`,
           subject: cleanOutreachCopy(`Quick idea for ${resolveCreatorSubjectLabel({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })} - ${offer}`),
-          draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}`,
+          draft: `Hi ${resolveCreatorGreetingName({ channelTitle: m.channelTitle, ownerName: (m as { ownerName?: string; email?: string }).ownerName, email: (m as { ownerName?: string; email?: string }).email })},\n\nI noticed your YouTube channel (${m.subscribers} subscribers) while researching ${idealCustomer}. We help creators with ${offer}.\n\nOpen to a quick free sample or idea?\n\nBest,\n${senderName || 'Your Team'}
+
+${buildDraftChannelLine(m)}`,
           replyStatus: 'Verified Public Email',
         }))
       : await discoverLiveProspects(offer, idealCustomer, senderName);
