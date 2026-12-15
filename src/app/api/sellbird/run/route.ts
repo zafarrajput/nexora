@@ -1,4 +1,4 @@
-import { isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch } from '@/lib/outreachFilters';
+import {isEligibleCreatorLead, formatChannelMention, buildFastGrowthPitch, canAutoSendLead, normalizeAndValidateEmail} from '@/lib/outreachFilters';
 import { resolveCreatorGreetingName, resolveCreatorSubjectLabel, sanitizeEmailAddress, cleanOutreachCopy } from '@/lib/outreachName';
 const OWNER_EMAILS = new Set([
   'zafarrajput989870@gmail.com',
@@ -314,6 +314,7 @@ async function discoverLiveProspects(offer: string, idealCustomer: string, sende
   });
 }
 
+const AUTO_SEND_DRY_RUN_DEFAULT = true;
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

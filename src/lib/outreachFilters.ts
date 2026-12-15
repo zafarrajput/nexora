@@ -138,3 +138,36 @@ export function buildFastGrowthPitch(params: {
     .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
     .join('\n');
 }
+
+export function normalizeAndValidateEmail(raw?: string | null): string | null {
+  if (!raw) return null;
+  let cleaned = String(raw).trim();
+  try {
+    cleaned = decodeURIComponent(cleaned);
+  } catch {
+    // keep raw cleaned value if malformed percent encoding exists
+  }
+  cleaned = cleaned.replace(/^mailto:/i, '').replace(/["'<>\s]/g, '').toLowerCase();
+  const valid = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleaned);
+  if (!valid) return null;
+  if (/^(noreply|no-reply|donotreply|mailer-daemon|postmaster)@/i.test(cleaned)) return null;
+  return cleaned;
+}
+
+export function canAutoSendLead(input: {
+  email?: string | null;
+  verified?: boolean;
+  channelUrl?: string | null;
+  channelHandle?: string | null;
+  sentToday?: number;
+  dailyLimit?: number;
+}): boolean {
+  const email = (input.email || '').trim();
+  if (!email || !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)) return false;
+  if (input.verified === false) return false;
+  const hasChannel = Boolean((input.channelUrl && input.channelUrl.trim()) || (input.channelHandle && input.channelHandle.trim()));
+  if (!hasChannel) return false;
+  const limit = typeof input.dailyLimit === 'number' && input.dailyLimit > 0 ? input.dailyLimit : 25;
+  const sent = typeof input.sentToday === 'number' ? input.sentToday : 0;
+  return sent < limit;
+}
