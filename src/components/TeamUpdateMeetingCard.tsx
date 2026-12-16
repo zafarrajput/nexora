@@ -1,15 +1,3 @@
-function buildAgentHtml(agent: { name?: string; role?: string; route?: string; prompt?: string; readyMessage?: string }) {
-  const safeName = (agent.name || "NEXORA Agent").replace(/</g, "&lt;");
-  const safeRole = (agent.role || "AGENT").replace(/</g, "&lt;");
-  const safeRoute = (agent.route || "/ai-team").replace(/</g, "&lt;");
-  const safePrompt = (agent.prompt || "Generate a complete standalone page").replace(/</g, "&lt;");
-  const safeReady = (agent.readyMessage || "").replace(/</g, "&lt;");
-  const isWeb = /web|design|landing/i.test(`${safeName} ${safeRole} ${safePrompt}`);
-  const bodyHtml = isWeb
-    ? `<header style="padding:48px 24px;text-align:center;border-bottom:1px solid #1e293b"><h1>${safeName}</h1><p>${safePrompt}</p><a href="${safeRoute}" style="display:inline-block;margin-top:16px;padding:12px 24px;background:#d46cc9;color:#fff;border-radius:8px;text-decoration:none">Open ${safeRoute}</a></header><main style="max-width:900px;margin:40px auto;padding:0 24px;display:grid;gap:16px"><section style="background:#111827;padding:24px;border-radius:12px"><h2>Agency Showcase</h2><p>Role: ${safeRole} • Route: ${safeRoute}</p><p>${safeReady}</p></section></main>`
-    : `<main style="max-width:900px;margin:40px auto;padding:24px;background:#111827;border-radius:12px"><h1>${safeName} Audit Report</h1><p><strong>Role:</strong> ${safeRole}</p><p><strong>Route:</strong> ${safeRoute}</p><p><strong>Scope:</strong> ${safePrompt}</p><pre style="white-space:pre-wrap;background:#020617;padding:16px;border-radius:8px">${safeReady}</pre></main>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${safeName}</title></head><body style="margin:0;font-family:system-ui,sans-serif;background:#090d16;color:#f8fafc">${bodyHtml}</body></html>`;
-}
 'use client';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
