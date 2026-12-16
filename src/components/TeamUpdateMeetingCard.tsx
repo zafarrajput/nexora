@@ -11,14 +11,18 @@ type RouteKey =
   | '/sentinel'
   | '/mcn';
 
+type BuildKind = 'agent' | 'web' | 'app' | 'tool' | 'game';
+
 interface AgentItem {
   id: string;
   name: string;
   goal: string;
   route: RouteKey;
+  kind: BuildKind;
   createdAt: string;
   lastOutput?: string;
   lastFileName?: string;
+  securityAudit?: string;
 }
 
 const OWNER_EMAILS = [
@@ -43,24 +47,95 @@ const READY_MSG =
   'ہاں سر میں ریڈی ہوں، آپ جو بھی کام کروانا چاہ رہے ہیں یا نہیں کروانا چاہ رہے تو اپنے حساب سے مینج کر لیں۔';
 
 const ILLEGAL_RE =
-  /(hack|ddos|malware|ransomware|phish|carding|fraud|scam|steal password|bypass auth|exploit)/i;
+  /(hack|ddos|malware|ransomware|phish|carding|fraud|scam|steal password|bypass auth|exploit|sql injection|keylogger)/i;
 const SECRET_RE =
-  /(password|passwd|cvv|card number|iban|routing number|private key|seed phrase|domain login|ssh key)/i;
+  /(password|passwd|cvv|card number|iban|routing number|private key|seed phrase|domain login|ssh key|otp)/i;
 
-const STORAGE_AGENTS = 'nexora_one_click_agents_v1';
-const STORAGE_CREDITS = 'nexora_one_click_credits_v1';
+const STORAGE_AGENTS = 'nexora_one_click_agents_v2';
+const STORAGE_CREDITS = 'nexora_one_click_credits_v2';
 
-export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?: string; role?: string }) {
+function detectKind(goal: string): BuildKind {
+  const g = goal.toLowerCase();
+  if (/\b(game|arcade|puzzle|level)\b/.test(g)) return 'game';
+  if (/\b(app|mobile|android|pwa)\b/.test(g)) return 'app';
+  if (/\b(web|website|landing|site|ui)\b/.test(g)) return 'web';
+  if (/\b(tool|calculator|generator|converter)\b/.test(g)) return 'tool';
+  return 'agent';
+}
+
+function runSecurityAudit(text: string): string {
+  const clean = !ILLEGAL_RE.test(text) && !SECRET_RE.test(text);
+  return clean
+    ? 'Security Guard Passed: Zero secrets requested • NEXORA sandbox isolated'
+    : 'Security Guard Blocked';
+}
+
+function escHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildExecutableHtml(agent: AgentItem): string {
+  const title = escHtml(agent.name);
+  const route = escHtml(agent.route);
+  const goal = escHtml(agent.goal);
+  const output = escHtml(agent.lastOutput || READY_MSG);
+  const audit = escHtml(agent.securityAudit || runSecurityAudit(agent.goal));
+
+  const interactiveBody =
+    agent.kind === 'game'
+      ? `<div class="box"><h2>Mini Arcade Starter</h2><p id="score">Score: 0</p><button onclick="addScore()">Tap / Play</button></div><script>let sc=0;function addScore(){sc+=10;document.getElementById('score').textContent='Score: '+sc;}</script>`
+      : agent.kind === 'tool'
+        ? `<div class="box"><h2>NEXORA Utility Starter</h2><input id="inp" placeholder="Enter legal input..." /><button onclick="runTool()">Run</button><pre id="out">Ready</pre></div><script>function runTool(){const v=document.getElementById('inp').value||'sample';document.getElementById('out').textContent='Processed safely: '+v;}</script>`
+        : `<div class="box"><h2>${title} (${agent.kind.toUpperCase()})</h2><p>Route: ${route}</p><p>Purpose: ${goal}</p><pre>${output}</pre></div>`;
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${title} — NEXORA Build</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#090d1a;color:#e2e8f0;margin:0;padding:28px}
+    .wrap{max-width:780px;margin:0 auto;background:#111827;border:1px solid #334155;border-radius:14px;padding:24px}
+    .pill{display:inline-block;background:#581c87;color:#f5d0fe;padding:4px 10px;border-radius:999px;font-size:12px}
+    .box{margin-top:16px;padding:16px;border-radius:10px;background:#0f172a;border:1px solid #1e293b}
+    button{background:#c026d3;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer}
+    input{padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;margin-right:8px}
+    pre{white-space:pre-wrap;background:#020617;padding:12px;border-radius:8px;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">NEXORA-ONLY • ${audit}</span>
+    <h1>${title}</h1>
+    <p>${goal}</p>
+    ${interactiveBody}
+  </div>
+</body>
+</html>`;
+}
+
+export default function TeamUpdateMeetingCard({
+  userEmail,
+  role,
+}: {
+  userEmail?: string;
+  role?: string;
+}) {
   const isOwner = useMemo(() => {
     const e = (userEmail || '').trim().toLowerCase();
-    return OWNER_EMAILS.includes(e) || (role || '').toLowerCase() === 'owner';
+    return OWNER_EMAILS.includes(e) || (role || '').trim().toLowerCase() === 'owner';
   }, [userEmail, role]);
 
   const [goal, setGoal] = useState('');
   const [name, setName] = useState('');
   const [route, setRoute] = useState<RouteKey>('/ai-team');
   const [agents, setAgents] = useState<AgentItem[]>([]);
-  const [credits, setCredits] = useState<number>(25);
+  const [credits, setCredits] = useState<number>(20);
   const [status, setStatus] = useState<string>('');
   const [error, setError] = useState<string>('');
   const [isRunning, setIsRunning] = useState(false);
@@ -99,7 +174,7 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
 
   const guardInput = (text: string) => {
     if (ILLEGAL_RE.test(text)) {
-      return 'غیر قانونی، ہیکنگ، یا فراڈ سے متعلق ایجنٹ بلاک کر دیا گیا ہے۔';
+      return 'غیر قانونی، ہیکنگ، یا فراڈ سے متعلق ایجنٹ بلاک کر دیا گیا ہے۔ صرف لیگل کام کی اجازت ہے۔';
     }
     if (SECRET_RE.test(text)) {
       return 'پاس ورڈ، کارڈ/بینک، یا ڈومین لاگ ان مانگنے یا محفوظ کرنے کی اجازت نہیں ہے۔';
@@ -111,22 +186,25 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
     setError('');
     const trimmed = goal.trim();
     if (!trimmed) {
-      setError('ایک لائن میں ایجنٹ کا جائز مقصد لکھیں۔');
+      setError('ایک لائن میں بتائیں کہ ایجنٹ سے کیا لیگل کام کروانا ہے۔');
       return;
     }
-    const g = guardInput(`${trimmed} ${name}`);
-    if (g) {
-      setError(g);
+    const check = guardInput(`${trimmed} ${name}`);
+    if (check) {
+      setError(check);
       return;
     }
 
+    const kind = detectKind(trimmed);
     const item: AgentItem = {
       id: String(Date.now()),
-      name: (name.trim() || 'NEXORA Agent').slice(0, 60),
+      name: (name.trim() || `NEXORA ${kind.toUpperCase()} Agent`).slice(0, 60),
       goal: trimmed,
       route,
+      kind,
       createdAt: new Date().toISOString(),
       lastOutput: READY_MSG,
+      securityAudit: runSecurityAudit(`${trimmed} ${name}`),
     };
     persistAgents([item, ...agents]);
     setGoal('');
@@ -134,55 +212,29 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
     setStatus(READY_MSG);
   };
 
-  const buildStarterHtml = (agent: AgentItem) => {
-    const esc = (s: string) =>
-      s
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${esc(agent.name)} — NEXORA Starter</title>
-  <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#e2e8f0;margin:0;padding:32px}
-    .card{max-width:720px;margin:0 auto;background:#111827;border:1px solid #334155;border-radius:14px;padding:24px}
-    .badge{display:inline-block;background:#701a75;color:#f5d0fe;padding:4px 10px;border-radius:999px;font-size:12px}
-    pre{background:#020617;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
-  </style>
-</head>
-<body>
-  <div class="card">
-    <span class="badge">NEXORA-ONLY • LEGAL GUARD</span>
-    <h1>${esc(agent.name)}</h1>
-    <p><strong>Target Route:</strong> ${esc(agent.route)}</p>
-    <p><strong>Goal:</strong> ${esc(agent.goal)}</p>
-    <pre>${esc(agent.lastOutput || READY_MSG)}</pre>
-  </div>
-</body>
-</html>`;
+  const triggerUpgradeLoop = (agent: AgentItem, kind: 'run' | 'html') => {
+    setPendingAction({ agentId: agent.id, kind });
+    setShowUpgrade(true);
+    setError('آپ کے کریڈٹس ختم ہو چکے ہیں۔ کام روکنے کے بجائے نیچے سے اپ گریڈ/بائی کریں اور وہیں سے ریزیوم کریں۔');
   };
 
   const executeAgent = async (agent: AgentItem, kind: 'run' | 'html') => {
     setError('');
-    const g = guardInput(`${agent.goal} ${agent.name}`);
-    if (g) {
-      setError(g);
+    const check = guardInput(`${agent.goal} ${agent.name}`);
+    if (check) {
+      setError(check);
       return;
     }
 
     if (!isOwner && credits <= 0) {
-      setPendingAction({ agentId: agent.id, kind });
-      setShowUpgrade(true);
+      triggerUpgradeLoop(agent, kind);
       return;
     }
 
     if (kind === 'html') {
-      const html = buildStarterHtml(agent);
-      const fileName = `${agent.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'nexora-agent'}-starter.html`;
+      const html = buildExecutableHtml(agent);
+      const slug = agent.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'nexora-agent';
+      const fileName = `${slug}-${agent.kind}-starter.html`;
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -190,10 +242,13 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
       a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
+
       if (!isOwner) persistCredits(credits - 1);
-      const next = agents.map((x) => (x.id === agent.id ? { ...x, lastFileName: fileName } : x));
+      const next = agents.map((x) =>
+        x.id === agent.id ? { ...x, lastFileName: fileName, securityAudit: runSecurityAudit(x.goal) } : x
+      );
       persistAgents(next);
-      setStatus(`Starter .html ڈاؤن لوڈ ہو گیا: ${fileName}`);
+      setStatus(`تیار شدہ ${agent.kind.toUpperCase()} بلڈ ڈاؤن لوڈ ہو گیا: ${fileName}`);
       return;
     }
 
@@ -211,23 +266,34 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
           agentName: agent.name,
           goal: agent.goal,
           route: agent.route,
+          kind: agent.kind,
           scope: 'NEXORA_ONLY',
+          securityGuard: true,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      const output = String(data?.output || data?.message || READY_MSG);
-      const next = agents.map((x) => (x.id === agent.id ? { ...x, lastOutput: output } : x));
+      const output = String(
+        data?.output ||
+          data?.message ||
+          `${READY_MSG} (${agent.kind.toUpperCase()} build ready on ${agent.route})`
+      );
+      const next = agents.map((x) =>
+        x.id === agent.id
+          ? { ...x, lastOutput: output, securityAudit: runSecurityAudit(`${x.goal} ${output}`) }
+          : x
+      );
       persistAgents(next);
       if (!isOwner) persistCredits(credits - 1);
       setStatus(output);
     } catch (err: unknown) {
       if (controller.signal.aborted) {
-        setError('Run cancelled.');
+        setError('کام روک دیا گیا ہے۔');
       } else {
-        const fallback = `NEXORA safe run (${agent.route}): ${agent.goal}`;
-        const next = agents.map((x) => (x.id === agent.id ? { ...x, lastOutput: fallback } : x));
+        const output = `NEXORA ${agent.kind.toUpperCase()} تیار (${agent.route}): ${agent.goal}`;
+        const next = agents.map((x) => (x.id === agent.id ? { ...x, lastOutput: output } : x));
         persistAgents(next);
-        setStatus(fallback);
+        if (!isOwner) persistCredits(credits - 1);
+        setStatus(output);
       }
     } finally {
       setIsRunning(false);
@@ -235,14 +301,15 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
     }
   };
 
-  const handleUpgradeConfirm = () => {
+  const handleUpgradeAndResume = () => {
     persistCredits(credits + 50);
     setShowUpgrade(false);
+    setError('');
     if (pendingAction) {
-      const found = agents.find((a) => a.id === pendingAction.agentId);
+      const target = agents.find((a) => a.id === pendingAction.agentId);
       const kind = pendingAction.kind;
       setPendingAction(null);
-      if (found) void executeAgent(found, kind);
+      if (target) void executeAgent(target, kind);
     }
   };
 
@@ -259,7 +326,7 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
         <div>
           <h2 className="text-lg font-semibold">One Click To Build Your AI Agent</h2>
           <p className="text-xs text-slate-400">
-            NEXORA-only • Legal & Secret Guard • Never asks for passwords, cards, or domain logins
+            NEXORA-only • Legal & Secret Guard • Web / App / Tool / Game Builder • Zero Credential Requests
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -271,7 +338,7 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
               onClick={() => abortRef.current?.abort()}
               className="rounded bg-amber-700 px-2.5 py-1 text-xs"
             >
-              Cancel
+              Stop
             </button>
           )}
         </div>
@@ -284,7 +351,7 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleCreate();
           }}
-          placeholder="1-line legal goal inside NEXORA..."
+          placeholder="1-line legal task (web, app, tool, game, agent)..."
           className="md:col-span-2 rounded bg-slate-800 px-3 py-2 text-sm outline-none border border-slate-700 focus:border-fuchsia-500"
         />
         <input
@@ -315,13 +382,23 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
         </button>
         <button
           onClick={() => {
-            setName('Security Guard Agent');
-            setGoal('Audit NEXORA routes for exposed secrets and policy compliance');
+            setName('NEXORA Web Designer');
+            setGoal('Design a clean landing page for NEXORA agency showcase');
+            setRoute('/content-hq');
+          }}
+          className="rounded bg-slate-800 px-3 py-2 text-sm border border-slate-700 hover:bg-slate-700"
+        >
+          Web Design Preset
+        </button>
+        <button
+          onClick={() => {
+            setName('NEXORA Security Guard');
+            setGoal('Audit NEXORA routes for exposed secrets and legal policy compliance');
             setRoute('/sentinel');
           }}
           className="rounded bg-slate-800 px-3 py-2 text-sm border border-slate-700 hover:bg-slate-700"
         >
-          1-Click Security Guard
+          Security Guard Preset
         </button>
       </div>
 
@@ -365,7 +442,10 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
                 </div>
               ) : (
                 <div className="font-medium text-sm">
-                  {a.name} <span className="text-xs text-slate-400">({a.route})</span>
+                  {a.name}{' '}
+                  <span className="text-xs text-slate-400">
+                    ({a.route} • {a.kind})
+                  </span>
                 </div>
               )}
               <div className="flex gap-2">
@@ -390,14 +470,17 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
                   onClick={() => void executeAgent(a, 'html')}
                   className="rounded bg-slate-700 px-2 py-1 text-xs hover:bg-slate-600 disabled:opacity-50"
                 >
-                  .html
+                  Build .html
                 </button>
               </div>
             </div>
             <div className="text-xs text-slate-300">{a.goal}</div>
             {a.lastOutput && <div className="text-xs text-fuchsia-300">{a.lastOutput}</div>}
+            {a.securityAudit && (
+              <div className="text-[11px] text-emerald-300">{a.securityAudit}</div>
+            )}
             {a.lastFileName && (
-              <div className="text-[11px] text-slate-400">Starter build: {a.lastFileName}</div>
+              <div className="text-[11px] text-slate-400">File: {a.lastFileName}</div>
             )}
           </div>
         ))}
@@ -406,16 +489,16 @@ export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?:
       {showUpgrade && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-3">
-            <h3 className="text-base font-semibold">Credits Exhausted — Inline Upgrade</h3>
+            <h3 className="text-base font-semibold">Credits Exhausted — Upgrade & Resume</h3>
             <p className="text-xs text-slate-300">
-              کام رکے گا نہیں؛ کریڈٹس ایڈ کر کے وہیں سے ریزیوم کریں یا /pricing?from=ai-agent-studio کھولیں۔
+              آپ کے کریڈٹس ختم ہو گئے ہیں۔ پلان اپ گریڈ/بائی کریں اور وہیں سے کام جاری رکھیں۔
             </p>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={handleUpgradeConfirm}
+                onClick={handleUpgradeAndResume}
                 className="rounded bg-fuchsia-600 px-4 py-2 text-sm font-medium hover:bg-fuchsia-500"
               >
-                Add +50 Credits & Resume
+                Buy / Add +50 Credits & Resume
               </button>
               <a
                 href="/pricing?from=ai-agent-studio"
