@@ -527,27 +527,3 @@ export default function TeamUpdateMeetingCard({
     </div>
   );
 }
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8">
-  <title>Team Meeting Card</title>
-</head>
-<body>
-  <h1>Team Meeting Card</h1>
-  <table>
-    <tr>
-      <th>Date</th>
-      <th>Time</th>
-      <th>Location</th>
-      <th>Attendees</th>
-    </tr>
-    <tr>
-      <td>2022-01-01</td>
-      <td>10:00 AM</td>
-      <td>Conference Room</td>
-      <td>John, Jane, Bob</td>
-    </tr>
-  </table>
-</body>
-</html>
