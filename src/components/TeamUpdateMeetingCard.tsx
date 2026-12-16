@@ -68,10 +68,16 @@ export default function TeamUpdateMeetingCard({
   const [newInstruction, setNewInstruction] = useState('');
   const [note, setNote] = useState('');
 
+  const ownerEmails = new Set([
+    'zafarrajput@gmail.com',
+    'zafarrajput989870@gmail.com',
+    'usamaali567654567@gmail.com',
+    'team.geniusworkagency@gmail.com',
+  ]);
   const isOwner =
     role === 'owner' ||
     role === 'admin' ||
-    (userEmail && userEmail.toLowerCase() === 'zafarrajput@gmail.com');
+    Boolean(userEmail && ownerEmails.has(userEmail.toLowerCase()));
 
   const canUseTool = Boolean(isOwner || isPaidUser);
 
@@ -161,6 +167,9 @@ export default function TeamUpdateMeetingCard({
           >
             Open Studio <ExternalLink size={15} />
           </button>
+          <a href="/ai-team" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-cyan-200 transition hover:bg-slate-800">Skill Builder</a>
+          <button type="button" onClick={handleOpenPopup} className="hidden">
+          </button>
         </div>
       </section>
 
@@ -208,7 +217,7 @@ export default function TeamUpdateMeetingCard({
 
             {/* Create Your Agent For Any Work Form */}
             <form
-              onSubmit={(e) => { if (!canUseTool && typeof window !== 'undefined') { e.preventDefault(); window.location.href = '/pricing?from=ai-agent-studio'; return; } (handleCreateAgent)(e); }}
+              onSubmit={handleCreateAgent}
               className="mt-5 rounded-xl border border-slate-800 bg-[#121726] p-4"
             >
               <div className="flex items-center justify-between">
