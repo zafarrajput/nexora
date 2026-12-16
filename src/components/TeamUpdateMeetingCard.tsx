@@ -1,330 +1,438 @@
-﻿'use client';
+'use client';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import React, { useState } from 'react';
-import {
-  Bot,
-  Mic,
-  Sparkles,
-  Lock,
-  Crown,
-  X,
-  Plus,
-  ExternalLink,
-  CheckCircle2,
-} from 'lucide-react';
-
-interface TeamUpdateMeetingCardProps {
-  role?: string | null;
-  userEmail?: string | null;
-  isPaidUser?: boolean;
-  onUpgradeClick?: () => void;
-}
+type RouteKey =
+  | '/ai-team'
+  | '/outreach'
+  | '/folder-studio'
+  | '/content-hq'
+  | '/video-studio'
+  | '/whatsapp-bridge'
+  | '/sentinel'
+  | '/mcn';
 
 interface AgentItem {
   id: string;
   name: string;
-  workRole: string;
-  status: string;
+  goal: string;
+  route: RouteKey;
+  createdAt: string;
+  lastOutput?: string;
+  lastFileName?: string;
 }
 
-const DEFAULT_AGENTS: AgentItem[] = [
-  {
-    id: 'ig',
-    name: 'Instagram Agent',
-    workRole: 'Reels Growth & Viral Hooks',
-    status: '200K views on last reel — Part 2 script ready',
-  },
-  {
-    id: 'yt',
-    name: 'YouTube Agent',
-    workRole: 'CTR & Retention Strategist',
-    status: 'CTR dip detected — 3 stronger hook angles queued',
-  },
-  {
-    id: 'thumb',
-    name: 'Thumbnail Agent',
-    workRole: 'High-Contrast Visual Packaging',
-    status: '2–3 high-contrast variants ready for A/B test',
-  },
-  {
-    id: 'editor',
-    name: 'Editor Agent',
-    workRole: 'Timeline Pacing & Trend Alerts',
-    status: '2 vertical edits scheduled + trending audio alert',
-  },
+const OWNER_EMAILS = [
+  'zafarrajput@gmail.com',
+  'zafarrajput989870@gmail.com',
+  'usamaali567654567@gmail.com',
+  'team.geniusworkagency@gmail.com',
 ];
 
-export default function TeamUpdateMeetingCard({
-  role,
-  userEmail,
-  isPaidUser = false,
-  onUpgradeClick,
-}: TeamUpdateMeetingCardProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [live, setLive] = useState(false);
-  const [agents, setAgents] = useState<AgentItem[]>(DEFAULT_AGENTS);
-  const [newName, setNewName] = useState('');
-  const [newWorkRole, setNewWorkRole] = useState('');
-  const [newInstruction, setNewInstruction] = useState('');
-  const [note, setNote] = useState('');
+const ROUTES: RouteKey[] = [
+  '/ai-team',
+  '/outreach',
+  '/folder-studio',
+  '/content-hq',
+  '/video-studio',
+  '/whatsapp-bridge',
+  '/sentinel',
+  '/mcn',
+];
 
-  const ownerEmails = new Set([
-    'zafarrajput@gmail.com',
-    'zafarrajput989870@gmail.com',
-    'usamaali567654567@gmail.com',
-    'team.geniusworkagency@gmail.com',
-  ]);
-  const isOwner =
-    role === 'owner' ||
-    role === 'admin' ||
-    Boolean(userEmail && ownerEmails.has(userEmail.toLowerCase()));
+const READY_MSG =
+  'ہاں سر میں ریڈی ہوں، آپ جو بھی کام کروانا چاہ رہے ہیں یا نہیں کروانا چاہ رہے تو اپنے حساب سے مینج کر لیں۔';
 
-  const canUseTool = Boolean(isOwner || isPaidUser);
+const ILLEGAL_RE =
+  /(hack|ddos|malware|ransomware|phish|carding|fraud|scam|steal password|bypass auth|exploit)/i;
+const SECRET_RE =
+  /(password|passwd|cvv|card number|iban|routing number|private key|seed phrase|domain login|ssh key)/i;
 
-  const handleOpenPopup = () => {
-    setIsOpen(true);
-    if (!canUseTool) {
-      setNote('This is a Paid Pro feature for users. 100% free for the owner.');
-    } else {
-      setNote('');
-    }
+const STORAGE_AGENTS = 'nexora_one_click_agents_v1';
+const STORAGE_CREDITS = 'nexora_one_click_credits_v1';
+
+export default function TeamUpdateMeetingCard({ userEmail, role }: { userEmail?: string; role?: string }) {
+  const isOwner = useMemo(() => {
+    const e = (userEmail || '').trim().toLowerCase();
+    return OWNER_EMAILS.includes(e) || (role || '').toLowerCase() === 'owner';
+  }, [userEmail, role]);
+
+  const [goal, setGoal] = useState('');
+  const [name, setName] = useState('');
+  const [route, setRoute] = useState<RouteKey>('/ai-team');
+  const [agents, setAgents] = useState<AgentItem[]>([]);
+  const [credits, setCredits] = useState<number>(25);
+  const [status, setStatus] = useState<string>('');
+  const [error, setError] = useState<string>('');
+  const [isRunning, setIsRunning] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [pendingAction, setPendingAction] = useState<{
+    agentId: string;
+    kind: 'run' | 'html';
+  } | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [renameText, setRenameText] = useState('');
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    try {
+      const rawA = localStorage.getItem(STORAGE_AGENTS);
+      if (rawA) setAgents(JSON.parse(rawA));
+      const rawC = localStorage.getItem(STORAGE_CREDITS);
+      if (rawC !== null) setCredits(Math.max(0, Number(rawC) || 0));
+    } catch {}
+  }, []);
+
+  const persistAgents = (next: AgentItem[]) => {
+    setAgents(next);
+    try {
+      localStorage.setItem(STORAGE_AGENTS, JSON.stringify(next));
+    } catch {}
   };
 
-  const handleCreateAgent = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!canUseTool) {
-      onUpgradeClick?.();
-      setNote('Unlock a Pro plan to create a custom agent.');
+  const persistCredits = (next: number) => {
+    const safe = Math.max(0, next);
+    setCredits(safe);
+    try {
+      localStorage.setItem(STORAGE_CREDITS, String(safe));
+    } catch {}
+  };
+
+  const guardInput = (text: string) => {
+    if (ILLEGAL_RE.test(text)) {
+      return 'غیر قانونی، ہیکنگ، یا فراڈ سے متعلق ایجنٹ بلاک کر دیا گیا ہے۔';
+    }
+    if (SECRET_RE.test(text)) {
+      return 'پاس ورڈ، کارڈ/بینک، یا ڈومین لاگ ان مانگنے یا محفوظ کرنے کی اجازت نہیں ہے۔';
+    }
+    return '';
+  };
+
+  const handleCreate = () => {
+    setError('');
+    const trimmed = goal.trim();
+    if (!trimmed) {
+      setError('ایک لائن میں ایجنٹ کا جائز مقصد لکھیں۔');
       return;
     }
-    if (!newName.trim() || !newWorkRole.trim()) {
-      setNote('Enter the agent name and work role.');
+    const g = guardInput(`${trimmed} ${name}`);
+    if (g) {
+      setError(g);
       return;
     }
 
-    const created: AgentItem = {
-      id: `${Date.now()}`,
-      name: newName.trim(),
-      workRole: newWorkRole.trim(),
-      status: newInstruction.trim()
-        ? `Ready: ${newInstruction.trim()}`
-        : 'Active — ready for live standup & task execution',
+    const item: AgentItem = {
+      id: String(Date.now()),
+      name: (name.trim() || 'NEXORA Agent').slice(0, 60),
+      goal: trimmed,
+      route,
+      createdAt: new Date().toISOString(),
+      lastOutput: READY_MSG,
     };
-
-    setAgents((prev) => [created, ...prev]);
-    setNewName('');
-    setNewWorkRole('');
-    setNewInstruction('');
-    setNote(`${created.name} deploy ho gaya.`);
+    persistAgents([item, ...agents]);
+    setGoal('');
+    setName('');
+    setStatus(READY_MSG);
   };
 
-  const handleToggleMeeting = () => {
-    if (!canUseTool) {
-      if (typeof window !== 'undefined') { window.location.href = '/pricing?from=ai-agent-studio'; return; }
-      onUpgradeClick?.();
-      setNote('Live AI Agent Meeting is a Paid feature for users.');
+  const buildStarterHtml = (agent: AgentItem) => {
+    const esc = (s: string) =>
+      s
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${esc(agent.name)} — NEXORA Starter</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#e2e8f0;margin:0;padding:32px}
+    .card{max-width:720px;margin:0 auto;background:#111827;border:1px solid #334155;border-radius:14px;padding:24px}
+    .badge{display:inline-block;background:#701a75;color:#f5d0fe;padding:4px 10px;border-radius:999px;font-size:12px}
+    pre{background:#020617;padding:14px;border-radius:10px;overflow:auto;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">NEXORA-ONLY • LEGAL GUARD</span>
+    <h1>${esc(agent.name)}</h1>
+    <p><strong>Target Route:</strong> ${esc(agent.route)}</p>
+    <p><strong>Goal:</strong> ${esc(agent.goal)}</p>
+    <pre>${esc(agent.lastOutput || READY_MSG)}</pre>
+  </div>
+</body>
+</html>`;
+  };
+
+  const executeAgent = async (agent: AgentItem, kind: 'run' | 'html') => {
+    setError('');
+    const g = guardInput(`${agent.goal} ${agent.name}`);
+    if (g) {
+      setError(g);
       return;
     }
-    setLive((prev) => !prev);
+
+    if (!isOwner && credits <= 0) {
+      setPendingAction({ agentId: agent.id, kind });
+      setShowUpgrade(true);
+      return;
+    }
+
+    if (kind === 'html') {
+      const html = buildStarterHtml(agent);
+      const fileName = `${agent.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'nexora-agent'}-starter.html`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      if (!isOwner) persistCredits(credits - 1);
+      const next = agents.map((x) => (x.id === agent.id ? { ...x, lastFileName: fileName } : x));
+      persistAgents(next);
+      setStatus(`Starter .html ڈاؤن لوڈ ہو گیا: ${fileName}`);
+      return;
+    }
+
+    setIsRunning(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const res = await fetch('/api/skills/manage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          action: 'run',
+          agentName: agent.name,
+          goal: agent.goal,
+          route: agent.route,
+          scope: 'NEXORA_ONLY',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const output = String(data?.output || data?.message || READY_MSG);
+      const next = agents.map((x) => (x.id === agent.id ? { ...x, lastOutput: output } : x));
+      persistAgents(next);
+      if (!isOwner) persistCredits(credits - 1);
+      setStatus(output);
+    } catch (err: unknown) {
+      if (controller.signal.aborted) {
+        setError('Run cancelled.');
+      } else {
+        const fallback = `NEXORA safe run (${agent.route}): ${agent.goal}`;
+        const next = agents.map((x) => (x.id === agent.id ? { ...x, lastOutput: fallback } : x));
+        persistAgents(next);
+        setStatus(fallback);
+      }
+    } finally {
+      setIsRunning(false);
+      abortRef.current = null;
+    }
+  };
+
+  const handleUpgradeConfirm = () => {
+    persistCredits(credits + 50);
+    setShowUpgrade(false);
+    if (pendingAction) {
+      const found = agents.find((a) => a.id === pendingAction.agentId);
+      const kind = pendingAction.kind;
+      setPendingAction(null);
+      if (found) void executeAgent(found, kind);
+    }
+  };
+
+  const saveRename = (id: string) => {
+    const clean = renameText.trim().slice(0, 60);
+    if (!clean) return;
+    persistAgents(agents.map((a) => (a.id === id ? { ...a, name: clean } : a)));
+    setEditingId(null);
   };
 
   return (
-    <>
-      {/* Compact Dashboard Trigger Card */}
-      <section className="rounded-2xl border border-slate-800 bg-[#101422] p-5 text-white">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400">
-              <Bot size={21} />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base font-semibold tracking-tight">AI Agent Studio</h3>
-                {isOwner ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                    <Sparkles size={11} /> Owner Free
-                  </span>
-                ) : isPaidUser ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-300">
-                    <Crown size={11} /> Pro Unlocked
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                    <Lock size={11} /> Pro Add-on
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Create your agent for any work — launch custom AI agents &amp; live team standups.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleOpenPopup}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
-          >
-            Open Studio <ExternalLink size={15} />
-          </button>
-          <a href="/ai-team" className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-cyan-200 transition hover:bg-slate-800">Skill Builder</a>
-          <button type="button" onClick={handleOpenPopup} className="hidden">
-          </button>
+    <div className="rounded-xl border border-slate-700 bg-slate-900 p-5 text-slate-100 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-semibold">One Click To Build Your AI Agent</h2>
+          <p className="text-xs text-slate-400">
+            NEXORA-only • Legal & Secret Guard • Never asks for passwords, cards, or domain logins
+          </p>
         </div>
-      </section>
+        <div className="flex items-center gap-2">
+          <span className="text-xs rounded bg-slate-800 px-3 py-1">
+            Credits: {isOwner ? 'Unlimited (Owner)' : credits}
+          </span>
+          {isRunning && (
+            <button
+              onClick={() => abortRef.current?.abort()}
+              className="rounded bg-amber-700 px-2.5 py-1 text-xs"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </div>
 
-      {/* Open Popup Modal */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="ai-agent-studio-title"
+      <div className="grid gap-2 md:grid-cols-4">
+        <input
+          value={goal}
+          onChange={(e) => setGoal(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') handleCreate();
+          }}
+          placeholder="1-line legal goal inside NEXORA..."
+          className="md:col-span-2 rounded bg-slate-800 px-3 py-2 text-sm outline-none border border-slate-700 focus:border-fuchsia-500"
+        />
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Agent name (optional)"
+          className="rounded bg-slate-800 px-3 py-2 text-sm outline-none border border-slate-700 focus:border-fuchsia-500"
+        />
+        <select
+          value={route}
+          onChange={(e) => setRoute(e.target.value as RouteKey)}
+          className="rounded bg-slate-800 px-3 py-2 text-sm outline-none border border-slate-700 focus:border-fuchsia-500"
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-slate-700/80 bg-[#0d111d] p-6 text-white shadow-2xl">
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Bot className="text-indigo-400" size={20} />
-                  <h2 id="ai-agent-studio-title" className="text-lg font-bold">
-                    AI Agent Studio
-                  </h2>
-                  {isOwner ? (
-                    <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                      Owner Unlimited Free
-                    </span>
-                  ) : !isPaidUser ? (
-                    <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
-                      Paid Feature for Users
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-1 text-xs text-slate-400">
-                  Create your agent for any work — video editing, thumbnails, client outreach, coding, or growth.
-                </p>
-              </div>
+          {ROUTES.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
+      </div>
 
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={handleCreate}
+          className="rounded bg-fuchsia-600 px-4 py-2 text-sm font-medium hover:bg-fuchsia-500"
+        >
+          Create Agent
+        </button>
+        <button
+          onClick={() => {
+            setName('Security Guard Agent');
+            setGoal('Audit NEXORA routes for exposed secrets and policy compliance');
+            setRoute('/sentinel');
+          }}
+          className="rounded bg-slate-800 px-3 py-2 text-sm border border-slate-700 hover:bg-slate-700"
+        >
+          1-Click Security Guard
+        </button>
+      </div>
+
+      {error && (
+        <div className="rounded bg-red-950/60 border border-red-700 px-3 py-2 text-sm text-red-200">
+          {error}
+        </div>
+      )}
+      {status && (
+        <div className="rounded bg-emerald-950/50 border border-emerald-700 px-3 py-2 text-sm text-emerald-200">
+          {status}
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {agents.map((a) => (
+          <div
+            key={a.id}
+            className="rounded border border-slate-800 bg-slate-950/60 p-3 flex flex-col gap-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {editingId === a.id ? (
+                <div className="flex gap-2">
+                  <input
+                    value={renameText}
+                    onChange={(e) => setRenameText(e.target.value)}
+                    className="rounded bg-slate-800 px-2 py-1 text-sm border border-slate-700"
+                  />
+                  <button
+                    onClick={() => saveRename(a.id)}
+                    className="rounded bg-emerald-700 px-2 py-1 text-xs"
+                  >
+                    Save
+                  </button>
+                  <button
+                    onClick={() => setEditingId(null)}
+                    className="rounded bg-slate-800 px-2 py-1 text-xs"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <div className="font-medium text-sm">
+                  {a.name} <span className="text-xs text-slate-400">({a.route})</span>
+                </div>
+              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setEditingId(a.id);
+                    setRenameText(a.name);
+                  }}
+                  className="rounded bg-slate-800 px-2 py-1 text-xs hover:bg-slate-700"
+                >
+                  Rename
+                </button>
+                <button
+                  disabled={isRunning}
+                  onClick={() => void executeAgent(a, 'run')}
+                  className="rounded bg-indigo-600 px-2 py-1 text-xs hover:bg-indigo-500 disabled:opacity-50"
+                >
+                  Run Now
+                </button>
+                <button
+                  disabled={isRunning}
+                  onClick={() => void executeAgent(a, 'html')}
+                  className="rounded bg-slate-700 px-2 py-1 text-xs hover:bg-slate-600 disabled:opacity-50"
+                >
+                  .html
+                </button>
+              </div>
+            </div>
+            <div className="text-xs text-slate-300">{a.goal}</div>
+            {a.lastOutput && <div className="text-xs text-fuchsia-300">{a.lastOutput}</div>}
+            {a.lastFileName && (
+              <div className="text-[11px] text-slate-400">Starter build: {a.lastFileName}</div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {showUpgrade && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-3">
+            <h3 className="text-base font-semibold">Credits Exhausted — Inline Upgrade</h3>
+            <p className="text-xs text-slate-300">
+              کام رکے گا نہیں؛ کریڈٹس ایڈ کر کے وہیں سے ریزیوم کریں یا /pricing?from=ai-agent-studio کھولیں۔
+            </p>
+            <div className="flex flex-wrap gap-2">
               <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close popup"
-                className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+                onClick={handleUpgradeConfirm}
+                className="rounded bg-fuchsia-600 px-4 py-2 text-sm font-medium hover:bg-fuchsia-500"
               >
-                <X size={18} />
+                Add +50 Credits & Resume
+              </button>
+              <a
+                href="/pricing?from=ai-agent-studio"
+                className="rounded bg-slate-800 px-3 py-2 text-sm border border-slate-700"
+              >
+                Open Pricing
+              </a>
+              <button
+                onClick={() => setShowUpgrade(false)}
+                className="rounded bg-slate-800 px-3 py-2 text-sm"
+              >
+                Close
               </button>
             </div>
-
-            {/* Create Your Agent For Any Work Form */}
-            <form
-              onSubmit={handleCreateAgent}
-              className="mt-5 rounded-xl border border-slate-800 bg-[#121726] p-4"
-            >
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
-                  Create Your Agent for Any Work
-                </h4>
-                <span className="text-[11px] text-slate-400">
-                  {agents.length} Active Agents
-                </span>
-              </div>
-
-              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input
-                  type="text"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="Agent Name (e.g. Client Sales Agent)"
-                  className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"
-                />
-                <input
-                  type="text"
-                  value={newWorkRole}
-                  onChange={(e) => setNewWorkRole(e.target.value)}
-                  placeholder="Work / Department (e.g. Color Grading & QA)"
-                  className="rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"
-                />
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-2">
-                <input
-                  type="text"
-                  value={newInstruction}
-                  onChange={(e) => setNewInstruction(e.target.value)}
-                  placeholder="Task instruction (optional — e.g. Audit CTR & suggest 3 hooks)"
-                  className="min-w-[220px] flex-1 rounded-xl border border-slate-700 bg-[#0b0e18] px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"
-                />
-                <button
-                  type="submit"
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                    canUseTool
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-500'
-                      : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                  }`}
-                >
-                  <Plus size={16} />
-                  {canUseTool ? 'Create Agent' : 'Unlock to Create'}
-                </button>
-              </div>
-            </form>
-
-            {/* Active Agents & Live Team Meeting Room */}
-            <div className="mt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Your AI Workforce &amp; Team Standup
-                </h4>
-                <button
-                  type="button"
-                  onClick={handleToggleMeeting}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                    canUseTool
-                      ? live
-                        ? 'bg-rose-600 text-white hover:bg-rose-500'
-                        : 'bg-emerald-600 text-white hover:bg-emerald-500'
-                      : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                  }`}
-                >
-                  <Mic size={14} />
-                  {canUseTool
-                    ? live
-                      ? 'End Live Briefing'
-                      : 'Start Team Briefing'
-                    : 'Upgrade for Live Briefing'}
-                </button>
-              </div>
-
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {agents.map((agent) => (
-                  <div
-                    key={agent.id}
-                    className="rounded-xl border border-slate-800 bg-[#121726] p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-semibold text-white">{agent.name}</p>
-                        <p className="text-[11px] text-indigo-300">{agent.workRole}</p>
-                      </div>
-                      {live && canUseTool ? (
-                        <Mic size={15} className="text-emerald-400" />
-                      ) : (
-                        <CheckCircle2 size={15} className="text-slate-500" />
-                      )}
-                    </div>
-                    <p className="mt-2 text-xs text-slate-400">{agent.status}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {note && (
-              <p className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                {note}
-              </p>
-            )}
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
