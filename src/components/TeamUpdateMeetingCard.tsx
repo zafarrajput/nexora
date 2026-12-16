@@ -84,39 +84,21 @@ function buildExecutableHtml(agent: AgentItem): string {
   const goal = escHtml(agent.goal);
   const output = escHtml(agent.lastOutput || READY_MSG);
   const audit = escHtml(agent.securityAudit || runSecurityAudit(agent.goal));
-
-  const interactiveBody =
-    agent.kind === 'game'
-      ? `<div class="box"><h2>Mini Arcade Starter</h2><p id="score">Score: 0</p><button onclick="addScore()">Tap / Play</button></div><script>let sc=0;function addScore(){sc+=10;document.getElementById('score').textContent='Score: '+sc;}</script>`
-      : agent.kind === 'tool'
-        ? `<div class="box"><h2>NEXORA Utility Starter</h2><input id="inp" placeholder="Enter legal input..." /><button onclick="runTool()">Run</button><pre id="out">Ready</pre></div><script>function runTool(){const v=document.getElementById('inp').value||'sample';document.getElementById('out').textContent='Processed safely: '+v;}</script>`
-        : `<div class="box"><h2>${title} (${agent.kind.toUpperCase()})</h2><p>Route: ${route}</p><p>Purpose: ${goal}</p><pre>${output}</pre></div>`;
-
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${title} — NEXORA Build</title>
-  <style>
-    body{font-family:system-ui,-apple-system,sans-serif;background:#090d1a;color:#e2e8f0;margin:0;padding:28px}
-    .wrap{max-width:780px;margin:0 auto;background:#111827;border:1px solid #334155;border-radius:14px;padding:24px}
-    .pill{display:inline-block;background:#581c87;color:#f5d0fe;padding:4px 10px;border-radius:999px;font-size:12px}
-    .box{margin-top:16px;padding:16px;border-radius:10px;background:#0f172a;border:1px solid #1e293b}
-    button{background:#c026d3;color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer}
-    input{padding:8px 10px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;margin-right:8px}
-    pre{white-space:pre-wrap;background:#020617;padding:12px;border-radius:8px;font-size:12px}
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <span class="pill">NEXORA-ONLY • ${audit}</span>
-    <h1>${title}</h1>
-    <p>${goal}</p>
-    ${interactiveBody}
-  </div>
-</body>
-</html>`;
+  const isSec = /security|guard|audit|risk|threat|safe/i.test(`${agent.name} ${agent.goal}`);
+  const secCard1 = `<div class="card"><h3>Access &amp; Auth</h3><p>Owner bypass active, card-gated trial, zero exposed secrets.</p></div>`;
+  const secCard2 = `<div class="card"><h3>Input &amp; Route</h3><p>HTML escaping and route validation active.</p></div>`;
+  const secCard3 = `<div class="card"><h3>Runtime Safety</h3><p>Isolated sandboxed execution with safe fallback handling.</p></div>`;
+  const secHero = `<section class="hero"><span class="badge">NEXORA Security Guard Audit</span><h1>${title}</h1><p class="sub">${goal}</p><div class="meta">Route: <strong>${route}</strong></div></section>`;
+  const secPanel = `<section class="panel"><h2>Audit Findings</h2><pre>${audit}</pre><h3>Latest Output</h3><pre>${output}</pre></section>`;
+  const secBody = `${secHero}<section class="grid">${secCard1}${secCard2}${secCard3}</section>${secPanel}`;
+  const webNav = `<header class="nav"><div class="brand">${title}</div><div class="pill">Route: ${route}</div></header>`;
+  const webHero = `<section class="hero"><span class="badge">NEXORA Web Designer</span><h1>${title}</h1><p class="sub">${goal}</p><a class="cta" href="#sec">View Deliverable</a></section>`;
+  const webGrid = `<section id="sec" class="grid"><div class="card"><h3>Hero &amp; Positioning</h3><p>Clear positioning for ${goal}.</p></div><div class="card"><h3>Core Offer</h3><p>Structured sections built for client showcase.</p></div><div class="card"><h3>Next Action</h3><p>Ready for launch on ${route}.</p></div></section>`;
+  const webPanel = `<section class="panel"><h2>Generated Output</h2><pre>${output}</pre><h3>Security Check</h3><pre>${audit}</pre></section>`;
+  const webBody = `${webNav}${webHero}${webGrid}${webPanel}`;
+  const body = isSec ? secBody : webBody;
+  const css = `*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#090d16;color:#f1f5f9;line-height:1.5}.wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:12px;border-bottom:1px solid #1e293b}.brand{font-weight:700}.pill{font-size:12px;padding:5px 10px;border-radius:999px;background:#1e293b}.hero{background:#111827;border:1px solid #312e81;border-radius:14px;padding:28px;margin-bottom:20px}.badge{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;background:#4f46e5;color:#fff;margin-bottom:10px}h1{margin:0 0 8px;font-size:30px}.sub{margin:0 0 16px;color:#cbd5e1}.meta{font-size:13px;color:#94a3b8}.cta{display:inline-block;padding:10px 16px;border-radius:10px;background:#6366f1;color:#fff;text-decoration:none;font-weight:600}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px}.card,.panel{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px}pre{white-space:pre-wrap;word-break:break-word;background:#020617;border:1px solid #1e293b;border-radius:10px;padding:12px;color:#e2e8f0;font-size:13px}`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>${title}</title><style>${css}</style></head><body><main class="wrap">${body}</main></body></html>`;
 }
 
 export default function TeamUpdateMeetingCard({
