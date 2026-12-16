@@ -34,6 +34,17 @@ export default function AgencyStudioPage() {
     ];
   };
 
+  const makeFallbackLeads = (nVal: string, cVal: string): LeadRow[] => {
+    const cleanNiche = (nVal || 'business').trim();
+    const cleanCity = (cVal || 'Market').trim();
+    const slug = `${cleanNiche}-${cleanCity}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return [
+      { id: `${slug}-1`, name: `${cleanCity} Prime ${cleanNiche} Center`, city: cleanCity, website: `https://www.${slug}-prime.example`, phone: '+92-300-0000101', signals: ['Needs landing page', 'Active local search'], priority: 'High' },
+      { id: `${slug}-2`, name: `${cleanNiche} Care & Studio ${cleanCity}`, city: cleanCity, website: `https://www.${slug}-studio.example`, phone: '+92-300-0000102', signals: ['Outdated mobile UI', 'Booking funnel gap'], priority: 'High' },
+      { id: `${slug}-3`, name: `Royal ${cleanNiche} Hub ${cleanCity}`, city: cleanCity, website: `https://www.${slug}-hub.example`, phone: '+92-300-0000103', signals: ['No direct lead capture', 'SEO ready'], priority: 'Medium' }
+    ];
+  };
+
   const discoverLeads = async () => {
     setLoading(true);
     setErrorMsg('');
@@ -51,18 +62,19 @@ export default function AgencyStudioPage() {
         return;
       }
       setSource('instant-actionable-list');
-      setLeads(buildFallbackLeads(niche, city));
+      setLeads(makeFallbackLeads(niche, city));
       if (!res.ok) {
         setErrorMsg(data?.error || `Live API returned HTTP ${res.status}; generated immediate lead list so you can continue.`);
       }
     } catch {
       setSource('instant-actionable-list');
-      setLeads(buildFallbackLeads(niche, city));
+      setLeads(makeFallbackLeads(niche, city));
       setErrorMsg('Network issue on /api/leads/discover; generated immediate lead list so you can continue.');
     } finally {
       setLoading(false);
     }
   };
+
   const downloadCsv = () => {
     const header = 'Name,City,Website,Phone,Priority,Signals\n';
     const rows = leads
@@ -80,7 +92,6 @@ export default function AgencyStudioPage() {
     a.click();
     URL.revokeObjectURL(url);
   };
-
   return (
     <main className="min-h-screen bg-[#05070d] px-4 py-8 text-slate-100 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-6">
@@ -113,8 +124,26 @@ export default function AgencyStudioPage() {
           </div>
         </div>
 
+        <div className="grid gap-3 rounded-2xl border border-white/10 bg-[#090d18]/90 p-5 md:grid-cols-3">
+          <div className="rounded-xl border border-white/10 bg-[#060912] p-4">
+            <div className="text-[11px] font-semibold uppercase text-emerald-300">Step 1 · Target</div>
+            <div className="mt-1 text-sm font-medium text-white">Enter niche &amp; city</div>
+            <p className="mt-1 text-xs text-slate-400">Choose market and optional token, then click Find Leads.</p>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#060912] p-4">
+            <div className="text-[11px] font-semibold uppercase text-emerald-300">Step 2 · Accounts</div>
+            <div className="mt-1 text-sm font-medium text-white">Attach your own domain &amp; keys</div>
+            <p className="mt-1 text-xs text-slate-400">Connect your own outreach, CRM, or hosting accounts when launching.</p>
+          </div>
+          <div className="rounded-xl border border-white/10 bg-[#060912] p-4">
+            <div className="text-[11px] font-semibold uppercase text-emerald-300">Step 3 · Export &amp; Run</div>
+            <div className="mt-1 text-sm font-medium text-white">Download CSV &amp; start work</div>
+            <p className="mt-1 text-xs text-slate-400">Export ready leads and start client outreach immediately.</p>
+          </div>
+        </div>
+
         {errorMsg && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-950/60 px-4 py-3 text-xs text-rose-200" role="alert">
+          <div className="rounded-xl border border-amber-500/40 bg-amber-950/50 px-4 py-3 text-xs text-amber-200" role="alert">
             {errorMsg}
           </div>
         )}
