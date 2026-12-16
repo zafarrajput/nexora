@@ -301,16 +301,24 @@ export default function TeamUpdateMeetingCard({
     }
   };
 
-  const handleUpgradeAndResume = () => {
-    persistCredits(credits + 50);
-    setShowUpgrade(false);
-    setError('');
-    if (pendingAction) {
-      const target = agents.find((a) => a.id === pendingAction.agentId);
-      const kind = pendingAction.kind;
-      setPendingAction(null);
-      if (target) void executeAgent(target, kind);
-    }
+  const handleVerifyPaidUpgrade = async () => {
+    try {
+      const res = await fetch('/api/billing/checkout', { method: 'GET' }).catch(() => null);
+      const data = res ? await res.json().catch(() => ({})) : {};
+      if (data && typeof data.credits === 'number' && data.credits > credits) {
+        persistCredits(data.credits);
+        setShowUpgrade(false);
+        setError('');
+        if (pendingAction) {
+          const target = agents.find((a) => a.id === pendingAction.agentId);
+          const kind = pendingAction.kind;
+          setPendingAction(null);
+          if (target) void executeAgent(target, kind);
+        }
+        return;
+      }
+    } catch {}
+    setError('پہلے کارڈ کے ذریعے پلان اپ گریڈ مکمل کریں؛ بنا ادائیگی کام ریزیوم نہیں ہو گا۔');
   };
 
   const saveRename = (id: string) => {
@@ -491,14 +499,14 @@ export default function TeamUpdateMeetingCard({
           <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-5 space-y-3">
             <h3 className="text-base font-semibold">Credits Exhausted — Upgrade & Resume</h3>
             <p className="text-xs text-slate-300">
-              آپ کے کریڈٹس ختم ہو گئے ہیں۔ پلان اپ گریڈ/بائی کریں اور وہیں سے کام جاری رکھیں۔
+              Free ٹرائل کریڈٹس ختم ہو گئے ہیں۔ کارڈ سے Go (Rs 1,200) یا Plus (Rs 4,500) پر اپ گریڈ کریں؛ بنا ادائیگی کام ریزیوم نہیں ہو گا۔
             </p>
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={handleUpgradeAndResume}
+                onClick={handleVerifyPaidUpgrade}
                 className="rounded bg-fuchsia-600 px-4 py-2 text-sm font-medium hover:bg-fuchsia-500"
               >
-                Buy / Add +50 Credits & Resume
+                I Paid (Card) — Verify & Resume
               </button>
               <a
                 href="/pricing?from=ai-agent-studio"
