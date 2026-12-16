@@ -66,10 +66,16 @@ export default function ClaudePlaybookHubCard({
   const [checklist, setChecklist] = useState<string[]>([]);
   const [note, setNote] = useState('');
 
+  const ownerEmails = new Set([
+    'zafarrajput@gmail.com',
+    'zafarrajput989870@gmail.com',
+    'usamaali567654567@gmail.com',
+    'team.geniusworkagency@gmail.com',
+  ]);
   const isOwner =
     role === 'owner' ||
     role === 'admin' ||
-    (userEmail && userEmail.toLowerCase() === 'zafarrajput@gmail.com');
+    Boolean(userEmail && ownerEmails.has(userEmail.toLowerCase()));
   const isUnlimited = Boolean(isOwner || isPaidUser);
 
   useEffect(() => {
@@ -108,7 +114,7 @@ export default function ClaudePlaybookHubCard({
         body: JSON.stringify({
           method,
           brief: brief.trim(),
-          userEmail: isOwner ? 'zafarrajput@gmail.com' : userEmail || '',
+          userEmail: userEmail || (isOwner ? 'zafarrajput989870@gmail.com' : ''),
           deviceId: getOrCreateDeviceId(),
           isPaidUser,
         }),
@@ -116,7 +122,16 @@ export default function ClaudePlaybookHubCard({
       const data = await res.json();
       if (!res.ok || !data?.ok) {
         if (typeof data?.remainingFree === 'number') setRemainingFree(data.remainingFree);
-        if (data?.code === 'IP_FREE_LIMIT_REACHED') { if (typeof window !== 'undefined') { window.location.href = '/pricing?from=playbook'; return; } onUpgradeClick?.(); }
+        if (data?.code === 'IP_FREE_LIMIT_REACHED') {
+          if (onUpgradeClick) {
+            onUpgradeClick();
+            return;
+          }
+          if (typeof window !== 'undefined') {
+            window.location.href = '/pricing?from=playbook';
+            return;
+          }
+        }
         setNote(data?.error || 'فری حد مکمل ہو گئی ہے۔ Pro پلان unlock کریں۔');
         return;
       }
@@ -189,7 +204,7 @@ export default function ClaudePlaybookHubCard({
               <div>
                 <h2 className="text-lg font-bold">8-Track AI Workflow Playbook</h2>
                 <p className="mt-1 text-xs text-slate-400">
-                  Zero external API bill — IP/Device پر 1 بار 3 فری رنز، اس کے بعد Pro پلان۔
+                  Zero external API bill — روزانہ 3 فری رنز (IP/Device)، اس کے بعد Pro پلان — Owner و Paid یوزرز کے لیے لامحدود۔
                 </p>
               </div>
               <button

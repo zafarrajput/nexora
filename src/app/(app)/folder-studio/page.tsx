@@ -16,7 +16,7 @@ export default function FolderStudioPage() {
   const [files, setFiles] = useState<QueuedFile[]>([]);
   const [status, setStatus] = useState('Ready for local folder selection');
 
-  const exportManifest = async () => { const payload = JSON.stringify({ workflow, notes, status, exportedAt: new Date().toISOString(), files }, null, 2); try { await navigator.clipboard.writeText(payload); } catch {} const blob = new Blob([payload], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'nexora-folder-manifest.json'; a.click(); URL.revokeObjectURL(url); setStatus('Manifest copied & downloaded (JSON).'); };
+  const exportManifest = async () => { const payload = JSON.stringify({ workflow, notes, status, exportedAt: new Date().toISOString(), files }, null, 2); try { await navigator.clipboard.writeText(payload); } catch { setStatus('Manifest downloaded (clipboard blocked).'); } const blob = new Blob([payload], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'nexora-folder-manifest.json'; a.click(); URL.revokeObjectURL(url); setStatus('Manifest copied & downloaded (JSON).'); };
 
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = Array.from(e.target.files || []);
@@ -109,7 +109,8 @@ export default function FolderStudioPage() {
               {status}
             </span>
             <div className="flex gap-2">
-              <button type="button" onClick={exportManifest} className="rounded-lg border border-violet-400/35 bg-violet-500/15 px-3 py-1.5 text-violet-200 hover:bg-violet-500/25">Export Manifest</button>`n              <Link href="/studio" className="rounded-lg border border-white/15 px-3 py-1.5 hover:bg-white/10">
+              <button type="button" onClick={exportManifest} className="rounded-lg border border-violet-400/35 bg-violet-500/15 px-3 py-1.5 text-violet-200 hover:bg-violet-500/25">Export Manifest</button>
+              <Link href="/studio" className="rounded-lg border border-white/15 px-3 py-1.5 hover:bg-white/10">
                 Open Post-Suite
               </Link>
               <Link href="/whatsapp-bridge" className="rounded-lg bg-emerald-500/20 px-3 py-1.5 text-emerald-200 hover:bg-emerald-500/30">
